@@ -16,7 +16,7 @@ Primeira etapa disponível em V0.1.11: oito frases fixas em quatro temas, cartõ
 
 ## V0.4 — Histórias e criatividade
 
-Primeira etapa disponível em V0.1.16: histórias de até seis páginas com imagens/frases existentes, edição, ordem, desfazer, áudio por página e um rascunho local. Histórias ganhou desenho, colocação de figuras, páginas sem frase e biblioteca local de múltiplas histórias. Próximas etapas: livros e exportação própria. Texto livre permanecerá local; nada enviado automaticamente a provedores.
+Primeira etapa disponível em V0.1.16: histórias de até seis páginas com imagens/frases existentes, edição, ordem, desfazer, áudio por página e um rascunho local. Histórias ganhou desenho, colocação de figuras, páginas sem frase e biblioteca local de múltiplas histórias. A impressão em formato de livro permite salvar um PDF pelo navegador. Texto livre permanecerá local; nada enviado automaticamente a provedores.
 
 ## V0.5 — Avaliações de modelos
 

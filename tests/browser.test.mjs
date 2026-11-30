@@ -947,6 +947,23 @@ test('first stories create, edit, order, read and save pages offline without lea
   assert.equal(await page.locator('#story-pages li').count(),1);
   await page.getByRole('button',{name:'Abrir Viagem ao mar'}).click();
   assert.equal(await page.locator('#story-pages li').count(),2);
+  await page.evaluate(()=>{window.print=()=>{window.bookPrintRequested=true;};});
+  await page.locator('#story-print').click();
+  await page.waitForFunction(()=>window.bookPrintRequested);
+  const book=page.locator('#story-book-print');
+  assert.equal(await book.isHidden(),true);
+  await page.emulateMedia({media:'print'});
+  assert.equal(await book.isVisible(),true);
+  assert.equal(await page.locator('#bottom-nav').isHidden(),true);
+  assert.equal(await book.locator('h1').textContent(),'Viagem ao mar');
+  assert.equal(await book.locator('section').count(),3);
+  assert.match(await book.locator('section').nth(1).textContent(),/LUA ESTÁ NO CÉU/i);
+  assert.equal(await book.locator('section').nth(2).locator('p').count(),0);
+  assert.equal(await book.locator('svg image').getAttribute('href'),'/assets/estrela.svg');
+  await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
+  await page.emulateMedia({media:'screen'});
+  assert.equal(await book.count(),0);
+
 
 
   await page.locator('#story-clear').click();assert.equal(await page.locator('#story-pages li').count(),0);await page.locator('#story-undo').click();assert.equal(await page.locator('#story-pages li').count(),2);

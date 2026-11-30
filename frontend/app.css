@@ -118,3 +118,24 @@ body{padding-bottom:calc(8rem + env(safe-area-inset-bottom,0px))}.bottom-nav{pos
 .story-art{display:block;width:100%;max-width:480px;aspect-ratio:8/5;background:white;border-radius:.75rem;outline:1px solid var(--line)}
 #story-canvas{touch-action:none;cursor:crosshair}
 .story-art polyline{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+
+@page story-book { size: A4; margin: 14mm; }
+@media print {
+ body.printing-book { padding: 0; background: white; color: #222; }
+ body.printing-book > :not(#story-book-print) { display: none !important; }
+ body.printing-book #story-book-print[hidden] {
+  display: block !important;
+  page: story-book;
+  font: 16pt/1.4 system-ui, sans-serif;
+  text-align: center;
+ }
+ #story-book-print section { break-inside: avoid; padding: 8mm 0; }
+ #story-book-print section + section { break-before: page; }
+ #story-book-print .book-cover { min-height: 220mm; display: grid; align-content: center; }
+ #story-book-print h1 { color: #563b27; font-size: 36pt; overflow-wrap: anywhere; }
+ #story-book-print h2 { font-size: 18pt; }
+ #story-book-print p { color: #222; }
+ #story-book-print .book-pictures { display: flex; justify-content: center; gap: 8mm; }
+ #story-book-print .book-pictures img { display: block; width: 60mm; height: 60mm; object-fit: contain; }
+ #story-book-print .story-art { width: 135mm; max-width: 100%; margin: 8mm auto; }
+}

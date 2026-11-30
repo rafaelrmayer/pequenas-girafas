@@ -231,8 +231,10 @@ Escolha **Histórias** na barra inferior para abrir sua área. Para voltar às a
 
 **Minhas histórias** reúne as criações salvas neste navegador. Use **Nova história** para começar outra e **Salvar história neste navegador** para guardar ou atualizar a história aberta. O título é opcional. O rascunho da versão anterior é exibido na biblioteca. A cópia JSON (schemaVersion 7) inclui todas as histórias salvas. Apagar os dados em Responsáveis também limpa a biblioteca e a edição atual. Alterações ainda sem salvar ficam na memória.
 
-São reutilizadas as imagens e 24 frases/áudios existentes, com oito personagens/elementos e seis cenários. Não há texto livre, geração por IA, impressão de livros nesta etapa. Cache v28 permite uso offline após atualização. Veja [decisão e limites](docs/adr/0013-primeiras-historias.md).
+São reutilizadas as imagens e 24 frases/áudios existentes, com oito personagens/elementos e seis cenários. Não há texto livre nas páginas nem geração por IA. Cache v29 permite uso offline após atualização. Veja [decisão e limites](docs/adr/0013-primeiras-historias.md).
 
 Em **Desenhar e colocar figuras**, cada página pode receber traços coloridos e figuras do catálogo. Toque na área para posicionar uma figura ou use o botão de colocação no centro. O desenho acompanha a página no leitor, no rascunho local e na cópia JSON.
 
 Em **Frase da página (opcional)**, escolha **Sem frase** para montar uma página usando os recursos visuais. Páginas sem frase são exibidas no leitor sem os botões de áudio. Páginas antigas com frases preservam a narração.
+
+Em **Imprimir ou salvar livro em PDF**, o navegador prepara uma capa e uma folha A4 para cada página adicionada à história. As folhas preservam as figuras, desenhos e frases existentes. Use a janela de impressão para escolher uma impressora ou salvar em PDF. O livro é preparado no dispositivo e funciona offline.

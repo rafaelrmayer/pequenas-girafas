@@ -1,3 +1,4 @@
+import {printBook} from './book.mjs';
 import {paintArt,setupArt} from './art.mjs';
 import {MAX_PAGES,storyConfig,normalizeStory,putPage,movePage,removePage} from './model.mjs';
 import {speak,stop} from '../accessibility/speech.mjs';
@@ -8,7 +9,7 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
  const initial=library.find(story=>story.id===activeId);
  const initialDraft=normalizeStory(initial?.draft,config);
  let pages=initialDraft?.pages||[],savedKey=JSON.stringify(pages),savedTitle=initial?.title||'';
- let history=[],editing=null,reading=0,busy=false;
+ let history=[],editing=null,reading=0,busy=false,printing=false;
  const title=el('story-title');
  title.value=savedTitle;
  const display=value=>settings().lowercase?value.toLocaleLowerCase('pt-BR'):value;
@@ -61,6 +62,7 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
   }
  }
  function renderSave(){
+  el('story-print').disabled=busy||printing||!pages.length||editing!==null;
   el('story-save').disabled=busy||!pages.length||!dirty()||editing!==null;
   el('story-save-status').textContent=dirty()
    ?'Há alterações ainda sem salvar.'
@@ -108,6 +110,19 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
  el('story-undo').addEventListener('click',()=>{if(!history.length)return;stopReading();pages=history.pop();editing=null;render();announce('Última alteração desfeita. A versão salva só muda quando você salva novamente.');});
  el('story-clear').addEventListener('click',()=>commit([],'Páginas retiradas da edição. Use Desfazer para recuperá-las. A história salva só muda quando você salva novamente.',0));
  title.addEventListener('input',renderSave);
+ el('story-print').addEventListener('click',async()=>{
+  if(busy||printing||editing!==null||!pages.length||document.getElementById('story-book-print'))return;
+  stopReading();printing=true;renderSave();
+  try{
+   await printBook({title:title.value.trim()||'Minha história',pages,config,display});
+   announce('Escolha Salvar em PDF na janela de impressão ou selecione uma impressora.');
+  }catch{
+   announce('Não foi possível preparar o livro. Tente novamente.');
+  }finally{
+   printing=false;renderSave();
+  }
+ });
+
  el('story-new').addEventListener('click',()=>{
   if(!canSwitch())return;
   loadStory(null);el('story-editor').open=true;announce('Nova história. Adicione sua primeira página.');title.focus();

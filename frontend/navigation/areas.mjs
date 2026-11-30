@@ -9,8 +9,6 @@ export function setupAreas({stopAudio}){
   for(const [id,panel] of Object.entries(panels))panel.hidden=id!==area;
   document.querySelector('.intro').hidden=area!=='atividades';current=area;
   for(const link of document.querySelectorAll('#bottom-nav a')){if(link.dataset.area===area)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}
-  const storyLink=document.getElementById('nav-historias');
-  if(area==='historias')storyLink.setAttribute('aria-current','page');else storyLink.removeAttribute('aria-current');
   const previous=restore&&lastFocus[area]?.isConnected&&!lastFocus[area].disabled&&!lastFocus[area].closest('[hidden]')?lastFocus[area]:null;
   const node=previous||document.getElementById(area==='atividades'&&target!=='atividade'?target:headings[area]);
   if(focus)node?.focus({preventScroll:true});

@@ -918,6 +918,22 @@ test('first stories create, edit, order, read and save pages offline without lea
   await page.getByRole('button',{name:'Ver página 2',exact:true}).click();
   assert.equal(await page.locator('#story-reader-art polyline').count(),1);
   assert.equal(await page.locator('#story-reader-art image').getAttribute('href'),'/assets/estrela.svg');
+  await page.getByRole('button',{name:'Editar página 2',exact:true}).click();
+  await page.locator('#story-phrase').selectOption({label:'Sem frase'});
+  await page.locator('#story-add-page').click();
+  assert.equal(await page.locator('#story-page-text').textContent(),'');
+  assert.equal(await page.locator('#story-listen').isHidden(),true);
+  await page.locator('#story-save').click();
+  await page.waitForFunction(()=>document.querySelector('#story-status').textContent.includes('História salva'));
+  await page.reload();
+  await page.locator('#experience').waitFor({state:'visible'});
+  await page.locator('#nav-historias').click();
+  await page.getByRole('button',{name:'Ver página 2',exact:true}).click();
+  assert.equal(await page.locator('#story-reader-art image').getAttribute('href'),'/assets/estrela.svg');
+  assert.equal(await page.locator('#story-listen').isHidden(),true);
+  await page.getByRole('button',{name:'Ver página 1',exact:true}).click();
+  assert.equal(await page.locator('#story-listen').isVisible(),true);
+
   await page.locator('#story-clear').click();assert.equal(await page.locator('#story-pages li').count(),0);await page.locator('#story-undo').click();assert.equal(await page.locator('#story-pages li').count(),2);
   await page.locator('#nav-responsaveis').click();await page.locator('#delete').click();await page.locator('#confirm-delete').click();await page.waitForFunction(()=>document.querySelector('#data-feedback').textContent.includes('apagados'));state=await page.evaluate(async()=>await (await import('/storage/store.mjs')).load());assert.equal(state.storyDraft,null);await page.locator('#nav-historias').click();assert.equal(await page.locator('#story-pages li').count(),0);
   assert.equal(network.filter(r=>r.method!=='GET').length,0);assert.deepEqual(failures,[]);

@@ -6,7 +6,7 @@ export function storyConfig(catalog,entries){
  return {figures:catalog.words,characters:catalog.words.filter(word=>ids.includes(word.id)),scenes:catalog.words.filter(word=>['mar','praia','ceu','planeta','jardim','arvore'].includes(word.id)),phrases:entries,themes:catalog.themes};
 }
 export function normalizePage(value,config){
- if(!value||!config.characters.some(item=>item.id===value.characterId)||!config.scenes.some(item=>item.id===value.sceneId)||!config.phrases.some(item=>item.id===value.phraseId&&item.wordId===value.characterId))return null;
+ if(!value||!config.characters.some(item=>item.id===value.characterId)||!config.scenes.some(item=>item.id===value.sceneId)||(value.phraseId!==null&&!config.phrases.some(item=>item.id===value.phraseId&&item.wordId===value.characterId)))return null;
  const art=normalizeArt(value.art,config.figures);
  return {characterId:value.characterId,sceneId:value.sceneId,phraseId:value.phraseId,...(art.length?{art}:{})};
 }

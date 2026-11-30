@@ -11,8 +11,8 @@ export function setupStories({catalog,entries,initialDraft,settings,isBusy,saveD
  const dirty=()=>JSON.stringify(pages)!==savedKey;
  function button(label,action){const node=document.createElement('button');node.type='button';node.className='soft';node.textContent=label;node.addEventListener('click',action);return node;}
  function image(id,word,prefix){el(id).src=word.image;el(id).alt=prefix+word.text;}
- function candidate(){return {characterId:el('story-character').value,sceneId:el('story-scene').value,phraseId:el('story-phrase').value,art:art.get()};}
- function preview(){const page=candidate();const character=config.characters.find(item=>item.id===page.characterId),scene=config.scenes.find(item=>item.id===page.sceneId),phrase=config.phrases.find(item=>item.id===page.phraseId);image('story-character-image',character,'Personagem ou elemento: ');image('story-scene-image',scene,'Cenário de referência: ');el('story-candidate-text').textContent=display(phrase.text)+'.';}
+ function candidate(){return {characterId:el('story-character').value,sceneId:el('story-scene').value,phraseId:el('story-phrase').value||null,art:art.get()};}
+ function preview(){const page=candidate();const character=config.characters.find(item=>item.id===page.characterId),scene=config.scenes.find(item=>item.id===page.sceneId),phrase=config.phrases.find(item=>item.id===page.phraseId);image('story-character-image',character,'Personagem ou elemento: ');image('story-scene-image',scene,'Cenário de referência: ');el('story-candidate-text').textContent=phrase?display(phrase.text)+'.':'';}
  function stopReading(){stop();audio('');}
  function renderReader(){
   el('story-reader').hidden=!pages.length;if(!pages.length){el('story-page-text').textContent='';el('story-reader-title').textContent='Minha história';image('story-reader-character',config.characters[0],'Personagem ou elemento: ');image('story-reader-scene',config.scenes[0],'Cenário de referência: ');return;}
@@ -21,17 +21,21 @@ export function setupStories({catalog,entries,initialDraft,settings,isBusy,saveD
   image('story-reader-character',config.characters.find(item=>item.id===page.characterId),'Personagem ou elemento: ');
   image('story-reader-scene',config.scenes.find(item=>item.id===page.sceneId),'Cenário de referência: ');
   el('story-reader-title').textContent=`Minha história · Página ${reading+1} de ${pages.length}`;
-  el('story-page-text').textContent=display(config.phrases.find(item=>item.id===page.phraseId).text)+'.';
+  const phrase=config.phrases.find(item=>item.id===page.phraseId);
+  el('story-page-text').textContent=phrase?display(phrase.text)+'.':'';
+  el('story-listen').hidden=!phrase;
+  el('story-stop').hidden=!phrase;
   el('story-previous').disabled=reading===0;el('story-next').disabled=reading===pages.length-1;
  }
  function render(){
   preview();el('story-pages').replaceChildren();
   for(const [index,page] of pages.entries()){
    const li=document.createElement('li'),title=document.createElement('h4'),description=document.createElement('p'),actions=document.createElement('div');actions.className='actions';
-   title.textContent=`Página ${index+1}: `+display(config.phrases.find(item=>item.id===page.phraseId).text);
+   const phrase=config.phrases.find(item=>item.id===page.phraseId);
+   title.textContent=`Página ${index+1}: `+(phrase?display(phrase.text):'Página ilustrada');
    description.textContent='Cenário: '+display(config.scenes.find(item=>item.id===page.sceneId).text)+'.';
    const read=button('Ver página '+(index+1),()=>{stopReading();reading=index;renderReader();el('story-reader-title').focus();});
-   const edit=button('Editar página '+(index+1),()=>{stopReading();editing=index;const entry=config.characters.find(item=>item.id===page.characterId);el('story-theme').value=entry.themeId;characters(page.characterId);el('story-scene').value=page.sceneId;el('story-phrase').value=page.phraseId;art.set(page.art);el('story-art').open=Boolean(page.art?.length);render();announce('Editando página '+(index+1)+'. Atualize a página ou cancele a edição.');el('story-character').focus();});
+   const edit=button('Editar página '+(index+1),()=>{stopReading();editing=index;const entry=config.characters.find(item=>item.id===page.characterId);el('story-theme').value=entry.themeId;characters(page.characterId);el('story-scene').value=page.sceneId;el('story-phrase').value=page.phraseId??'';art.set(page.art);el('story-art').open=Boolean(page.art?.length);render();announce('Editando página '+(index+1)+'. Atualize a página ou cancele a edição.');el('story-character').focus();});
    const up=button('Subir página '+(index+1),()=>{commit(movePage(pages,index,-1),'Ordem das páginas alterada.',index-1);el('story-pages').querySelector('button')?.focus();});up.disabled=index===0;
    const down=button('Descer página '+(index+1),()=>{commit(movePage(pages,index,1),'Ordem das páginas alterada.',index+1);el('story-pages').querySelector('button')?.focus();});down.disabled=index===pages.length-1;
    const remove=button('Remover página '+(index+1),()=>{commit(removePage(pages,index),'Página removida. Você pode desfazer.',Math.min(index,pages.length-2));el('story-add-page').focus();});
@@ -47,7 +51,13 @@ export function setupStories({catalog,entries,initialDraft,settings,isBusy,saveD
   renderReader();if(busy)for(const node of el('historias').querySelectorAll('button,select'))node.disabled=true;
  }
  function commit(next,message,index=reading){if(next===pages)return;stopReading();history.push(structuredClone(pages));history=history.slice(-10);pages=next;reading=Math.max(0,index);editing=null;render();announce(message);}
- function phrases(){const options=config.phrases.filter(item=>item.wordId===el('story-character').value);el('story-phrase').replaceChildren(...options.map(item=>new Option(display(item.text),item.id)));}
+ function phrases(){
+  const select=el('story-phrase');
+  const withoutPhrase=select.selectedIndex>=0&&select.value==='';
+  const options=config.phrases.filter(item=>item.wordId===el('story-character').value);
+  select.replaceChildren(...options.map(item=>new Option(display(item.text),item.id)),new Option('Sem frase',''));
+  if(withoutPhrase)select.value='';
+ }
  function characters(selected){const options=config.characters.filter(item=>item.themeId===el('story-theme').value);el('story-character').replaceChildren(...options.map(item=>new Option(item.text,item.id)));if(selected)el('story-character').value=selected;phrases();}
  function theme(){characters();el('story-scene').value={astronomia:'ceu','fundo-do-mar':'mar',natureza:'jardim',frutas:'jardim'}[el('story-theme').value];render();}
  el('story-theme').replaceChildren(...config.themes.map(item=>new Option(item.label,item.id)));el('story-scene').replaceChildren(...config.scenes.map(item=>new Option(item.text,item.id)));theme();
@@ -68,5 +78,5 @@ export function setupStories({catalog,entries,initialDraft,settings,isBusy,saveD
  el('story-listen').addEventListener('click',()=>{const phrase=config.phrases.find(item=>item.id===pages[reading]?.phraseId);if(phrase)speak(phrase.text,settings().volume,audio,'/assets/audio/'+phrase.id+'.mp3');});
  el('story-stop').addEventListener('click',()=>{stop();audio('Leitura interrompida.');});
  if(initialDraft&&!initial)announce('O rascunho salvo não pôde ser aberto. Ele só será substituído se você salvar outra história.');
- return {refresh:render,reset(){stopReading();pages=[];savedKey='[]';history=[];editing=null;reading=0;art.set();el('story-theme').selectedIndex=0;theme();announce('História e rascunho removidos deste dispositivo.');}};
+ return {refresh:render,reset(){stopReading();pages=[];savedKey='[]';history=[];editing=null;reading=0;art.set();el('story-theme').selectedIndex=0;el('story-phrase').selectedIndex=-1;theme();announce('História e rascunho removidos deste dispositivo.');}};
 }

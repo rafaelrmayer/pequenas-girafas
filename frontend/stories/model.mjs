@@ -1,11 +1,14 @@
+import {normalizeArt} from './art.mjs';
+
 export const MAX_PAGES=6;
 export function storyConfig(catalog,entries){
  const ids=[...new Set(entries.map(entry=>entry.wordId))];
- return {characters:catalog.words.filter(word=>ids.includes(word.id)),scenes:catalog.words.filter(word=>['mar','praia','ceu','planeta','jardim','arvore'].includes(word.id)),phrases:entries,themes:catalog.themes};
+ return {figures:catalog.words,characters:catalog.words.filter(word=>ids.includes(word.id)),scenes:catalog.words.filter(word=>['mar','praia','ceu','planeta','jardim','arvore'].includes(word.id)),phrases:entries,themes:catalog.themes};
 }
 export function normalizePage(value,config){
  if(!value||!config.characters.some(item=>item.id===value.characterId)||!config.scenes.some(item=>item.id===value.sceneId)||!config.phrases.some(item=>item.id===value.phraseId&&item.wordId===value.characterId))return null;
- return {characterId:value.characterId,sceneId:value.sceneId,phraseId:value.phraseId};
+ const art=normalizeArt(value.art,config.figures);
+ return {characterId:value.characterId,sceneId:value.sceneId,phraseId:value.phraseId,...(art.length?{art}:{})};
 }
 export function normalizeStory(value,config){
  if(!value||value.version!==1||!Array.isArray(value.pages)||value.pages.length>MAX_PAGES)return null;

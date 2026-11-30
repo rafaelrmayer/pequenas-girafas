@@ -891,6 +891,20 @@ test('first stories create, edit, order, read and save pages offline without lea
   assert.equal(await page.locator('#area-atividades').isVisible(), true);
   await page.goBack();
   assert.equal(await page.locator('#historias').isVisible(), true);
+  await page.locator('#story-art summary').click();
+  await page.locator('#story-art-color').selectOption('#204ecf');
+  const canvas=page.locator('#story-canvas');
+  await canvas.scrollIntoViewIfNeeded();
+  const bounds=await canvas.boundingBox();
+  await page.mouse.move(bounds.x+30,bounds.y+30);
+  await page.mouse.down();await page.mouse.move(bounds.x+100,bounds.y+60,{steps:4});await page.mouse.up();
+  assert.equal(await canvas.locator('polyline').getAttribute('stroke'),'#204ecf');
+  await page.locator('#story-figure').selectOption('estrela');
+  await page.locator('#story-art-tool').selectOption('figure');
+  await canvas.click({position:{x:120,y:50}});
+  await page.locator('#story-art-center').click();
+  await page.locator('#story-art-undo').click();
+  assert.equal(await canvas.locator('image').count(),1);
   await page.locator('#story-add-page').focus();await page.keyboard.press('Enter');assert.equal(await page.locator('#story-pages li').count(),1);assert.equal(await page.locator('#story-page-text').textContent(),'O PEIXE NADA.');assert.equal(await page.locator('#story-audio-status').textContent(),'');
   await page.locator('#story-theme').selectOption('astronomia');await page.locator('#story-scene').selectOption('planeta');await page.locator('#story-add-page').click();assert.equal(await page.locator('#story-pages li').count(),2);assert.equal(await page.locator('#story-page-text').textContent(),'A LUA ESTÁ NO CÉU.');
   await page.getByRole('button',{name:'Editar página 1',exact:true}).click();await page.locator('#story-phrase').selectOption('frase-peixe-1');await page.locator('#story-add-page').click();assert.match(await page.locator('#story-pages li').first().textContent(),/O PEIXE NADA NO MAR/);
@@ -900,7 +914,11 @@ test('first stories create, edit, order, read and save pages offline without lea
   await page.locator('#story-save').click();await page.waitForFunction(()=>document.querySelector('#story-status').textContent.includes('História salva'));let state=await page.evaluate(async()=>await (await import('/storage/store.mjs')).load());assert.equal(state.storyDraft.pages.length,2);assert.deepEqual(state.events,[]);assert.deepEqual(state.phraseEvents,[]);
   await page.setViewportSize({width:320,height:800});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await page.locator('#story-reader').screenshot({path:'test-results/historia-leitura-mobile.png'});
   await page.locator('#nav-responsaveis').click();const download=page.waitForEvent('download');await page.locator('#export').click();const file=await download;const {readFile}=await import('node:fs/promises');const backup=JSON.parse(await readFile(await file.path(),'utf8'));assert.equal(backup.schemaVersion,6);assert.equal(backup.storyDraft.pages.length,2);
-  await page.reload();await page.locator('#experience').waitFor({state:'visible'});await page.locator('#nav-historias').click();assert.equal(await page.locator('#story-pages li').count(),2);await page.locator('#story-clear').click();assert.equal(await page.locator('#story-pages li').count(),0);await page.locator('#story-undo').click();assert.equal(await page.locator('#story-pages li').count(),2);
+  await page.reload();await page.locator('#experience').waitFor({state:'visible'});await page.locator('#nav-historias').click();assert.equal(await page.locator('#story-pages li').count(),2);
+  await page.getByRole('button',{name:'Ver página 2',exact:true}).click();
+  assert.equal(await page.locator('#story-reader-art polyline').count(),1);
+  assert.equal(await page.locator('#story-reader-art image').getAttribute('href'),'/assets/estrela.svg');
+  await page.locator('#story-clear').click();assert.equal(await page.locator('#story-pages li').count(),0);await page.locator('#story-undo').click();assert.equal(await page.locator('#story-pages li').count(),2);
   await page.locator('#nav-responsaveis').click();await page.locator('#delete').click();await page.locator('#confirm-delete').click();await page.waitForFunction(()=>document.querySelector('#data-feedback').textContent.includes('apagados'));state=await page.evaluate(async()=>await (await import('/storage/store.mjs')).load());assert.equal(state.storyDraft,null);await page.locator('#nav-historias').click();assert.equal(await page.locator('#story-pages li').count(),0);
   assert.equal(network.filter(r=>r.method!=='GET').length,0);assert.deepEqual(failures,[]);
  }finally{await browser.close();}

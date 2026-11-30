@@ -388,13 +388,13 @@ async function boot() {
     $('cancel-delete').addEventListener('click', () => {$('delete-confirm').hidden = true; $('delete').focus();});
     $('confirm-delete').addEventListener('click', async () => {
       if (saving) return; saving = true; stop();
-      try {await settingsQueue; state = await store.erase(); clearIllustrationRotation(); phraseView?.reset();storyView?.reset(); saving = false; storageOK = true; applySettings(); chooseTheme('fundo-do-mar'); summary(); $('data-feedback').textContent = 'Registros, história e preferências apagados deste navegador.'; $('delete-confirm').hidden = true; $('delete').focus();}
+      try {await settingsQueue; state = await store.erase(); clearIllustrationRotation(); phraseView?.reset();storyView?.reset(); saving = false; storageOK = true; applySettings(); chooseTheme('fundo-do-mar'); summary(); $('data-feedback').textContent = 'Registros, histórias e preferências apagados deste navegador.'; $('delete-confirm').hidden = true; $('delete').focus();}
       catch {$('data-feedback').textContent = 'Não foi possível apagar os registros. Tente novamente ou limpe os dados deste site nas configurações do navegador.';}
       finally {saving = false;}
     });
     $('export').addEventListener('click', () => {
       if(saving){$('data-feedback').textContent='Aguarde a conclusão do registro antes de baixar a cópia.';return;}
-      const blob = new Blob([JSON.stringify({schemaVersion:6, ...state}, null, 2)], {type:'application/json'});
+      const blob = new Blob([JSON.stringify({schemaVersion:7, ...state}, null, 2)], {type:'application/json'});
       const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = 'pequenas-girafas-copia-local.json'; link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000); $('data-feedback').textContent = 'Cópia solicitada. O arquivo contém registros locais; guarde-o com cuidado. A restauração será implementada em outra versão.';
     });
@@ -404,10 +404,18 @@ async function boot() {
       catch{storageOK=false;state.phraseEvents=[...(state.phraseEvents||[]),event].slice(-200);}
       finally{saving=false;}summary();return saved;
     },settings:()=>({...state.settings,volume:state.settings.volume??0.7})});
-    storyView=setupStories({catalog:fullCatalog,entries:phraseCatalog,initialDraft:state.storyDraft,settings:()=>({...state.settings,volume:state.settings.volume??0.7}),isBusy:()=>saving,saveDraft:async draft=>{
-      saving=true;let saved=false;try{await settingsQueue;const stored=await store.saveStory(draft);state.storyDraft=stored.storyDraft;saved=true;}
+    storyView=setupStories({catalog:fullCatalog,entries:phraseCatalog,initialLibrary:state.storyLibrary,initialId:state.activeStoryId,settings:()=>({...state.settings,volume:state.settings.volume??0.7}),isBusy:()=>saving,saveDraft:async (draft,id,title)=>{
+      saving=true;
+      let library=null;
+      try{
+        await settingsQueue;
+        const stored=await store.saveStory(draft,id,title);
+        const {storyDraft,storyLibrary,activeStoryId}=stored;
+        Object.assign(state,{storyDraft,storyLibrary,activeStoryId});
+        library=storyLibrary;
+      }
       catch{storageOK=false;}
-      finally{saving=false;}summary();return saved;
+      finally{saving=false;}summary();return library;
     }});
     report=setupReport({catalog:fullCatalog,phraseEntries:phraseCatalog,stopAudio:stop,readSnapshot:async()=>{
       await settingsQueue;

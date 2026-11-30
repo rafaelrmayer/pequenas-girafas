@@ -801,7 +801,7 @@ test('phrase conclusions persist separately offline, track support conservativel
   state=await snapshot();assert.equal(state.phraseEvents.length,2);assert.equal(state.phraseEvents[1].phraseId,'frase-peixe-2');assert.deepEqual([state.phraseEvents[1].modelUsed,state.phraseEvents[1].hintUsed,state.phraseEvents[1].audioRequested],[true,true,true]);
   await inArea(page,'atividades',()=>page.locator('#phrase-slots button').last().click());await inArea(page,'atividades',()=>page.locator('#phrase-bank button[data-token-key="4"]').click());await inArea(page,'atividades',()=>page.locator('#phrase-check').click());assert.equal((await snapshot()).phraseEvents.length,2);
   await construct(page,'PEIXE');await inArea(page,'responsaveis',()=>page.locator('#adult-title').click());assert.match(await page.locator('#phrase-progress').textContent(),/O PEIXE VIVE NA ÁGUA: 1/);assert.match(await page.locator('#progress').textContent(),/PEIXE: 1/);
-  const download=page.waitForEvent('download');await inArea(page,'responsaveis',()=>page.locator('#export').click());const file=await download;const {readFile}=await import('node:fs/promises');const backup=JSON.parse(await readFile(await file.path(),'utf8'));assert.equal(backup.schemaVersion,6);assert.equal(backup.phraseEvents.length,2);assert.equal(backup.events.length,1);
+  const download=page.waitForEvent('download');await inArea(page,'responsaveis',()=>page.locator('#export').click());const file=await download;const {readFile}=await import('node:fs/promises');const backup=JSON.parse(await readFile(await file.path(),'utf8'));assert.equal(backup.schemaVersion,7);assert.equal(backup.phraseEvents.length,2);assert.equal(backup.events.length,1);
   await inArea(page,'responsaveis',()=>page.locator('#phrase-progress').screenshot({path:'test-results/registros-frases-mobile.png'}));await page.reload();await page.locator('#experience').waitFor({state:'visible'});await inArea(page,'responsaveis',()=>page.locator('#adult-title').click());assert.match(await page.locator('#phrase-progress').textContent(),/O PEIXE VIVE NA ÁGUA: 1/);
   await inArea(page,'responsaveis',()=>page.locator('#delete').click());await inArea(page,'responsaveis',()=>page.locator('#confirm-delete').click());await page.waitForFunction(()=>document.querySelector('#data-feedback').textContent.includes('apagados'));assert.equal((await snapshot()).phraseEvents.length,0);assert.equal((await snapshot()).events.length,0);assert.match(await page.locator('#phrase-progress').textContent(),/Ainda não há/);
   assert.equal(network.filter(r=>r.method!=='GET').length,0);assert.deepEqual(failures,[]);
@@ -913,7 +913,7 @@ test('first stories create, edit, order, read and save pages offline without lea
   await page.locator('#nav-apoios').click();await page.locator('#lowercase').check();await page.locator('#nav-historias').click();assert.equal(await page.locator('#story-page-text').textContent(),'o peixe nada no mar.');assert.equal(await page.locator('#story-pages li').count(),2);
   await page.locator('#story-save').click();await page.waitForFunction(()=>document.querySelector('#story-status').textContent.includes('História salva'));let state=await page.evaluate(async()=>await (await import('/storage/store.mjs')).load());assert.equal(state.storyDraft.pages.length,2);assert.deepEqual(state.events,[]);assert.deepEqual(state.phraseEvents,[]);
   await page.setViewportSize({width:320,height:800});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await page.locator('#story-reader').screenshot({path:'test-results/historia-leitura-mobile.png'});
-  await page.locator('#nav-responsaveis').click();const download=page.waitForEvent('download');await page.locator('#export').click();const file=await download;const {readFile}=await import('node:fs/promises');const backup=JSON.parse(await readFile(await file.path(),'utf8'));assert.equal(backup.schemaVersion,6);assert.equal(backup.storyDraft.pages.length,2);
+  await page.locator('#nav-responsaveis').click();const download=page.waitForEvent('download');await page.locator('#export').click();const file=await download;const {readFile}=await import('node:fs/promises');const backup=JSON.parse(await readFile(await file.path(),'utf8'));assert.equal(backup.schemaVersion,7);assert.equal(backup.storyDraft.pages.length,2);
   await page.reload();await page.locator('#experience').waitFor({state:'visible'});await page.locator('#nav-historias').click();assert.equal(await page.locator('#story-pages li').count(),2);
   await page.getByRole('button',{name:'Ver página 2',exact:true}).click();
   assert.equal(await page.locator('#story-reader-art polyline').count(),1);
@@ -933,6 +933,21 @@ test('first stories create, edit, order, read and save pages offline without lea
   assert.equal(await page.locator('#story-listen').isHidden(),true);
   await page.getByRole('button',{name:'Ver página 1',exact:true}).click();
   assert.equal(await page.locator('#story-listen').isVisible(),true);
+  await page.locator('#story-title').fill('Viagem ao mar');
+  await page.locator('#story-save').click();
+  await page.waitForFunction(()=>document.querySelector('#story-status').textContent.includes('História salva'));
+  await page.locator('#story-new').click();
+  await page.locator('#story-title').fill('Outra aventura');
+  await page.locator('#story-add-page').click();
+  await page.locator('#story-save').click();
+  await page.getByRole('button',{name:'Abrir Outra aventura'}).waitFor();
+  await page.reload();
+  await page.locator('#experience').waitFor({state:'visible'});
+  await page.locator('#nav-historias').click();
+  assert.equal(await page.locator('#story-pages li').count(),1);
+  await page.getByRole('button',{name:'Abrir Viagem ao mar'}).click();
+  assert.equal(await page.locator('#story-pages li').count(),2);
+
 
   await page.locator('#story-clear').click();assert.equal(await page.locator('#story-pages li').count(),0);await page.locator('#story-undo').click();assert.equal(await page.locator('#story-pages li').count(),2);
   await page.locator('#nav-responsaveis').click();await page.locator('#delete').click();await page.locator('#confirm-delete').click();await page.waitForFunction(()=>document.querySelector('#data-feedback').textContent.includes('apagados'));state=await page.evaluate(async()=>await (await import('/storage/store.mjs')).load());assert.equal(state.storyDraft,null);await page.locator('#nav-historias').click();assert.equal(await page.locator('#story-pages li').count(),0);

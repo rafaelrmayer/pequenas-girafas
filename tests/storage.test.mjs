@@ -37,3 +37,24 @@ test('one story draft survives concurrent updates and erase without replacing le
  const reopened=await import('../frontend/storage/store.mjs?story-reopen=1');const state=await reopened.load();assert.equal(state.storyDraft.pages.length,1);assert.equal(state.events.length,1);assert.equal(state.phraseEvents.length,1);assert.equal(state.settings.dark,true);
  await store.erase();assert.equal((await reopened.load()).storyDraft,null);
 });
+
+test('story library migrates a legacy draft, saves multiple stories and updates only the selected story',async()=>{
+ await store.erase();
+ const draft={version:1,pages:[{characterId:'peixe',sceneId:'mar',phraseId:null}]};
+ await store.mutate(state=>{
+  const {storyLibrary,activeStoryId,...legacy}=state;
+  return {...legacy,storyDraft:draft};
+ });
+ const before=await store.load();
+ assert.deepEqual(before.storyLibrary,[{id:'legacy',title:'Minha primeira história',draft}]);
+ await Promise.all([
+  store.saveStory(draft,'second','Outra aventura'),
+  store.saveStory(draft,'third','Terceira aventura')
+ ]);
+ const updated=await store.saveStory(draft,'second','Aventura revisada');
+ assert.equal(updated.activeStoryId,'second');
+ assert.deepEqual(updated.storyLibrary.map(item=>item.title),[
+  'Aventura revisada','Terceira aventura','Minha primeira história'
+ ]);
+ assert.deepEqual((await store.erase()).storyLibrary,[]);
+});

@@ -72,7 +72,7 @@ O código público GIRAF-ai foi analisado em commit fixado, assim como a alterna
 - [Privacidade](PRIVACY.md), [segurança](SECURITY.md), [acessibilidade](ACCESSIBILITY.md).
 - [Diretrizes pedagógicas](PEDAGOGICAL_GUIDELINES.md) e [histórico](CHANGELOG.md).
 
-Etapas posteriores ainda estão em desenvolvimento: desenho, biblioteca com várias histórias, frases livres, relatórios avançados, restauração de backup, reconhecimento de escrita, embeddings, RAG e modelos treinados ficam fora desta entrega. A Jornada de Bia e as outras APIs não foram modificadas.
+Etapas posteriores ainda estão em desenvolvimento: desenho, frases livres, relatórios avançados, restauração de backup, reconhecimento de escrita, embeddings, RAG e modelos treinados ficam fora desta entrega. A Jornada de Bia e as outras APIs não foram modificadas.
 
 ## Ambientes separados
 
@@ -229,9 +229,9 @@ Abrir ou ignorar preserva os cartões; escolher uma sugestão reinicia a rodada 
 
 Escolha **Histórias** na barra inferior para abrir sua área. Para voltar às atividades, selecione **Explorar** no menu superior ou **Atividades** na barra inferior. Escolha tema, personagem/elemento, cenário e uma frase existente; adicione até seis páginas. É possível editar, reordenar, remover, desfazer as últimas dez alterações e ler as páginas com áudio manual. Cenários são referências visuais livres, sem correção de coerência, notas ou registros de aprendizagem.
 
-**Salvar história neste navegador** mantém um rascunho por perfil. Salvar substitui a versão anterior. Alterações sem salvar ficam somente na página e podem se perder ao recarregar. A cópia JSON schemaVersion 6 inclui a última versão salva; a exclusão em Responsáveis limpa o rascunho e a edição atual. Falha ao salvar é avisada e mantém a edição apenas na memória, sem substituir a versão salva.
+**Minhas histórias** reúne as criações salvas neste navegador. Use **Nova história** para começar outra e **Salvar história neste navegador** para guardar ou atualizar a história aberta. O título é opcional. O rascunho da versão anterior é exibido na biblioteca. A cópia JSON (schemaVersion 7) inclui todas as histórias salvas. Apagar os dados em Responsáveis também limpa a biblioteca e a edição atual. Alterações ainda sem salvar ficam na memória.
 
-São reutilizadas as imagens e 24 frases/áudios existentes, com oito personagens/elementos e seis cenários. Não há texto livre, geração por IA, biblioteca de múltiplas histórias ou impressão de livros nesta etapa. Cache v27 permite uso offline após atualização. Veja [decisão e limites](docs/adr/0013-primeiras-historias.md).
+São reutilizadas as imagens e 24 frases/áudios existentes, com oito personagens/elementos e seis cenários. Não há texto livre, geração por IA, impressão de livros nesta etapa. Cache v28 permite uso offline após atualização. Veja [decisão e limites](docs/adr/0013-primeiras-historias.md).
 
 Em **Desenhar e colocar figuras**, cada página pode receber traços coloridos e figuras do catálogo. Toque na área para posicionar uma figura ou use o botão de colocação no centro. O desenho acompanha a página no leitor, no rascunho local e na cópia JSON.
 

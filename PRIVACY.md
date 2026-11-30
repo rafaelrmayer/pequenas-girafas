@@ -52,8 +52,8 @@ Sugestões de frases (V0.1.15) usam apenas phraseEvents e preferências já exis
 
 ## Rascunho de história (V0.1.16)
 
-Um rascunho de até seis páginas pode ser salvo explicitamente em storyDraft, no IndexedDB. Contém somente versão do formato e IDs de personagem/elemento, cenário e frase existente por página. Não contém texto livre, nome, título pessoal, imagem capturada, áudio gravado, data ou métricas de uso. As escolhas podem revelar interesses e devem ser protegidas como os demais dados locais; não são utilizadas para inferir interesses ou capacidade.
+A biblioteca permite salvar várias histórias no IndexedDB deste perfil. Cada história tem título opcional e até seis páginas com IDs do catálogo, traços e posições das figuras. Não há imagem capturada nem áudio gravado. O título e as escolhas podem conter informações pessoais e merecem o mesmo cuidado dos demais dados locais.
 
-A edição e até dez estados de desfazer ficam apenas na memória. Salvar substitui a versão anterior. A cópia JSON schemaVersion 6 inclui a última versão salva, não as alterações pendentes ou tentativas de salvar que falharam. Não há restauração de cópias nesta etapa. Apagar registros, história e preferências limpa o rascunho salvo e a edição atual. Cópias baixadas precisam ser apagadas separadamente.
+A edição e até dez estados de desfazer ficam na memória. Salvar atualiza somente a história em edição. A cópia JSON schemaVersion 7 inclui a biblioteca salva. Apagar registros, histórias e preferências limpa a biblioteca e a edição atual. Cópias baixadas precisam ser apagadas separadamente.
 
-Histórias não geram eventos de palavras/frases, não entram nos relatórios de aprendizagem nem no planejador. Imagens e narrações são arquivos genéricos existentes; nenhum histórico ou escolha de página é enviado a provedores. Quem compartilha este perfil pode abrir o rascunho. Em falha de armazenamento, a interface avisa e conserva a edição apenas na memória da página.
+Histórias não geram eventos de palavras/frases, não entram nos relatórios de aprendizagem nem no planejador. Imagens e narrações são arquivos genéricos existentes; nenhum histórico ou escolha de página é enviado a provedores. Quem compartilha este perfil pode abrir a biblioteca. Em falha de armazenamento, a interface avisa e conserva a edição apenas na memória da página.

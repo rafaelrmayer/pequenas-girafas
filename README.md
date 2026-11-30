@@ -215,7 +215,7 @@ São mantidos até 200 registros de frases, separados dos até 200 de palavras. 
 
 ## Navegação inferior e relatório de frases
 
-A barra inferior abre **Atividades**, **Apoios** e **Responsáveis**, uma área por vez. A montagem atual e os formulários são preservados ao trocar; voltar a Atividades restaura a posição. Links do topo levam às palavras, frases e alfabeto. Apoios reúne volume e apresentação; Responsáveis reúne preferências pedagógicas, registros, relatório, cópia e exclusão. Não há senha ou controle de acesso individual.
+A barra inferior abre **Atividades**, **Histórias**, **Apoios** e **Responsáveis**, uma área por vez. A montagem atual e os formulários são preservados ao trocar; voltar a Atividades restaura a posição. Links do topo levam às palavras, frases e alfabeto. Apoios reúne volume e apresentação; Responsáveis reúne preferências pedagógicas, registros, relatório, cópia e exclusão. Não há senha ou controle de acesso individual.
 
 O relatório inclui palavras e frases em seções separadas, com filtros comuns de tema/período e seção própria para registros sem data. Não soma atividades distintas como desempenho. A impressão relê ambas as listas e bloqueia prévias desatualizadas. Cache v21; sem novos dados armazenados ou envio de histórico.
 
@@ -227,8 +227,8 @@ Abrir ou ignorar preserva os cartões; escolher uma sugestão reinicia a rodada 
 
 ## Minha primeira história
 
-Escolha **Histórias** no menu superior para abrir sua área. Para voltar às atividades, selecione **Explorar** no menu superior ou **Atividades** na barra inferior. Escolha tema, personagem/elemento, cenário e uma frase existente; adicione até seis páginas. É possível editar, reordenar, remover, desfazer as últimas dez alterações e ler as páginas com áudio manual. Cenários são referências visuais livres, sem correção de coerência, notas ou registros de aprendizagem.
+Escolha **Histórias** na barra inferior para abrir sua área. Para voltar às atividades, selecione **Explorar** no menu superior ou **Atividades** na barra inferior. Escolha tema, personagem/elemento, cenário e uma frase existente; adicione até seis páginas. É possível editar, reordenar, remover, desfazer as últimas dez alterações e ler as páginas com áudio manual. Cenários são referências visuais livres, sem correção de coerência, notas ou registros de aprendizagem.
 
 **Salvar história neste navegador** mantém um rascunho por perfil. Salvar substitui a versão anterior. Alterações sem salvar ficam somente na página e podem se perder ao recarregar. A cópia JSON schemaVersion 6 inclui a última versão salva; a exclusão em Responsáveis limpa o rascunho e a edição atual. Falha ao salvar é avisada e mantém a edição apenas na memória, sem substituir a versão salva.
 
-São reutilizadas as imagens e 24 frases/áudios existentes, com oito personagens/elementos e seis cenários. Não há texto livre, desenho, geração por IA, biblioteca de múltiplas histórias ou impressão de livros nesta etapa. Cache v24 permite uso offline após atualização. Veja [decisão e limites](docs/adr/0013-primeiras-historias.md).
+São reutilizadas as imagens e 24 frases/áudios existentes, com oito personagens/elementos e seis cenários. Não há texto livre, desenho, geração por IA, biblioteca de múltiplas histórias ou impressão de livros nesta etapa. Cache v25 permite uso offline após atualização. Veja [decisão e limites](docs/adr/0013-primeiras-historias.md).

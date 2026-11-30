@@ -25,3 +25,10 @@ test('move and remove preserve source pages, with stable boundaries and no scori
 test('saved stories round-trip as IDs without mutating their original draft',()=>{
  const source={version:1,pages:[page,{characterId:'maca',sceneId:'jardim',phraseId:'frase-maca-2'}],title:'private'};const before=structuredClone(source);const normalized=normalizeStory(source,config);assert.deepEqual(normalizeStory(JSON.parse(JSON.stringify(normalized)),config),normalized);assert.equal(Object.hasOwn(normalized,'title'),false);assert.deepEqual(source,before);assert.deepEqual(normalizeStory({version:1,pages:[]},config),{version:1,pages:[]});
 });
+
+test('illustrated pages keep an explicitly omitted phrase and reject unknown phrases',()=>{
+ const illustrated={...page,phraseId:null};
+ const draft=normalizeStory({version:1,pages:[page,illustrated]},config);
+ assert.deepEqual(draft?.pages,[page,illustrated]);
+ assert.equal(normalizeStory({version:1,pages:[{...page,phraseId:'missing'}]},config),null);
+});

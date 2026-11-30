@@ -231,4 +231,6 @@ Escolha **Histórias** na barra inferior para abrir sua área. Para voltar às a
 
 **Salvar história neste navegador** mantém um rascunho por perfil. Salvar substitui a versão anterior. Alterações sem salvar ficam somente na página e podem se perder ao recarregar. A cópia JSON schemaVersion 6 inclui a última versão salva; a exclusão em Responsáveis limpa o rascunho e a edição atual. Falha ao salvar é avisada e mantém a edição apenas na memória, sem substituir a versão salva.
 
-São reutilizadas as imagens e 24 frases/áudios existentes, com oito personagens/elementos e seis cenários. Não há texto livre, desenho, geração por IA, biblioteca de múltiplas histórias ou impressão de livros nesta etapa. Cache v25 permite uso offline após atualização. Veja [decisão e limites](docs/adr/0013-primeiras-historias.md).
+São reutilizadas as imagens e 24 frases/áudios existentes, com oito personagens/elementos e seis cenários. Não há texto livre, geração por IA, biblioteca de múltiplas histórias ou impressão de livros nesta etapa. Cache v26 permite uso offline após atualização. Veja [decisão e limites](docs/adr/0013-primeiras-historias.md).
+
+Em **Desenhar e colocar figuras**, cada página pode receber traços coloridos e figuras do catálogo. Toque na área para posicionar uma figura ou use o botão de colocação no centro. O desenho acompanha a página no leitor, no rascunho local e na cópia JSON.

@@ -880,7 +880,16 @@ test('phrase suggestions keep unknown dates and future dates distinct and remain
 test('first stories create, edit, order, read and save pages offline without learning events',async()=>{
  const {browser,context,page,failures,network}=await setup({viewport:{width:390,height:844}});
  try{
-  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));await context.setOffline(true);await page.reload();await page.locator('#experience').waitFor({state:'visible'});await page.locator('.top a[href="#historias"]').click();assert.equal(await page.locator('#story-editor').getAttribute('open'),'');
+  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));await context.setOffline(true);await page.reload();await page.locator('#experience').waitFor({state:'visible'});assert.equal(await page.locator('#historias').isHidden(), true);
+  await page.locator('#nav-historias').click();
+  assert.equal(await page.locator('#story-editor').getAttribute('open'), '');
+  assert.equal(await page.locator('#area-atividades').isHidden(), true);
+  assert.equal(await page.locator('#nav-historias').getAttribute('aria-current'), 'page');
+  await page.locator('#nav-atividades').click();
+  assert.equal(await page.locator('#historias').isHidden(), true);
+  assert.equal(await page.locator('#area-atividades').isVisible(), true);
+  await page.goBack();
+  assert.equal(await page.locator('#historias').isVisible(), true);
   await page.locator('#story-add-page').focus();await page.keyboard.press('Enter');assert.equal(await page.locator('#story-pages li').count(),1);assert.equal(await page.locator('#story-page-text').textContent(),'O PEIXE NADA.');assert.equal(await page.locator('#story-audio-status').textContent(),'');
   await page.locator('#story-theme').selectOption('astronomia');await page.locator('#story-scene').selectOption('planeta');await page.locator('#story-add-page').click();assert.equal(await page.locator('#story-pages li').count(),2);assert.equal(await page.locator('#story-page-text').textContent(),'A LUA ESTÁ NO CÉU.');
   await page.getByRole('button',{name:'Editar página 1',exact:true}).click();await page.locator('#story-phrase').selectOption('frase-peixe-1');await page.locator('#story-add-page').click();assert.match(await page.locator('#story-pages li').first().textContent(),/O PEIXE NADA NO MAR/);

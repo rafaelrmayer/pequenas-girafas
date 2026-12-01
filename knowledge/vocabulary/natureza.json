@@ -28,6 +28,13 @@
             "asset": "/assets/flor.svg",
             "label": "Ilustração original",
             "alt": "uma flor"
+          },
+          {
+            "id": "image-v2",
+            "kind": "illustration",
+            "asset": "/assets/flor-girassol.webp",
+            "label": "Flor de girassol",
+            "alt": "Um girassol amarelo com caule e folhas verdes"
           }
         ],
         "note": "Complexidade editorial provisória; sem pré-requisitos obrigatórios."
@@ -109,6 +116,13 @@
             "asset": "/assets/arvore.svg",
             "label": "Ilustração original",
             "alt": "uma árvore"
+          },
+          {
+            "id": "image-v2",
+            "kind": "illustration",
+            "asset": "/assets/arvore-pinheiro.webp",
+            "label": "Árvore pinheiro",
+            "alt": "Um pinheiro verde com tronco marrom"
           }
         ],
         "note": "Complexidade editorial provisória; sem pré-requisitos obrigatórios."

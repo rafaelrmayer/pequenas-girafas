@@ -96,6 +96,8 @@ function chooseWord(id, options={}) {
   stop(); drag?.cancel(); round=0; word = catalog.words.find(w => w.id === id) || catalog.words[0];
   $('word').value = word.id;
   $('picture-options').open=false;
+  $('picture-comparison').open=false;
+  $('picture-comparison-grid').replaceChildren();
   currentImage=illustrationOnVisit(word, options.imageId);renderPicture();
   const support=recommendation();mode = options.mode || support.mode;
   document.querySelector(`input[name="mode"][value="${mode}"]`).checked = true;
@@ -114,6 +116,22 @@ function renderRelated() {
   const concepts=new Map((catalog.concepts || []).map(concept=>[concept.id,concept]));
   $('semantic-note').textContent=catalog.relations.filter(edge=>edge.from===word.id && concepts.has(edge.to)).map(edge=>`${word.text}: ${edge.label} ${concepts.get(edge.to).label}.`).join(' ');
 
+}
+function renderPictureComparison() {
+  if (!$('picture-comparison').open || !word) return;
+  const items=presentationsFor(word).map(presentation=>{
+    const figure=document.createElement('figure');
+    const img=document.createElement('img');
+    img.src=presentation.asset;
+    img.alt=presentation.alt;
+    img.width=150;
+    img.height=150;
+    const caption=document.createElement('figcaption');
+    caption.textContent=presentation.label;
+    figure.append(img,caption);
+    return figure;
+  });
+  $('picture-comparison-grid').replaceChildren(...items);
 }
 function renderPicture() {
   const images=presentationsFor(word);
@@ -352,6 +370,7 @@ async function boot() {
     for(const theme of fullCatalog.themes) $('theme').add(new Option(theme.label,theme.id));
     $('theme').addEventListener('change',()=>chooseTheme($('theme').value,true));
     $('word').addEventListener('change', event => chooseWord(event.target.value));
+    $('picture-comparison').addEventListener('toggle',renderPictureComparison);
     $('presentation-select').addEventListener('change',()=>changeVisual($('presentation-select').value));
     $('next-image').addEventListener('click',()=>{
       const images=presentationsFor(word);const index=images.findIndex(image=>image.id===currentImage.id);

@@ -395,7 +395,7 @@ test('completed evidence records only day and presentation; revisits preserve le
 
 async function selectImage(page, id) {
   const options = page.locator('#picture-options');
-  if (await options.getAttribute('open') === null) await options.locator('summary').click();
+  if (await options.getAttribute('open') === null) await options.locator(':scope > summary').click();
   await inArea(page,'atividades',()=>page.locator('#presentation-select').selectOption(id));
 }
 
@@ -472,6 +472,13 @@ test('visual choice preserves the word and in-progress letters, records mixed ro
     await selectImage(page, 'image-v3');
     await inArea(page,'atividades',()=>page.getByRole('button',{name:'Adicionar P',exact:true}).click());
     await selectImage(page, 'image-v1');
+    await page.locator('#picture-comparison > summary').click();
+    const comparison=page.locator('#picture-comparison-grid');
+    await comparison.locator('img').first().waitFor({state:'visible'});
+    assert.equal(await comparison.locator('img').count(),3);
+    assert.deepEqual(await comparison.locator('img').evaluateAll(images=>images.map(img=>img.getAttribute('src'))),
+      ['/assets/peixe.svg','/assets/peixe-azul.svg','/assets/peixe-mar.svg']);
+    assert.equal(await page.locator('#presentation-select').inputValue(),'image-v1');
     assert.equal(await page.locator('#slots [data-slot="0"]').textContent(),'P');
     assert.equal(await page.evaluate(()=>window.visualPlayCount),1);
     await construct(page,'EIXE');

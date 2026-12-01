@@ -7,7 +7,7 @@ import {recommendActivities} from '../frontend/ai/adaptive-learning/planner.mjs'
 const catalog=JSON.parse(fs.readFileSync(new URL('../knowledge/vocabulary/fundo-do-mar.json',import.meta.url)));
 const fish=catalog.words.find(w=>w.id==='peixe');
 test('words keep their original image and can have additional fixed presentations',()=>{
-  const counts={peixe:3,polvo:3,agua:3,concha:2,caranguejo:2};
+  const counts={peixe:3,polvo:3,agua:3,concha:2,caranguejo:2,mar:2,praia:2};
   for(const word of catalog.words) {
     const images=presentationsFor(word);
     assert.equal(images.length,counts[word.id]??1);
@@ -41,5 +41,8 @@ test('another image is optional, executable and never recommended for single-ima
   const next=recommendActivities(options).find(s=>s.action==='new_image');
   assert.equal(next.imageId,'image-v2');assert.equal(next.wordId,'peixe');assert.equal(next.mode,'model');
   assert.deepEqual(recommendActivities({...options,settings:{adapt:false}}),[]);
-  assert.ok(!recommendActivities({...options,wordId:'mar'}).some(s=>s.action==='new_image'));
+  const singleImageCatalog={...catalog,words:catalog.words.map(word=>word.id==='mar'
+    ?{...word,pedagogy:{...word.pedagogy,presentations:word.pedagogy.presentations.slice(0,1)}}
+    :word)};
+  assert.ok(!recommendActivities({...options,catalog:singleImageCatalog,wordId:'mar'}).some(s=>s.action==='new_image'));
 });

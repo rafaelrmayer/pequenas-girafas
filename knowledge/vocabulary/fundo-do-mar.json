@@ -69,6 +69,13 @@
             "asset": "/assets/mar.svg",
             "label": "Imagem original",
             "alt": "o mar"
+          },
+          {
+            "id": "image-v2",
+            "kind": "illustration",
+            "asset": "/assets/mar-visto-de-cima.webp",
+            "label": "Mar visto de cima",
+            "alt": "O mar azul visto de cima, com ondas brancas"
           }
         ],
         "note": "Complexidade editorial provisória; sem pré-requisitos obrigatórios."
@@ -212,6 +219,13 @@
             "asset": "/assets/praia.svg",
             "label": "Imagem original",
             "alt": "uma praia"
+          },
+          {
+            "id": "image-v2",
+            "kind": "illustration",
+            "asset": "/assets/praia-com-pedras.webp",
+            "label": "Praia com pedras",
+            "alt": "Uma praia de areia com pedras na beira da água"
           }
         ],
         "note": "Complexidade editorial provisória; sem pré-requisitos obrigatórios."

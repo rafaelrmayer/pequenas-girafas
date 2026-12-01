@@ -28,6 +28,13 @@
             "asset": "/assets/maca.svg",
             "label": "Ilustração original",
             "alt": "uma maçã"
+          },
+          {
+            "id": "image-v2",
+            "kind": "illustration",
+            "asset": "/assets/maca-verde.webp",
+            "label": "Maçã verde",
+            "alt": "Uma maçã verde com cabo marrom"
           }
         ],
         "note": "Complexidade editorial provisória; sem pré-requisitos obrigatórios."
@@ -55,6 +62,13 @@
             "asset": "/assets/pera.svg",
             "label": "Ilustração original",
             "alt": "uma pera"
+          },
+          {
+            "id": "image-v2",
+            "kind": "illustration",
+            "asset": "/assets/pera-avermelhada.webp",
+            "label": "Pera avermelhada",
+            "alt": "Uma pera amarela e avermelhada"
           }
         ],
         "note": "Complexidade editorial provisória; sem pré-requisitos obrigatórios."
@@ -82,6 +96,13 @@
             "asset": "/assets/laranja.svg",
             "label": "Ilustração original",
             "alt": "uma laranja"
+          },
+          {
+            "id": "image-v2",
+            "kind": "illustration",
+            "asset": "/assets/laranja-cortada.webp",
+            "label": "Laranja cortada",
+            "alt": "Uma metade de laranja com os gomos à vista"
           }
         ],
         "note": "Complexidade editorial provisória; sem pré-requisitos obrigatórios."

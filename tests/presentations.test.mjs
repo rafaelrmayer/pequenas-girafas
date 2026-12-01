@@ -6,10 +6,15 @@ import {completion} from '../frontend/ai/adaptive-learning/engine.mjs';
 import {recommendActivities} from '../frontend/ai/adaptive-learning/planner.mjs';
 const catalog=JSON.parse(fs.readFileSync(new URL('../knowledge/vocabulary/fundo-do-mar.json',import.meta.url)));
 const fish=catalog.words.find(w=>w.id==='peixe');
-test('three words have three fixed images; other words keep the original and fallback stays compatible',()=>{
-  for(const word of catalog.words) assert.equal(presentationsFor(word).length,['peixe','polvo','agua'].includes(word.id)?3:1);
+test('words keep their original image and can have additional fixed presentations',()=>{
+  const counts={peixe:3,polvo:3,agua:3,concha:2,caranguejo:2};
+  for(const word of catalog.words) {
+    const images=presentationsFor(word);
+    assert.equal(images.length,counts[word.id]??1);
+    assert.equal(images[0].asset,word.image);
+    assert.equal(new Set(images.map(image=>image.id)).size,images.length);
+  }
   assert.equal(presentationsFor({image:'/original.svg',alt:'original'})[0].asset,'/original.svg');
-  assert.equal(new Set(presentationsFor(fish).map(p=>p.id)).size,3);
 });
 test('legacy image-v1 is identified only when explicitly recorded; unknown and mixed observations stay separate',()=>{
   const events=[

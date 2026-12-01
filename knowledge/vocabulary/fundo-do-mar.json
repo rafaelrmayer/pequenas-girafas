@@ -178,6 +178,13 @@
             "asset": "/assets/concha.svg",
             "label": "Imagem original",
             "alt": "uma concha"
+          },
+          {
+            "id": "image-v2",
+            "kind": "illustration",
+            "asset": "/assets/concha-espiral.webp",
+            "label": "Concha em espiral",
+            "alt": "uma concha creme em espiral"
           }
         ],
         "note": "Complexidade editorial provisória; sem pré-requisitos obrigatórios."
@@ -232,6 +239,13 @@
             "asset": "/assets/caranguejo.svg",
             "label": "Imagem original",
             "alt": "um caranguejo"
+          },
+          {
+            "id": "image-v2",
+            "kind": "illustration",
+            "asset": "/assets/caranguejo-areia.webp",
+            "label": "Caranguejo na areia",
+            "alt": "um caranguejo laranja na areia"
           }
         ],
         "note": "Complexidade editorial provisória; sem pré-requisitos obrigatórios."

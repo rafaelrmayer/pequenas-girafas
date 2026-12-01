@@ -124,8 +124,11 @@ function renderPicture() {
     $('presentation-select').append(option);
   }
   $('presentation-select').value=currentImage.id;$('presentation-select').disabled=images.length<2;
-  $('next-image').disabled=images.length<2;
-  $('picture-options').hidden=images.length<2;
+  const singleImage=images.length<2;
+  $('next-image').disabled=singleImage;
+  $('next-image').hidden=singleImage;
+  $('picture-options').hidden=singleImage;
+  $('image-status').hidden=singleImage;
   $('image-status').textContent=`Imagem ${images.findIndex(image=>image.id===currentImage.id)+1} de ${images.length}.`;
 }
 function changeVisual(id) {

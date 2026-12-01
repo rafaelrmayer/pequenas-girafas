@@ -62,6 +62,13 @@
             "asset": "/assets/grama.svg",
             "label": "Ilustração original",
             "alt": "grama"
+          },
+          {
+            "id": "image-v2",
+            "kind": "illustration",
+            "asset": "/assets/grama-de-perto.webp",
+            "label": "Grama de perto",
+            "alt": "Um tufo de grama verde visto de perto"
           }
         ],
         "note": "Complexidade editorial provisória; sem pré-requisitos obrigatórios."
@@ -89,6 +96,13 @@
             "asset": "/assets/folha.svg",
             "label": "Ilustração original",
             "alt": "uma folha"
+          },
+          {
+            "id": "image-v2",
+            "kind": "illustration",
+            "asset": "/assets/folha-de-outono.webp",
+            "label": "Folha de outono",
+            "alt": "Uma folha dourada com nervuras e cabo"
           }
         ],
         "note": "Complexidade editorial provisória; sem pré-requisitos obrigatórios."
@@ -150,6 +164,13 @@
             "asset": "/assets/semente.svg",
             "label": "Ilustração original",
             "alt": "sementes"
+          },
+          {
+            "id": "image-v2",
+            "kind": "illustration",
+            "asset": "/assets/semente-de-abobora.webp",
+            "label": "Semente de abóbora",
+            "alt": "Uma semente clara e oval de abóbora"
           }
         ],
         "note": "Complexidade editorial provisória; sem pré-requisitos obrigatórios."
@@ -177,6 +198,13 @@
             "asset": "/assets/jardim.svg",
             "label": "Ilustração original",
             "alt": "um jardim"
+          },
+          {
+            "id": "image-v2",
+            "kind": "illustration",
+            "asset": "/assets/jardim-florido.webp",
+            "label": "Jardim florido",
+            "alt": "Um caminho cercado por canteiros de flores"
           }
         ],
         "note": "Complexidade editorial provisória; sem pré-requisitos obrigatórios."

@@ -9,7 +9,7 @@ const astronomy=JSON.parse(fs.readFileSync(new URL('../knowledge/vocabulary/astr
 const nature=JSON.parse(fs.readFileSync(new URL('../knowledge/vocabulary/natureza.json',import.meta.url)));
 const fish=catalog.words.find(w=>w.id==='peixe');
 test('words keep their original image and can have additional fixed presentations',()=>{
-  const counts={peixe:3,polvo:3,agua:3,concha:2,caranguejo:2,mar:2,praia:2,lua:2,sol:2,estrela:2,ceu:2,planeta:2,flor:2,arvore:2};
+  const counts={peixe:3,polvo:3,agua:3,concha:2,caranguejo:2,mar:2,praia:2,lua:2,sol:2,estrela:2,ceu:2,planeta:2,flor:2,arvore:2,grama:2,folha:2,semente:2,jardim:2};
   for(const word of [...catalog.words,...astronomy.words,...nature.words]) {
     const images=presentationsFor(word);
     assert.equal(images.length,counts[word.id]??1);

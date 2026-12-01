@@ -480,9 +480,12 @@ test('visual choice preserves the word and in-progress letters, records mixed ro
     assert.match(await page.locator('#visual-evidence-note').textContent(),/1 rodada com troca/);
     await inArea(page,'atividades',()=>page.locator('#theme').selectOption('frutas'));
     await page.locator('#word').selectOption('abacaxi');
-    assert.equal(await page.locator('#presentation-select').isDisabled(),true);
-    assert.equal(await page.locator('#next-image').isDisabled(),true);
-    assert.equal(await page.locator('#adaptive-suggestions button[data-action="new_image"]').count(),0);
+    assert.equal(await page.locator('#picture-options').getAttribute('open'),null);
+    assert.equal(await page.locator('#presentation-select option').count(),2);
+    assert.equal(await page.locator('#next-image').isVisible(),true);
+    await page.locator('#next-image').click();
+    assert.equal(await page.locator('#word').inputValue(),'abacaxi');
+    assert.equal(await page.locator('#picture').getAttribute('src'),'/assets/abacaxi-em-aneis.webp');
     assert.deepEqual(failures,[]);
   } finally {await browser.close();}
 });

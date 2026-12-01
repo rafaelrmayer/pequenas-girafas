@@ -42,4 +42,4 @@ A V0.1.11 acrescenta oito gravações de frases genéricas com a mesma voz Franc
 
 A V0.1.12 acrescenta 16 narrações genéricas de continuações de frases (74 gravações ao todo), com a mesma origem, voz, taxa e versão do gerador. Os 58 áudios anteriores foram preservados. Textos e hashes constam do manifesto. Condições do serviço/voz permanecem separadas da licença do código.
 
-As variações WebP de CONCHA, CARANGUEJO, MAR, PRAIA, LUA, SOL, ESTRELA, CÉU, PLANETA, FLOR, ÁRVORE, GRAMA, FOLHA, SEMENTE, JARDIM, MAÇÃ, PERA e LARANJA foram geradas para o projeto com IA de imagem, sem usar fotos ou dados de participantes. Também aguardam revisão pedagógica.
+As variações WebP de CONCHA, CARANGUEJO, MAR, PRAIA, LUA, SOL, ESTRELA, CÉU, PLANETA, FLOR, ÁRVORE, GRAMA, FOLHA, SEMENTE, JARDIM, MAÇÃ, PERA, LARANJA, ABACAXI, MANGA e PÊSSEGO foram geradas para o projeto com IA de imagem, sem usar fotos ou dados de participantes. Também aguardam revisão pedagógica.

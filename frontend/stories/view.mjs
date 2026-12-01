@@ -56,6 +56,39 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
   history=[];editing=null;reading=0;art.set();el('story-art').open=false;
   el('story-theme').selectedIndex=0;el('story-phrase').selectedIndex=-1;theme();
  }
+ async function duplicateStory(story){
+  if(!canSwitch())return;
+  const draft=normalizeStory(story.draft,config);
+  if(!draft?.pages.length){announce('Não foi possível copiar esta história.');return;}
+  let name;
+  let number=1;
+  do {
+   const suffix=number===1?' — cópia':' — cópia '+number;
+   name=story.title.slice(0,80-suffix.length).trimEnd()+suffix;
+   number++;
+  } while(library.some(item=>item.title===name));
+
+  busy=true;render();
+  let opened=false;
+  try{
+   const id=crypto.randomUUID();
+   const saved=await saveDraft(draft,id,name);
+   const copy=saved?.find(item=>item.id===id);
+   if(!copy)throw new Error('Cópia indisponível');
+   library=saved;
+   loadStory(copy);
+   el('story-editor').open=true;
+   announce('Cópia salva neste navegador.');
+   opened=true;
+  }catch{
+   announce('Não foi possível copiar a história. Tente novamente.');
+  }finally{
+   busy=false;
+   for(const node of el('historias').querySelectorAll('button,select,input'))node.disabled=false;
+   render();
+   if(opened)title.focus();
+  }
+ }
  function renderLibrary(){
   const list=el('story-library-list');
   list.replaceChildren();
@@ -67,7 +100,9 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
     loadStory(story);el('story-editor').open=true;title.focus();
    });
    if(story.id===activeId)open.setAttribute('aria-current','true');
-   row.append(open);list.append(row);
+   const copy=button('Duplicar',()=>duplicateStory(story));
+   copy.setAttribute('aria-label','Duplicar '+story.title);
+   row.append(open,copy);list.append(row);
   }
  }
  function renderSave(){

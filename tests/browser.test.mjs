@@ -478,7 +478,8 @@ test('visual choice preserves the word and in-progress letters, records mixed ro
     record=await page.evaluate(async()=>{const store=await import('/storage/store.mjs');return (await store.load()).events.at(-1);});
     assert.deepEqual(record.visualIds,['image-v3','image-v1']);assert.match(record.contextId,/image-mixed/);
     assert.match(await page.locator('#visual-evidence-note').textContent(),/1 rodada com troca/);
-    await inArea(page,'atividades',()=>page.locator('#word').selectOption('mar'));
+    await inArea(page,'atividades',()=>page.locator('#theme').selectOption('astronomia'));
+    await page.locator('#word').selectOption('lua');
     assert.equal(await page.locator('#presentation-select').isDisabled(),true);
     assert.equal(await page.locator('#next-image').isDisabled(),true);
     assert.equal(await page.locator('#adaptive-suggestions button[data-action="new_image"]').count(),0);

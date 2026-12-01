@@ -48,7 +48,10 @@ test('independent observations can suggest new word and presentation, without fo
   assert.equal(suggestions[0].action,'new_word');assert.equal(suggestions[0].wordId,'mar');
   assert.equal(suggestions[1].action,'new_image');assert.equal(suggestions[1].imageId,'image-v2');
   assert.match(suggestions[1].reason,/não comprova reconhecimento ou generalização/);
-  const single=plan([make('mar','a')],{wordId:'mar'});
+  const singleImageCatalog={...catalog,words:catalog.words.map(word=>word.id==='mar'
+    ?{...word,pedagogy:{...word.pedagogy,presentations:word.pedagogy.presentations.slice(0,1)}}
+    :word)};
+  const single=plan([make('mar','a')],{catalog:singleImageCatalog,wordId:'mar'});
   assert.ok(single.some(s=>s.action==='new_presentation' && s.lowercase===true));
   const repeated=plan([make('peixe','now'),make('peixe','now'),make('peixe','now')]);
   assert.equal(repeated[0].action,'alternative');assert.match(repeated[0].reason,/não indica cansaço/);

@@ -67,7 +67,7 @@ def test_absolute_paths_from_another_working_directory(tmp_path, monkeypatch):
 def test_visual_presentations_are_local_unique_and_have_accessible_assets():
     import xml.etree.ElementTree as ET
     catalog=client.get('/api/v1/catalog').json()
-    counts = {'peixe': 3, 'polvo': 3, 'agua': 3, 'concha': 2, 'caranguejo': 2}
+    counts = {'peixe': 3, 'polvo': 3, 'agua': 3, 'concha': 2, 'caranguejo': 2, 'mar': 2, 'praia': 2}
     for word in catalog['words']:
         values=word['pedagogy']['presentations']
         assert len(values) == counts.get(word['id'], 1)

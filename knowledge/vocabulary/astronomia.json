@@ -28,6 +28,13 @@
             "asset": "/assets/lua.svg",
             "label": "Ilustração original",
             "alt": "a Lua em uma representação ilustrada"
+          },
+          {
+            "id": "image-v2",
+            "kind": "illustration",
+            "asset": "/assets/lua-cheia.webp",
+            "label": "Lua cheia",
+            "alt": "A Lua cheia, redonda e com crateras sobre o céu escuro"
           }
         ],
         "note": "Complexidade editorial provisória; sem pré-requisitos obrigatórios."
@@ -55,6 +62,13 @@
             "asset": "/assets/sol.svg",
             "label": "Ilustração original",
             "alt": "o Sol em uma representação ilustrada"
+          },
+          {
+            "id": "image-v2",
+            "kind": "illustration",
+            "asset": "/assets/sol-corona.webp",
+            "label": "Sol com coroa luminosa",
+            "alt": "O Sol alaranjado com uma coroa luminosa"
           }
         ],
         "note": "Complexidade editorial provisória; sem pré-requisitos obrigatórios."

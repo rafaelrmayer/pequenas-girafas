@@ -132,6 +132,8 @@ body{padding-bottom:calc(8rem + env(safe-area-inset-bottom,0px))}.bottom-nav{pos
  #story-book-print section { break-inside: avoid; padding: 8mm 0; }
  #story-book-print section + section { break-before: page; }
  #story-book-print .book-cover { min-height: 220mm; display: grid; align-content: center; }
+ #story-book-print .book-cover .book-pictures img { width: 42mm; height: 42mm; }
+ #story-book-print .book-cover .story-art { width: 110mm; margin-block: 4mm; }
  #story-book-print h1 { color: #563b27; font-size: 36pt; overflow-wrap: anywhere; }
  #story-book-print h2 { font-size: 18pt; }
  #story-book-print p { color: #222; }

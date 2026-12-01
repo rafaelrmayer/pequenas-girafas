@@ -12,7 +12,10 @@ export function normalizePage(value,config){
 }
 export function normalizeStory(value,config){
  if(!value||value.version!==1||!Array.isArray(value.pages)||value.pages.length>MAX_PAGES)return null;
- const pages=value.pages.map(page=>normalizePage(page,config));return pages.every(Boolean)?{version:1,pages}:null;
+ const pages=value.pages.map(page=>normalizePage(page,config));
+ if(!pages.every(Boolean))return null;
+ const coverPage=value.coverPage;
+ return {version:1,pages,...(Number.isInteger(coverPage)&&coverPage>=0&&coverPage<pages.length?{coverPage}:{})};
 }
 export function putPage(pages,value,config,index=null){
  const page=normalizePage(value,config);if(!page)return pages;

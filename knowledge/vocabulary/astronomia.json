@@ -96,6 +96,13 @@
             "asset": "/assets/estrela.svg",
             "label": "Ilustração original",
             "alt": "uma estrela em uma representação ilustrada"
+          },
+          {
+            "id": "image-v2",
+            "kind": "illustration",
+            "asset": "/assets/estrela-brilhante.webp",
+            "label": "Estrela brilhante",
+            "alt": "Uma estrela branco-azulada brilhante no céu escuro"
           }
         ],
         "note": "Complexidade editorial provisória; sem pré-requisitos obrigatórios."
@@ -123,6 +130,13 @@
             "asset": "/assets/ceu.svg",
             "label": "Ilustração original",
             "alt": "o céu em uma representação ilustrada"
+          },
+          {
+            "id": "image-v2",
+            "kind": "illustration",
+            "asset": "/assets/ceu-de-dia.webp",
+            "label": "Céu de dia",
+            "alt": "Céu azul de dia com nuvens brancas"
           }
         ],
         "note": "Complexidade editorial provisória; sem pré-requisitos obrigatórios."
@@ -150,6 +164,13 @@
             "asset": "/assets/planeta.svg",
             "label": "Ilustração original",
             "alt": "um planeta em uma representação ilustrada"
+          },
+          {
+            "id": "image-v2",
+            "kind": "illustration",
+            "asset": "/assets/planeta-com-aneis.webp",
+            "label": "Planeta com anéis",
+            "alt": "Um planeta alaranjado com anéis claros no espaço"
           }
         ],
         "note": "Complexidade editorial provisória; sem pré-requisitos obrigatórios."

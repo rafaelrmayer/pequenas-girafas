@@ -141,3 +141,9 @@ body{padding-bottom:calc(8rem + env(safe-area-inset-bottom,0px))}.bottom-nav{pos
  #story-book-print .book-pictures img { display: block; width: 60mm; height: 60mm; object-fit: contain; }
  #story-book-print .story-art { width: 135mm; max-width: 100%; margin: 8mm auto; }
 }
+
+.story-cover-preview-sheet{width:min(100%,25rem);margin:1rem auto;padding:clamp(1rem,5vw,2rem);border:1px solid var(--line);border-radius:12px;background:var(--paper);text-align:center}
+.story-cover-preview-sheet h4{font-size:clamp(1.25rem,5vw,1.85rem);line-height:1.25;overflow-wrap:anywhere;margin:.25rem 0}
+.story-cover-preview-sheet .book-pictures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin:.75rem 0}
+.story-cover-preview-sheet .book-pictures img{display:block;width:100%;max-width:130px;height:auto;margin:auto}
+.story-cover-preview-sheet .story-art{margin:1rem auto 0}

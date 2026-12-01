@@ -13,6 +13,29 @@ function illustration(word) {
  return img;
 }
 
+function appendIllustration(sheet, page, config) {
+ const pictures = element('div');
+ pictures.className = 'book-pictures';
+ const character = config.characters.find(item => item.id === page.characterId);
+ const scene = config.scenes.find(item => item.id === page.sceneId);
+ pictures.append(illustration(character), illustration(scene));
+ sheet.append(pictures);
+
+ if (!page.art?.length) return;
+ const drawing = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+ drawing.setAttribute('viewBox', '0 0 480 300');
+ drawing.setAttribute('class', 'story-art');
+ drawing.setAttribute('role', 'img');
+ drawing.setAttribute('aria-label', 'Desenho e figuras da página');
+ paintArt(drawing, page.art, config.figures);
+ sheet.append(drawing);
+}
+
+export function renderBookCover(cover, {title, page, config, heading = 'h1'}) {
+ cover.replaceChildren(element(heading, title), element('p', 'Pequenas Girafas'));
+ if (page) appendIllustration(cover, page, config);
+}
+
 export async function printBook({title, pages, coverPage, config, display}) {
  const book = element('article');
  book.id = 'story-book-print';
@@ -20,38 +43,19 @@ export async function printBook({title, pages, coverPage, config, display}) {
 
  const cover = element('section');
  cover.className = 'book-cover';
- cover.append(element('h1', title), element('p', 'Pequenas Girafas'));
+ renderBookCover(cover, {title, page:pages[coverPage], config});
  book.append(cover);
 
  const stickerImages = new Map();
- function appendIllustration(sheet, page) {
-  const pictures = element('div');
-  pictures.className = 'book-pictures';
-  const character = config.characters.find(item => item.id === page.characterId);
-  const scene = config.scenes.find(item => item.id === page.sceneId);
-  pictures.append(illustration(character), illustration(scene));
-  sheet.append(pictures);
-
-  if (!page.art?.length) return;
-  const drawing = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  drawing.setAttribute('viewBox', '0 0 480 300');
-  drawing.setAttribute('class', 'story-art');
-  drawing.setAttribute('role', 'img');
-  drawing.setAttribute('aria-label', 'Desenho e figuras da página');
-  paintArt(drawing, page.art, config.figures);
-  sheet.append(drawing);
-  for (const mark of page.art) {
+ for (const [index, page] of pages.entries()) {
+  const sheet = element('section');
+  sheet.append(element('h2', 'Página ' + (index + 1)));
+  appendIllustration(sheet, page, config);
+  for (const mark of page.art ?? []) {
    if (mark.kind === 'figure' && !stickerImages.has(mark.id)) {
     stickerImages.set(mark.id, illustration(config.figures.find(item => item.id === mark.id)));
    }
   }
- }
-
- if (Number.isInteger(coverPage) && pages[coverPage]) appendIllustration(cover, pages[coverPage]);
- for (const [index, page] of pages.entries()) {
-  const sheet = element('section');
-  sheet.append(element('h2', 'Página ' + (index + 1)));
-  appendIllustration(sheet, page);
 
   const phrase = config.phrases.find(item => item.id === page.phraseId);
   if (phrase) sheet.append(element('p', display(phrase.text) + '.'));

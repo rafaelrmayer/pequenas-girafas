@@ -1,4 +1,4 @@
-import {printBook} from './book.mjs';
+import {printBook,renderBookCover} from './book.mjs';
 import {paintArt,setupArt} from './art.mjs';
 import {MAX_PAGES,storyConfig,normalizeStory,putPage,movePage,removePage} from './model.mjs';
 import {speak,stop} from '../accessibility/speech.mjs';
@@ -14,6 +14,13 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
  let history=[],editing=null,reading=0,busy=false,printing=false;
  const title=el('story-title'),coverSelect=el('story-cover');
  title.value=savedTitle;
+ const coverPreview=el('story-cover-preview');
+ const bookTitle=()=>title.value.trim()||'Minha história';
+ function updateCoverPreview(){
+  if(!coverPreview.open||coverPreview.hidden)return;
+  renderBookCover(el('story-cover-preview-sheet'),{title:bookTitle(),page:pages[coverPage],config,heading:'h4'});
+ }
+ coverPreview.addEventListener('toggle',updateCoverPreview);
  const display=value=>settings().lowercase?value.toLocaleLowerCase('pt-BR'):value;
  const announce=value=>{el('story-status').textContent=value;};
  const audio=value=>{el('story-audio-status').textContent=value;};
@@ -64,6 +71,9 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
   }
  }
  function renderSave(){
+  coverPreview.hidden=!pages.length;
+  if(coverPreview.hidden)coverPreview.open=false;
+  updateCoverPreview();
   coverSelect.disabled=busy||!pages.length||editing!==null;
   el('story-print').disabled=busy||printing||!pages.length||editing!==null;
   el('story-save').disabled=busy||!pages.length||!dirty()||editing!==null;
@@ -136,7 +146,7 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
   if(busy||printing||editing!==null||!pages.length||document.getElementById('story-book-print'))return;
   stopReading();printing=true;renderSave();
   try{
-   await printBook({title:title.value.trim()||'Minha história',pages,coverPage,config,display});
+   await printBook({title:bookTitle(),pages,coverPage,config,display});
    announce('Escolha Salvar em PDF na janela de impressão ou selecione uma impressora.');
   }catch{
    announce('Não foi possível preparar o livro. Tente novamente.');

@@ -28,3 +28,8 @@ export function movePage(pages,index,direction){
  const next=[...pages];[next[index],next[target]]=[next[target],next[index]];return next;
 }
 export function removePage(pages,index){return Number.isInteger(index)&&index>=0&&index<pages.length?pages.filter((_,i)=>i!==index):pages;}
+
+export function duplicatePage(pages,index){
+ if(!Number.isInteger(index)||index<0||index>=pages.length||pages.length>=MAX_PAGES)return pages;
+ return [...pages.slice(0,index+1),structuredClone(pages[index]),...pages.slice(index+1)];
+}

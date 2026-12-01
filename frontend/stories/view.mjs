@@ -1,6 +1,6 @@
 import {printBook,renderBookCover} from './book.mjs';
 import {paintArt,setupArt} from './art.mjs';
-import {MAX_PAGES,storyConfig,normalizeStory,putPage,movePage,removePage} from './model.mjs';
+import {MAX_PAGES,storyConfig,normalizeStory,putPage,movePage,removePage,duplicatePage} from './model.mjs';
 import {speak,stop} from '../accessibility/speech.mjs';
 export function setupStories({catalog,entries,initialLibrary=[],initialId,settings,isBusy,saveDraft}){
  const el=id=>document.getElementById(id),config=storyConfig(catalog,entries);
@@ -56,6 +56,39 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
   history=[];editing=null;reading=0;art.set();el('story-art').open=false;
   el('story-theme').selectedIndex=0;el('story-phrase').selectedIndex=-1;theme();
  }
+ async function duplicateStory(story){
+  if(!canSwitch())return;
+  const draft=normalizeStory(story.draft,config);
+  if(!draft?.pages.length){announce('Não foi possível copiar esta história.');return;}
+  let name;
+  let number=1;
+  do {
+   const suffix=number===1?' — cópia':' — cópia '+number;
+   name=story.title.slice(0,80-suffix.length).trimEnd()+suffix;
+   number++;
+  } while(library.some(item=>item.title===name));
+
+  busy=true;render();
+  let opened=false;
+  try{
+   const id=crypto.randomUUID();
+   const saved=await saveDraft(draft,id,name);
+   const copy=saved?.find(item=>item.id===id);
+   if(!copy)throw new Error('Cópia indisponível');
+   library=saved;
+   loadStory(copy);
+   el('story-editor').open=true;
+   announce('Cópia salva neste navegador.');
+   opened=true;
+  }catch{
+   announce('Não foi possível copiar a história. Tente novamente.');
+  }finally{
+   busy=false;
+   for(const node of el('historias').querySelectorAll('button,select,input'))node.disabled=false;
+   render();
+   if(opened)title.focus();
+  }
+ }
  function renderLibrary(){
   const list=el('story-library-list');
   list.replaceChildren();
@@ -67,7 +100,9 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
     loadStory(story);el('story-editor').open=true;title.focus();
    });
    if(story.id===activeId)open.setAttribute('aria-current','true');
-   row.append(open);list.append(row);
+   const copy=button('Duplicar',()=>duplicateStory(story));
+   copy.setAttribute('aria-label','Duplicar '+story.title);
+   row.append(open,copy);list.append(row);
   }
  }
  function renderSave(){
@@ -98,9 +133,14 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
    const edit=button('Editar página '+(index+1),()=>{stopReading();editing=index;const entry=config.characters.find(item=>item.id===page.characterId);el('story-theme').value=entry.themeId;characters(page.characterId);el('story-scene').value=page.sceneId;el('story-phrase').value=page.phraseId??'';art.set(page.art);el('story-art').open=Boolean(page.art?.length);render();announce('Editando página '+(index+1)+'. Atualize a página ou cancele a edição.');el('story-character').focus();});
    const up=button('Subir página '+(index+1),()=>{commit(movePage(pages,index,-1),'Ordem das páginas alterada.',index-1);el('story-pages').querySelector('button')?.focus();});up.disabled=index===0;
    const down=button('Descer página '+(index+1),()=>{commit(movePage(pages,index,1),'Ordem das páginas alterada.',index+1);el('story-pages').querySelector('button')?.focus();});down.disabled=index===pages.length-1;
+   const duplicate=button('Duplicar página '+(index+1),()=>{
+    commit(duplicatePage(pages,index),'Cópia criada na página '+(index+2)+'. Você pode desfazer.',index+1);
+    el('story-reader-title').focus();
+   });
+   duplicate.disabled=pages.length>=MAX_PAGES;
    const remove=button('Remover página '+(index+1),()=>{commit(removePage(pages,index),'Página removida. Você pode desfazer.',Math.min(index,pages.length-2));el('story-add-page').focus();});
-   for(const node of [edit,up,down,remove])if(editing!==null)node.disabled=true;
-   actions.append(read,edit,up,down,remove);li.append(title,description,actions);el('story-pages').append(li);
+   for(const node of [edit,duplicate,up,down,remove])if(editing!==null)node.disabled=true;
+   actions.append(read,edit,duplicate,up,down,remove);li.append(title,description,actions);el('story-pages').append(li);
   }
   el('story-count').textContent=`${pages.length} de ${MAX_PAGES} páginas. As escolhas só entram na história ao adicionar ou atualizar a página.`;
   el('story-editing').textContent=editing===null?'Preparando uma nova página.':'Editando a página '+(editing+1)+'.';

@@ -8,6 +8,7 @@ import unicodedata
 from collections import Counter
 from pathlib import Path
 
+EDITORIAL = Path(__file__).with_name("descricoes.json")
 CATALOG = Path(__file__).resolve().parents[2] / "knowledge" / "vocabulary"
 STOP_WORDS = {"a", "as", "o", "os", "um", "uma", "de", "do", "da", "com", "em", "e", "no", "na", "que"}
 CASES = (
@@ -20,6 +21,10 @@ CASES = (
     ("crateras no ceu escuro", "lua"),
     ("animal com tentáculos", "polvo"),
     ("astro que ilumina o dia", "sol"),
+    ("molusco marinho com ventosas", "polvo"),
+    ("satélite natural", "lua"),
+    ("tronco lenhoso e copa", "arvore"),
+    ("bicicleta elétrica", None),
 )
 
 
@@ -37,7 +42,7 @@ def load_catalog():
     ]
 
 
-def search(words, query, descriptions):
+def search(words, query, descriptions, editorial=None):
     terms = set(tokens(query))
     documents = {}
     for word in words:
@@ -45,6 +50,8 @@ def search(words, query, descriptions):
         if descriptions:
             fields.append(word["alt"])
             fields.extend(item["alt"] for item in word.get("pedagogy", {}).get("presentations", []) if item.get("alt"))
+        if editorial and word["id"] in editorial:
+            fields.append(editorial[word["id"]])
         documents[word["id"]] = set(tokens(" ".join(fields)))
 
     counts = Counter(term for document in documents.values() for term in document)
@@ -63,20 +70,26 @@ def main():
     parser.add_argument("consulta", nargs="?", help="Descrição curta de uma palavra do catálogo")
     args = parser.parse_args()
     words = load_catalog()
+    editorial = json.loads(EDITORIAL.read_text(encoding="utf-8"))
 
     if args.consulta is not None:
-        results = search(words, args.consulta, descriptions=True)[:3]
+        results = search(words, args.consulta, descriptions=True, editorial=editorial)[:3]
         print(", ".join(word["text"] for word in results) or "Nenhuma correspondência no catálogo.")
         return
 
-    for descriptions in (False, True):
-        print("\nNome e descrição" if descriptions else "\nSomente nome")
+    modes = [
+        ("Somente nome", False, None),
+        ("Nome e descrição", True, None),
+        ("Nome, descrição e vocabulário editorial", True, editorial),
+    ]
+    for label, descriptions, editorial_words in modes:
+        print(f"\n{label}")
         first = top_three = 0
         for query, expected in CASES:
-            ids = [word["id"] for word in search(words, query, descriptions)[:3]]
-            first += bool(ids and ids[0] == expected)
-            top_three += expected in ids
-            print(f"  {query} → {', '.join(ids) or 'sem resultado'} | esperado: {expected}")
+            ids = [word["id"] for word in search(words, query, descriptions, editorial_words)[:3]]
+            first += (ids[0] if ids else None) == expected
+            top_three += expected in ids if expected is not None else not ids
+            print(f"  {query} → {', '.join(ids) or 'sem resultado'} | esperado: {expected or 'sem resultado'}")
         print(f"Primeira posição: {first}/{len(CASES)} | entre os três primeiros: {top_three}/{len(CASES)}")
 
 

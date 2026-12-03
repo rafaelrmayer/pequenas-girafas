@@ -12,12 +12,20 @@ python experiments/busca-vocabulario/busca.py
 python experiments/busca-vocabulario/busca.py "anéis claros no espaço"
 ```
 
-A primeira chamada avalia nove consultas editoriais. A segunda sugere até
-três palavras. Os exemplos foram escolhidos manualmente, alguns a partir das
+A primeira chamada compara 13 consultas editoriais em três modos. A segunda
+sugere até três palavras e inclui as descrições complementares. Os exemplos foram escolhidos manualmente, alguns a partir das
 descrições, e servem para localizar acertos e lacunas no catálogo. O ensaio
 roda offline, fora da interface e sem consultar registros de usuários.
 
-A correspondência depende de palavras presentes no catálogo. O ensaio
-identificou duas lacunas: “animal com tentáculos” ficou sem resultado e
-“astro que ilumina o dia” recuperou céu em vez de sol. Esses casos ajudam
-a decidir o que testar com descrições editoriais, sinônimos ou embeddings.
+As descrições complementares ficam em `descricoes.json` e cobrem seis
+palavras nesta amostra. “Animal com tentáculos” passou a encontrar polvo.
+“Astro que ilumina o dia” ainda retorna céu antes de sol. A consulta
+“bicicleta elétrica” verifica a ausência de resultado para uma palavra
+fora do catálogo.
+
+Nas 13 consultas, os nomes sozinhos acertaram 3 resultados esperados, e
+nomes com as descrições originais, 9. Com as descrições complementares,
+foram 12 na primeira posição e 13 entre as três primeiras, contando o caso
+sem resultado como acerto quando a lista fica vazia. Este ensaio inclui
+casos usados para orientar as descrições e serve para verificar cobertura.
+Uma comparação com embeddings exigiria consultas avaliadas separadamente.

@@ -24,10 +24,13 @@ QUERIES = (
 )
 
 
-def evaluate(words, editorial, min_coverage=0):
+def evaluate(words, editorial, min_coverage=0, weighted_coverage=False):
     first = top_three = false_matches = 0
     for query, expected in QUERIES:
-        matches = search(words, query, descriptions=True, editorial=editorial, min_coverage=min_coverage)
+        matches = search(
+            words, query, descriptions=True, editorial=editorial,
+            min_coverage=min_coverage, weighted_coverage=weighted_coverage,
+        )
         ids = [word["id"] for word in matches[:3]]
         if expected is None:
             false_matches += bool(ids)
@@ -56,6 +59,8 @@ def main():
     for coverage in (1/3, 0.5, 0.75):
         print(f"\nCom descrições complementares e cobertura mínima de {coverage:.0%}")
         evaluate(words, editorial, min_coverage=coverage)
+        print(f"\nCom descrições complementares e cobertura ponderada de {coverage:.0%}")
+        evaluate(words, editorial, min_coverage=coverage, weighted_coverage=True)
 
 
 if __name__ == "__main__":

@@ -4,12 +4,13 @@ import {speak, stop} from '../accessibility/speech.mjs';
 const commonCards = ['Eu', 'vejo', 'quero', 'gosto de', 'um', 'uma', 'o', 'a', 'no', 'na', 'e']
   .map(text => ({text}));
 
-export function setupFreePhrase({catalog, entries, settings}) {
+export function setupFreePhrase({catalog, entries, settings, useInStory}) {
   const theme = document.getElementById('free-phrase-theme');
   const bank = document.getElementById('free-phrase-bank');
   const slots = document.getElementById('free-phrase-slots');
   const empty = document.getElementById('free-phrase-empty');
   const listen = document.getElementById('free-phrase-listen');
+  const send = document.getElementById('free-phrase-story');
   const undo = document.getElementById('free-phrase-undo');
   const status = document.getElementById('free-phrase-status');
   const ideas = document.getElementById('free-phrase-ideas');
@@ -35,7 +36,7 @@ export function setupFreePhrase({catalog, entries, settings}) {
       return item;
     }));
     empty.hidden = selected.length > 0;
-    listen.disabled = undo.disabled = selected.length === 0;
+    listen.disabled = undo.disabled = send.disabled = selected.length === 0;
   }
 
   function announce(message) {
@@ -93,11 +94,20 @@ export function setupFreePhrase({catalog, entries, settings}) {
     announce(`Retirado: ${card.text.toLocaleLowerCase('pt-BR')}.`);
     if (!selected.length) bank.querySelector('button')?.focus();
   });
-  listen.addEventListener('click', () => {
+  function phraseText() {
     const text = selected.map(card => card.text.toLocaleLowerCase('pt-BR')).join(' ');
-    const recorded = entries.find(entry => entry.text.toLocaleLowerCase('pt-BR') === text);
+    return text[0].toLocaleUpperCase('pt-BR') + text.slice(1) + '.';
+  }
+
+  send.addEventListener('click', () => {
+    const feedback = useInStory(phraseText());
+    if (feedback) announce(feedback);
+  });
+  listen.addEventListener('click', () => {
+    const text = phraseText();
+    const recorded = entries.find(entry => entry.text.toLocaleLowerCase('pt-BR') + '.' === text.toLocaleLowerCase('pt-BR'));
     const source = recorded ? `/assets/audio/${recorded.id}.mp3` : undefined;
-    speak(text[0].toLocaleUpperCase('pt-BR') + text.slice(1) + '.', settings().volume, announce, source);
+    speak(text, settings().volume, announce, source);
   });
   drawBank();
   drawPhrase();

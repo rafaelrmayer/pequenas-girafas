@@ -1,3 +1,4 @@
+import {pageNarration} from './model.mjs';
 import {paintArt} from './art.mjs';
 
 function element(tag, text) {
@@ -57,8 +58,8 @@ export async function printBook({title, pages, coverPage, config, display}) {
    }
   }
 
-  const phrase = config.phrases.find(item => item.id === page.phraseId);
-  if (phrase) sheet.append(element('p', display(phrase.text) + '.'));
+  const phrase = pageNarration(page, config);
+  if (phrase) sheet.append(element('p', display(phrase.text)));
   book.append(sheet);
  }
 

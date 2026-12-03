@@ -1139,3 +1139,39 @@ test('free phrase reads the chosen words in order using the local Portuguese voi
     assert.deepEqual(failures,[]);
   } finally {await browser.close();}
 });
+
+test('free phrase crosses into stories as a draft and persists only on save', async () => {
+  const {browser,page,failures} = await setup({viewport:{width:320,height:800},hasTouch:true});
+  const stored = () => page.evaluate(async()=>(await import('/storage/store.mjs')).load());
+  try {
+    await page.getByText('Minha frase',{exact:true}).tap();
+    const bank = page.locator('#free-phrase-bank');
+    for (const name of ['eu','vejo','peixe','e','polvo']) {
+      await bank.getByRole('button',{name,exact:true}).tap();
+    }
+    await page.locator('#free-phrase-story').tap();
+    assert.equal(await page.locator('#historias').isVisible(),true);
+    assert.equal(await page.locator('#story-candidate-text').innerText(),'Eu vejo peixe e polvo.');
+    assert.equal(await page.locator('#story-pages li').count(),0);
+    assert.equal((await stored()).storyDraft,null);
+    await page.locator('#story-scene').selectOption('praia');
+    await page.locator('#story-add-page').tap();
+    assert.equal(await page.locator('#story-page-text').innerText(),'Eu vejo peixe e polvo.');
+    assert.equal((await stored()).storyDraft,null);
+    await page.locator('#story-save').tap();
+    await page.waitForFunction(()=>document.querySelector('#story-status').textContent.includes('História salva'));
+    assert.equal((await stored()).storyDraft.pages[0].freePhrase,'Eu vejo peixe e polvo.');
+    await page.reload();
+    await page.locator('#experience').waitFor({state:'visible'});
+    assert.equal(await page.locator('#story-page-text').innerText(),'Eu vejo peixe e polvo.');
+    await page.getByRole('button',{name:'Editar página 1',exact:true}).tap();
+    await page.locator('#story-remove-free-phrase').tap();
+    await page.locator('#story-cancel-edit').tap();
+    assert.equal(await page.locator('#story-page-text').innerText(),'Eu vejo peixe e polvo.');
+    await page.evaluate(()=>{window.print=()=>{};});
+    await page.locator('#story-print').tap();
+    await page.waitForFunction(()=>document.body.classList.contains('printing-book'));
+    assert.equal(await page.locator('#story-book-print section').last().locator('p').textContent(),'Eu vejo peixe e polvo.');
+    assert.deepEqual(failures,[]);
+  } finally {await browser.close();}
+});

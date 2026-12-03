@@ -106,7 +106,13 @@ function chooseWord(id, options={}) {
 }
 function renderRelated() {
   $('recommendations').replaceChildren();
-  for (const related of relatedWords(catalog, word.id, state.settings.adapt===false?[]:state.events, state.settings.adapt===false?{}:{...state.settings,today:localDay()})) {
+  const suggestions = relatedWords(catalog, word.id, state.settings.adapt===false?[]:state.events, state.settings.adapt===false?{}:{...state.settings,today:localDay()});
+  const directOnly = $('related-direct-only').checked;
+  const visible = directOnly ? suggestions.filter(item=>item.direct) : suggestions;
+  $('related-status').textContent = directOnly && !visible.length
+    ? 'Nenhuma ligação direta para esta palavra. Desmarque a opção para ver outras palavras do tema.'
+    : '';
+  for (const related of visible) {
     const node = button('', () => {chooseWord(related.id); $('activity-title').focus();});
     const img = document.createElement('img'); img.src = related.image; img.alt = ''; img.width = 54; img.height = 54;
     const content = document.createElement('span'); const title = document.createElement('strong'); title.textContent = related.text;
@@ -379,6 +385,7 @@ async function boot() {
     for(const theme of fullCatalog.themes) $('theme').add(new Option(theme.label,theme.id));
     $('theme').addEventListener('change',()=>chooseTheme($('theme').value,true));
     $('word').addEventListener('change', event => chooseWord(event.target.value));
+    $('related-direct-only').addEventListener('change',renderRelated);
     $('picture-comparison').addEventListener('toggle',renderPictureComparison);
     $('presentation-select').addEventListener('change',()=>changeVisual($('presentation-select').value));
     $('next-image').addEventListener('click',()=>{

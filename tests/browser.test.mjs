@@ -1079,3 +1079,33 @@ test('free phrase cards preserve order across theme changes on mobile', async ()
     assert.deepEqual(failures,[]);
   } finally {await browser.close();}
 });
+
+test('free phrase ideas use the last figure and add a card only by choice offline', async () => {
+  const {browser,context,page,failures} = await setup({viewport:{width:320,height:800},hasTouch:true});
+  try {
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+    await context.setOffline(true);
+    await page.reload();
+    await page.locator('#experience').waitFor({state:'visible'});
+    await page.getByText('Minha frase',{exact:true}).tap();
+    const bank = page.locator('#free-phrase-bank');
+    const ideas = page.locator('#free-phrase-idea-bank').getByRole('button');
+    const slots = page.locator('#free-phrase-slots li');
+    await page.getByText('Ver ideias',{exact:true}).tap();
+    await page.waitForFunction(() => document.querySelector('#free-phrase-idea-status').textContent.includes('Adicione'));
+    assert.equal(await ideas.count(),0);
+    for (const name of ['eu','vejo','peixe','e']) {
+      await bank.getByRole('button',{name,exact:true}).tap();
+    }
+    assert.deepEqual(await slots.allTextContents(),['eu','vejo','peixe','e']);
+    assert.match(await page.locator('#free-phrase-idea-status').textContent(),/relacionadas a peixe/);
+    assert.equal(await ideas.count(),3);
+    const choice = await ideas.first().textContent();
+    await ideas.first().press('Enter');
+    assert.deepEqual(await slots.allTextContents(),['eu','vejo','peixe','e',choice]);
+    await page.locator('#free-phrase-undo').tap();
+    assert.deepEqual(await slots.allTextContents(),['eu','vejo','peixe','e']);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    assert.deepEqual(failures,[]);
+  } finally {await browser.close();}
+});

@@ -1,3 +1,4 @@
+import {relatedWords} from '../ai/semantic-expansion/graph.mjs';
 import {speak, stop} from '../accessibility/speech.mjs';
 
 const commonCards = ['Eu', 'vejo', 'quero', 'gosto de', 'um', 'uma', 'o', 'a', 'no', 'na', 'e']
@@ -11,6 +12,9 @@ export function setupFreePhrase({catalog, entries, settings}) {
   const listen = document.getElementById('free-phrase-listen');
   const undo = document.getElementById('free-phrase-undo');
   const status = document.getElementById('free-phrase-status');
+  const ideas = document.getElementById('free-phrase-ideas');
+  const ideaStatus = document.getElementById('free-phrase-idea-status');
+  const ideaBank = document.getElementById('free-phrase-idea-bank');
   const selected = [];
 
   function showCard(node, card) {
@@ -38,29 +42,54 @@ export function setupFreePhrase({catalog, entries, settings}) {
     status.textContent = message;
   }
 
+  function cardButton(card, afterAdd) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'soft';
+    showCard(button, card);
+    button.addEventListener('click', () => {
+      stop();
+      selected.push(card);
+      drawPhrase();
+      drawIdeas();
+      announce(`${card.text.toLocaleLowerCase('pt-BR')} · cartão ${selected.length}.`);
+      afterAdd?.();
+    });
+    return button;
+  }
+
+  function drawIdeas() {
+    if (!ideas.open) return;
+    const anchor = selected.findLast(card => card.image);
+    const matches = anchor
+      ? relatedWords(catalog, anchor.id).filter(card => card.direct && card.image).slice(0, 3)
+      : [];
+    ideaBank.replaceChildren(...matches.map(card =>
+      cardButton(card, () => ideas.querySelector('summary').focus())
+    ));
+    if (!anchor) {
+      ideaStatus.textContent = 'Adicione uma figura à sua frase para ver ideias.';
+    } else {
+      const word = anchor.text.toLocaleLowerCase('pt-BR');
+      ideaStatus.textContent = matches.length
+        ? `Figuras relacionadas a ${word}.`
+        : `Ainda não temos ideias para ${word}.`;
+    }
+  }
+
   function drawBank() {
     const words = catalog.words.filter(word => word.themeId === theme.value);
-    bank.replaceChildren(...[...commonCards, ...words].map(card => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'soft';
-      showCard(button, card);
-      button.addEventListener('click', () => {
-        stop();
-        selected.push(card);
-        drawPhrase();
-        announce(`${card.text.toLocaleLowerCase('pt-BR')} · cartão ${selected.length}.`);
-      });
-      return button;
-    }));
+    bank.replaceChildren(...[...commonCards, ...words].map(card => cardButton(card)));
   }
 
   theme.replaceChildren(...catalog.themes.map(item => new Option(item.label, item.id)));
   theme.addEventListener('change', drawBank);
+  ideas.addEventListener('toggle', drawIdeas);
   undo.addEventListener('click', () => {
     stop();
     const card = selected.pop();
     drawPhrase();
+    drawIdeas();
     announce(`Retirado: ${card.text.toLocaleLowerCase('pt-BR')}.`);
     if (!selected.length) bank.querySelector('button')?.focus();
   });
@@ -76,6 +105,7 @@ export function setupFreePhrase({catalog, entries, settings}) {
     refresh: drawPhrase,
     reset() {
       selected.length = 0;
+      ideas.open = false;
       theme.selectedIndex = 0;
       drawBank();
       drawPhrase();

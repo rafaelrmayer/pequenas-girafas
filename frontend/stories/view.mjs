@@ -1,6 +1,6 @@
 import {printBook,renderBookCover} from './book.mjs';
 import {paintArt,setupArt} from './art.mjs';
-import {MAX_PAGES,storyConfig,normalizeStory,putPage,movePage,removePage,duplicatePage} from './model.mjs';
+import {MAX_PAGES,storyConfig,normalizeStory,putPage,movePage,removePage,duplicatePage,suggestNextScenes} from './model.mjs';
 import {speak,stop} from '../accessibility/speech.mjs';
 export function setupStories({catalog,entries,initialLibrary=[],initialId,settings,isBusy,saveDraft}){
  const el=id=>document.getElementById(id),config=storyConfig(catalog,entries);
@@ -116,7 +116,14 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
    ?'Há alterações ainda sem salvar.'
    :'As histórias salvas ficam neste navegador.';
  }
+ function clearIdea(){
+  el('story-idea').textContent='';
+  el('story-idea-options').replaceChildren();
+  el('story-idea-options').hidden=true;
+ }
  function render(){
+  clearIdea();
+  el('story-suggest').disabled=busy||editing!==null||!pages.length||pages.length>=MAX_PAGES;
   renderLibrary();
   preview();el('story-pages').replaceChildren();
   coverSelect.replaceChildren(new Option('Só o título',''),...pages.map((page,index)=>{
@@ -170,6 +177,31 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
  el('story-theme').replaceChildren(...config.themes.map(item=>new Option(item.label,item.id)));el('story-scene').replaceChildren(...config.scenes.map(item=>new Option(item.text,item.id)));theme();
  el('story-theme').addEventListener('change',()=>{stopReading();theme();});el('story-character').addEventListener('change',()=>{stopReading();phrases();preview();});
  for(const id of ['story-scene','story-phrase'])el(id).addEventListener('change',()=>{stopReading();preview();});
+ el('story-suggest').addEventListener('click',()=>{
+  if(busy||editing!==null)return;
+  clearIdea();
+  const ideas=suggestNextScenes(pages,config,catalog.relations);
+  const group=el('story-idea-options');
+  if(!ideas.length){el('story-idea').textContent='Você pode inventar a próxima cena com as opções do editor.';return;}
+  el('story-idea').textContent=ideas.length===1?'Uma ideia para continuar.':'Duas ideias para continuar.';
+  for(const idea of ideas){
+   const character=config.characters.find(item=>item.id===idea.characterId);
+   const scene=config.scenes.find(item=>item.id===idea.sceneId);
+   const label=(idea.kind==='scene'?'Mudar cenário: ':'Mudar personagem: ')+display(character.text)+' · '+display(scene.text);
+   group.append(button(label,()=>{
+    if(busy||editing!==null||pages.length>=MAX_PAGES)return;
+    el('story-theme').value=character.themeId;
+    characters(character.id);
+    el('story-scene').value=idea.sceneId;
+    el('story-phrase').value='';
+    preview();
+    clearIdea();
+    announce('Ideia pronta no editor. Acrescente o que quiser e toque em Adicionar página.');
+    el('story-character').focus();
+   }));
+  }
+  group.hidden=false;
+ });
  el('story-add-page').addEventListener('click',()=>{const index=editing===null?pages.length:editing;const next=putPage(pages,candidate(),config,editing);if(next===pages)return;art.set();commit(next,'Página '+(index+1)+' pronta para explorar. Salve quando quiser.',index,editing===coverPage?coverPage:undefined);});
  el('story-cancel-edit').addEventListener('click',()=>{editing=null;art.set();render();announce('Edição cancelada. As páginas da história foram preservadas.');el('story-add-page').focus();});
  el('story-undo').addEventListener('click',()=>{if(!history.length)return;stopReading();({pages,coverPage}=history.pop());editing=null;render();announce('Última alteração desfeita. A versão salva só muda quando você salva novamente.');});

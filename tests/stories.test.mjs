@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {phraseEntries} from '../frontend/phrases/records.mjs';
-import {MAX_PAGES,storyConfig,normalizePage,normalizeStory,putPage,movePage,removePage} from '../frontend/stories/model.mjs';
+import {MAX_PAGES,storyConfig,normalizePage,normalizeStory,putPage,movePage,removePage,suggestNextScenes} from '../frontend/stories/model.mjs';
 const read=path=>JSON.parse(readFileSync(new URL('../'+path,import.meta.url)));
 const themes=['fundo-do-mar','astronomia','natureza','frutas'].map(id=>read('knowledge/vocabulary/'+id+'.json'));
 const catalog={themes:themes.map(item=>item.theme),words:themes.flatMap(item=>item.words.map(word=>({...word,themeId:item.theme.id})))};
@@ -31,4 +31,21 @@ test('illustrated pages keep an explicitly omitted phrase and reject unknown phr
  const draft=normalizeStory({version:1,pages:[page,illustrated]},config);
  assert.deepEqual(draft?.pages,[page,illustrated]);
  assert.equal(normalizeStory({version:1,pages:[{...page,phraseId:'missing'}]},config),null);
+});
+
+test('scene ideas use the current theme and avoid repeating the same character and scene',()=>{
+ const relations=themes.flatMap(theme=>theme.relations);
+ const pages=[page];
+ assert.deepEqual(suggestNextScenes(pages,config,relations),[
+  {characterId:'peixe',sceneId:'praia',kind:'scene'},
+  {characterId:'polvo',sceneId:'mar',kind:'character'}
+ ]);
+ const continued=[page,{...page,sceneId:'praia',phraseId:null}];
+ const [next]=suggestNextScenes(continued,config,relations);
+ assert.equal(next.characterId,'polvo');
+ assert.equal(next.kind,'character');
+ assert.equal(next.sceneId,'praia');
+ assert.deepEqual(pages,[page]);
+ assert.deepEqual(suggestNextScenes([],config,relations),[]);
+ assert.deepEqual(suggestNextScenes(Array(MAX_PAGES).fill(page),config,relations),[]);
 });

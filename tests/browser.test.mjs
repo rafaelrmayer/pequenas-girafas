@@ -1027,3 +1027,38 @@ test('new-word filter respects local completions and is cleared when personaliza
     await peixe.waitFor();
   } finally {await browser.close();}
 });
+
+test('fish association keeps visual contexts and requested supports separate offline', async () => {
+  const {browser,context,page,failures} = await setup({viewport:{width:390,height:844}});
+  try {
+    await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+    await context.setOffline(true);
+    await page.reload();
+    await go(page,'atividades');
+    await page.locator('#word').selectOption('peixe');
+    await page.locator('input[name="activity"][value="match"]').check();
+
+    for (const [id,support] of [['image-v2','#listen'],['image-v3','#hint']]) {
+      await selectImage(page,id);
+      await page.waitForFunction(()=>{
+        const image=document.querySelector('#picture');
+        return image.complete&&image.naturalWidth>0;
+      });
+      await page.locator(support).click();
+      await page.locator('#match-options').getByRole('button',{name:'PEIXE',exact:true}).click();
+      await page.locator('#check').click();
+      await page.locator('#repeat').waitFor({state:'visible'});
+    }
+
+    const events=await page.evaluate(async()=>{
+      const store=await import('/storage/store.mjs');
+      return (await store.load()).events;
+    });
+    assert.deepEqual(events.map(({wordId,activity,support,contextId,visualIds,hintUsed,audioRequested})=>
+      ({wordId,activity,support,contextId,visualIds,hintUsed,audioRequested})),[
+      {wordId:'peixe',activity:'match',support:'assisted',contextId:'match:upper:image-v2',visualIds:['image-v2'],hintUsed:false,audioRequested:true},
+      {wordId:'peixe',activity:'match',support:'assisted',contextId:'match:upper:image-v3',visualIds:['image-v3'],hintUsed:true,audioRequested:false}
+    ]);
+    assert.deepEqual(failures,[]);
+  } finally {await browser.close();}
+});

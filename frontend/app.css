@@ -179,3 +179,5 @@ body{padding-bottom:calc(8rem + env(safe-area-inset-bottom,0px))}.bottom-nav{pos
   border-radius: 8px;
   background: var(--paper);
 }
+
+.story-idea-browse { flex-basis: 100%; }

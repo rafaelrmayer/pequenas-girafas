@@ -46,8 +46,11 @@ export function suggestNextScenes(pages,config,relations){
  const sceneIdeas=ordered(scenes.filter(scene=>unused(character.id,scene.id)),
   scene=>related(character.id,scene.id)||related(last.sceneId,scene.id))
   .map(scene=>({characterId:character.id,sceneId:scene.id,kind:'scene'}));
- const companions=config.characters.filter(item=>item.themeId===character.themeId&&unused(item.id,last.sceneId));
- const characterIdeas=ordered(companions,item=>related(character.id,item.id))
+ const companions=config.characters.filter(item=>item.id!==character.id&&item.themeId===character.themeId);
+ const characterIdeas=ordered(companions.filter(item=>unused(item.id,last.sceneId)),item=>related(character.id,item.id))
   .map(item=>({characterId:item.id,sceneId:last.sceneId,kind:'character'}));
- return [sceneIdeas[0],characterIdeas[0],...sceneIdeas.slice(1),...characterIdeas.slice(1)].filter(Boolean).slice(0,2);
+ const combinedIdeas=companions.flatMap(item=>scenes
+  .filter(scene=>scene.id!==last.sceneId&&unused(item.id,scene.id))
+  .map(scene=>({characterId:item.id,sceneId:scene.id,kind:'both'})));
+ return [sceneIdeas[0],characterIdeas[0],...sceneIdeas.slice(1),...characterIdeas.slice(1),...combinedIdeas].filter(Boolean);
 }

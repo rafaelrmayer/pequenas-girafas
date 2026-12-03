@@ -53,9 +53,11 @@ def main():
             print(f"  {json.dumps(case, sort_keys=True)} | regra: {expected} | floresta: {predicted}")
 
 
+    compare_hybrid(rows, actions, predictions, set(no_records))
+
     print("\nTeste com preferências explícitas fora do treino:")
-    for preference in rows[0]["preferenceActions"]:
-        preferred_actions = [row["preferenceActions"][preference] for row in rows]
+    for preference in rows[0]["preferenceCandidates"]:
+        preferred_actions = [row["preferenceCandidates"][preference][0] for row in rows]
         changed = [
             index for index, (default, preferred) in enumerate(zip(actions, preferred_actions))
             if default != preferred
@@ -65,6 +67,33 @@ def main():
         print(f"    Concordância geral da floresta: {accuracy_score(preferred_actions, predictions):.1%}")
         if changed:
             print(f"    Concordância onde houve mudança: {correct}/{len(changed)}")
+
+
+def hybrid_action(candidates, prediction, follow_planner):
+    if follow_planner or prediction not in candidates:
+        return candidates[0]
+    return prediction
+
+
+def compare_hybrid(rows, actions, predictions, no_records):
+    reorders = 0
+    rejected = 0
+    for index, (row, prediction) in enumerate(zip(rows, predictions)):
+        candidates = row["candidates"]
+        action = hybrid_action(candidates, prediction, index in no_records)
+        rejected += prediction not in candidates
+        reorders += action != actions[index]
+
+    print("\nExperimento híbrido:")
+    print(f"  Cenários padrão com previsão fora das opções do planejador: {rejected}/{len(rows)}")
+    print(f"  Cenários padrão reordenados pela floresta: {reorders}/{len(rows)}")
+    comparisons = [
+        (candidates[0], hybrid_action(candidates, prediction, follow_planner=True))
+        for row, prediction in zip(rows, predictions)
+        for candidates in row["preferenceCandidates"].values()
+    ]
+    preserved = sum(first == selected for first, selected in comparisons)
+    print(f"  Variantes com preferência explícita que seguiram as regras: {preserved}/{len(comparisons)}")
 
 
 if __name__ == "__main__":

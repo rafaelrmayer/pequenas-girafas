@@ -42,7 +42,31 @@ def load_catalog():
     ]
 
 
-def search(words, query, descriptions, editorial=None, *, min_coverage=0, weighted_coverage=False):
+def one_edit(first, second):
+    if len(first) > len(second):
+        first, second = second, first
+    if len(second) - len(first) == 1:
+        return any(first == second[:i] + second[i+1:] for i in range(len(second)))
+    if len(first) != len(second):
+        return False
+
+    differences = [i for i, (a, b) in enumerate(zip(first, second)) if a != b]
+    if len(differences) == 1:
+        return True
+    if len(differences) == 2:
+        left, right = differences
+        return right == left + 1 and first[left] == second[right] and first[right] == second[left]
+    return False
+
+
+def correct_term(term, vocabulary):
+    if term in vocabulary or len(term) < 5:
+        return term
+    candidates = [candidate for candidate in vocabulary if one_edit(term, candidate)]
+    return candidates[0] if len(candidates) == 1 else term
+
+
+def search(words, query, descriptions, editorial=None, *, min_coverage=0, weighted_coverage=False, correct_typos=False):
     terms = set(tokens(query))
     if not terms:
         return []
@@ -58,6 +82,8 @@ def search(words, query, descriptions, editorial=None, *, min_coverage=0, weight
         documents[word["id"]] = set(tokens(" ".join(fields)))
 
     counts = Counter(term for document in documents.values() for term in document)
+    if correct_typos:
+        terms = {correct_term(term, counts) for term in terms}
     weights = {term: math.log1p(len(words) / max(1, counts[term])) for term in sorted(terms)}
     total_weight = sum(weights.values())
     scores = {}

@@ -177,18 +177,21 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
  el('story-theme').replaceChildren(...config.themes.map(item=>new Option(item.label,item.id)));el('story-scene').replaceChildren(...config.scenes.map(item=>new Option(item.text,item.id)));theme();
  el('story-theme').addEventListener('change',()=>{stopReading();theme();});el('story-character').addEventListener('change',()=>{stopReading();phrases();preview();});
  for(const id of ['story-scene','story-phrase'])el(id).addEventListener('change',()=>{stopReading();preview();});
- el('story-suggest').addEventListener('click',()=>{
+ function showIdeas(offset){
   if(busy||editing!==null)return;
   stopReading();
+  announce('');
   clearIdea();
-  const ideas=suggestNextScenes(pages,config,catalog.relations);
+  const suggestions=suggestNextScenes(pages,config,catalog.relations);
+  const ideas=suggestions.slice(offset,offset+2);
   const group=el('story-idea-options');
   if(!ideas.length){el('story-idea').textContent='Você pode inventar a próxima cena com as opções do editor.';return;}
   el('story-idea').textContent=ideas.length===1?'Uma ideia para continuar.':'Duas ideias para continuar.';
   for(const idea of ideas){
    const character=config.characters.find(item=>item.id===idea.characterId);
    const scene=config.scenes.find(item=>item.id===idea.sceneId);
-   const label=(idea.kind==='scene'?'Mudar cenário: ':'Mudar personagem: ')+display(character.text)+' · '+display(scene.text);
+   const actions={scene:'Mudar cenário',character:'Mudar personagem',both:'Mudar personagem e cenário'};
+   const label=actions[idea.kind]+': '+display(character.text)+' · '+display(scene.text);
    const choice=button(label,()=>{
     if(busy||editing!==null||pages.length>=MAX_PAGES)return;
     stopReading();
@@ -223,8 +226,18 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
    card.append(choice,listen);
    group.append(card);
   }
+  if(suggestions.length>2){
+   const hasMore=offset+ideas.length<suggestions.length;
+   const browse=button(hasMore?'Ver outras ideias':'Voltar às primeiras ideias',()=>{
+    showIdeas(hasMore?offset+2:0);
+    group.querySelector('button')?.focus();
+   });
+   browse.classList.add('story-idea-browse');
+   group.append(browse);
+  }
   group.hidden=false;
- });
+ }
+ el('story-suggest').addEventListener('click',()=>showIdeas(0));
  el('story-add-page').addEventListener('click',()=>{const index=editing===null?pages.length:editing;const next=putPage(pages,candidate(),config,editing);if(next===pages)return;art.set();commit(next,'Página '+(index+1)+' pronta para explorar. Salve quando quiser.',index,editing===coverPage?coverPage:undefined);});
  el('story-cancel-edit').addEventListener('click',()=>{editing=null;art.set();render();announce('Edição cancelada. As páginas da história foram preservadas.');el('story-add-page').focus();});
  el('story-undo').addEventListener('click',()=>{if(!history.length)return;stopReading();({pages,coverPage}=history.pop());editing=null;render();announce('Última alteração desfeita. A versão salva só muda quando você salva novamente.');});

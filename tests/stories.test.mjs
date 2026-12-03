@@ -36,10 +36,13 @@ test('illustrated pages keep an explicitly omitted phrase and reject unknown phr
 test('scene ideas use the current theme and avoid repeating the same character and scene',()=>{
  const relations=themes.flatMap(theme=>theme.relations);
  const pages=[page];
- assert.deepEqual(suggestNextScenes(pages,config,relations),[
+ const ideas=suggestNextScenes(pages,config,relations);
+ assert.deepEqual(ideas.slice(0,2),[
   {characterId:'peixe',sceneId:'praia',kind:'scene'},
   {characterId:'polvo',sceneId:'mar',kind:'character'}
  ]);
+ assert.deepEqual(ideas.slice(2),[{characterId:'polvo',sceneId:'praia',kind:'both'}]);
+ assert.equal(new Set(ideas.map(idea=>idea.characterId+'/'+idea.sceneId)).size,ideas.length);
  const continued=[page,{...page,sceneId:'praia',phraseId:null}];
  const [next]=suggestNextScenes(continued,config,relations);
  assert.equal(next.characterId,'polvo');

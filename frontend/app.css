@@ -207,3 +207,15 @@ body{padding-bottom:calc(8rem + env(safe-area-inset-bottom,0px))}.bottom-nav{pos
   background: var(--paper);
 }
 #word-search-input:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+
+.free-phrase-slots { padding: 0; list-style: none; min-height: 0; }
+.free-phrase-card {
+ display: inline-flex;
+ align-items: center;
+ flex-direction: column;
+ justify-content: center;
+ min-width: 4.5rem;
+ min-height: 3rem;
+ gap: .25rem;
+}
+.free-phrase-card img { width: 3rem; height: 3rem; object-fit: contain; }

@@ -1,0 +1,85 @@
+import {speak, stop} from '../accessibility/speech.mjs';
+
+const commonCards = ['Eu', 'vejo', 'quero', 'gosto de', 'um', 'uma', 'o', 'a', 'no', 'na', 'e']
+  .map(text => ({text}));
+
+export function setupFreePhrase({catalog, entries, settings}) {
+  const theme = document.getElementById('free-phrase-theme');
+  const bank = document.getElementById('free-phrase-bank');
+  const slots = document.getElementById('free-phrase-slots');
+  const empty = document.getElementById('free-phrase-empty');
+  const listen = document.getElementById('free-phrase-listen');
+  const undo = document.getElementById('free-phrase-undo');
+  const status = document.getElementById('free-phrase-status');
+  const selected = [];
+
+  function showCard(node, card) {
+    node.classList.add('free-phrase-card');
+    if (card.image) {
+      const image = document.createElement('img');
+      image.src = card.image;
+      image.alt = '';
+      node.append(image);
+    }
+    node.append(card.text.toLocaleLowerCase('pt-BR'));
+  }
+
+  function drawPhrase() {
+    slots.replaceChildren(...selected.map(card => {
+      const item = document.createElement('li');
+      showCard(item, card);
+      return item;
+    }));
+    empty.hidden = selected.length > 0;
+    listen.disabled = undo.disabled = selected.length === 0;
+  }
+
+  function announce(message) {
+    status.textContent = message;
+  }
+
+  function drawBank() {
+    const words = catalog.words.filter(word => word.themeId === theme.value);
+    bank.replaceChildren(...[...commonCards, ...words].map(card => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'soft';
+      showCard(button, card);
+      button.addEventListener('click', () => {
+        stop();
+        selected.push(card);
+        drawPhrase();
+        announce(`${card.text.toLocaleLowerCase('pt-BR')} · cartão ${selected.length}.`);
+      });
+      return button;
+    }));
+  }
+
+  theme.replaceChildren(...catalog.themes.map(item => new Option(item.label, item.id)));
+  theme.addEventListener('change', drawBank);
+  undo.addEventListener('click', () => {
+    stop();
+    const card = selected.pop();
+    drawPhrase();
+    announce(`Retirado: ${card.text.toLocaleLowerCase('pt-BR')}.`);
+    if (!selected.length) bank.querySelector('button')?.focus();
+  });
+  listen.addEventListener('click', () => {
+    const text = selected.map(card => card.text.toLocaleLowerCase('pt-BR')).join(' ');
+    const recorded = entries.find(entry => entry.text.toLocaleLowerCase('pt-BR') === text);
+    const source = recorded ? `/assets/audio/${recorded.id}.mp3` : undefined;
+    speak(text[0].toLocaleUpperCase('pt-BR') + text.slice(1) + '.', settings().volume, announce, source);
+  });
+  drawBank();
+  drawPhrase();
+  return {
+    refresh: drawPhrase,
+    reset() {
+      selected.length = 0;
+      theme.selectedIndex = 0;
+      drawBank();
+      drawPhrase();
+      announce('');
+    }
+  };
+}

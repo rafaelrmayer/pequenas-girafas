@@ -44,3 +44,15 @@ entrada. Além da concordância geral, o relatório mostra os casos em que a
 preferência realmente mudou o tipo de ação nas regras. Este ensaio compara
 tipos de ação, sem avaliar mudanças somente de palavra ou de atividade
 dentro do mesmo tipo.
+
+## Seleção híbrida
+
+Nos casos sem preferências explícitas, a floresta pode mudar a primeira ação
+somente se a ação prevista estiver entre as opções do planejador. Se a
+previsão estiver fora da lista ou se não houver conclusão nem revisita
+pendente, o ensaio conserva a primeira ação do planejador. Com preferência
+explícita, conserva a primeira ação das regras para aquela preferência.
+
+Essa seção conta previsões rejeitadas e reordenações. A preservação de
+preferências decorre da própria regra de seleção. O resultado não mede
+aprendizagem e não altera o planejador nem a interface do app.

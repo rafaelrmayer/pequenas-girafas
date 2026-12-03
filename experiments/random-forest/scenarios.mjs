@@ -42,14 +42,15 @@ for (const activity of ['build','missing','match']) {
             };
             const input = {catalog,events,wordId:word.id,activity,today,sessionId};
             const advice = recommendActivities(input);
-            const preferenceActions = Object.fromEntries(Object.entries(preferences).map(
-              ([label,settings])=>[label,recommendActivities({...input,settings})[0].action]
+            const preferenceCandidates = Object.fromEntries(Object.entries(preferences).map(
+              ([label,settings])=>[label,recommendActivities({...input,settings}).map(item=>item.action)]
             ));
             rows.push({
               profile:`${independent}:${assisted}`,
               features:{activity,independent,assisted,hintUsed,dueForReview,extraImage},
               action:advice[0].action,
-              preferenceActions
+              candidates:advice.map(item=>item.action),
+              preferenceCandidates
             });
           }
         }

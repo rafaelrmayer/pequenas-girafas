@@ -8,7 +8,8 @@ from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.feature_extraction import DictVectorizer
 from sklearn.metrics import accuracy_score, classification_report
-from sklearn.model_selection import GroupShuffleSplit
+from sklearn.model_selection import LeaveOneGroupOut, cross_val_predict
+from sklearn.pipeline import make_pipeline
 
 
 SEED = 42
@@ -20,32 +21,32 @@ def main():
     features = [row["features"] for row in rows]
     actions = [row["action"] for row in rows]
     profiles = [row["profile"] for row in rows]
-    train, test = next(
-        GroupShuffleSplit(n_splits=1, test_size=0.3, random_state=SEED)
-        .split(features, actions, groups=profiles)
+    split = LeaveOneGroupOut()
+    baseline = make_pipeline(DictVectorizer(), DummyClassifier(strategy="most_frequent"))
+    forest = make_pipeline(
+        DictVectorizer(), RandomForestClassifier(n_estimators=100, random_state=SEED)
     )
+    baseline_predictions = cross_val_predict(baseline, features, actions, groups=profiles, cv=split)
+    predictions = cross_val_predict(forest, features, actions, groups=profiles, cv=split)
 
-    vectorizer = DictVectorizer()
-    train_features = vectorizer.fit_transform([features[i] for i in train])
-    test_features = vectorizer.transform([features[i] for i in test])
-    train_actions = [actions[i] for i in train]
-    test_actions = [actions[i] for i in test]
+    # With no local completion and no review due, leave the current activity available.
+    no_records = [
+        index for index, case in enumerate(features)
+        if case["independent"] == case["assisted"] == 0 and not case["dueForReview"]
+    ]
+    guarded = predictions.tolist()
+    for index in no_records:
+        guarded[index] = "maintain"
 
-    baseline = DummyClassifier(strategy="most_frequent").fit(train_features, train_actions)
-    forest = RandomForestClassifier(n_estimators=100, random_state=SEED)
-    predictions = forest.fit(train_features, train_actions).predict(test_features)
-
-    print(f"Cenários sintéticos: {len(rows)} | treino: {len(train)} | teste: {len(test)}")
-    print(f"Concordância da ação mais frequente: {accuracy_score(test_actions, baseline.predict(test_features)):.1%}")
-    print(f"Concordância da Random Forest com as regras: {accuracy_score(test_actions, predictions):.1%}")
-    missing = sorted(set(test_actions) - set(train_actions))
-    if missing:
-        print(f"Ações do teste ausentes no treino: {', '.join(missing)}")
-    print(classification_report(test_actions, predictions, zero_division=0))
-    for index, predicted in zip(test, predictions):
-        if actions[index] != predicted:
-            print(f"Exemplo de divergência: {features[index]} | regra: {actions[index]} | floresta: {predicted}")
-            break
+    print(f"Cenários sintéticos: {len(rows)} | perfis retidos um a um: {len(set(profiles))}")
+    print(f"Concordância da ação mais frequente: {accuracy_score(actions, baseline_predictions):.1%}")
+    print(f"Concordância da Random Forest: {accuracy_score(actions, predictions):.1%}")
+    print(f"Concordância da Random Forest com regra de continuidade: {accuracy_score(actions, guarded):.1%}")
+    print(f"Casos sem conclusão e sem revisita pendente: {len(no_records)}")
+    for label, results in [("Floresta", predictions), ("Com regra", guarded)]:
+        correct = sum(actions[i] == results[i] for i in no_records)
+        print(f"  {label}: {correct}/{len(no_records)} em acordo com o planejador")
+    print(classification_report(actions, predictions, zero_division=0))
 
 
 if __name__ == "__main__":

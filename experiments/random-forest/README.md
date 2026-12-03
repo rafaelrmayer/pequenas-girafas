@@ -12,9 +12,15 @@ python experiments/random-forest/compare.py
 ```
 
 As situações variam a atividade, as conclusões com ou sem apoio, o uso de pista,
-a disponibilidade de outra imagem e a existência de uma revisita. Históricos
-com o mesmo par de contagens ficam juntos no treino ou no teste. A divisão e o
-treinamento usam a semente 42.
+a disponibilidade de outra imagem e a existência de uma revisita. Em cada rodada de avaliação, todos os cenários de um mesmo par de contagens
+ficam reservados para teste e os demais entram no treino. A floresta usa a
+semente 42.
+
+O relatório compara a floresta pura com uma versão que usa uma regra de
+continuidade. Se a atividade atual não tem conclusões e não há revisita
+pendente, a regra mantém a atividade atual como sugestão. O resultado desses
+casos também aparece separadamente. A regra foi escolhida após a observação
+do primeiro ensaio. Sua concordância é descritiva nesta mesma grade sintética.
 
 O resultado mede concordância com as regras em casos sintéticos. Para avaliar
 utilidade pedagógica, seria necessária uma referência independente, com

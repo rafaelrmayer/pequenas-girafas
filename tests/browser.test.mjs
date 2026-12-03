@@ -479,6 +479,13 @@ test('visual choice preserves the word and in-progress letters, records mixed ro
     assert.deepEqual(await comparison.locator('img').evaluateAll(images=>images.map(img=>img.getAttribute('src'))),
       ['/assets/peixe.svg','/assets/peixe-azul.svg','/assets/peixe-mar.svg']);
     assert.equal(await page.locator('#presentation-select').inputValue(),'image-v1');
+    const thirdImage=comparison.locator('[data-image-id="image-v3"]');
+    await thirdImage.focus();
+    await page.keyboard.press('Enter');
+    assert.equal(await thirdImage.getAttribute('aria-pressed'),'true');
+    assert.equal(await thirdImage.evaluate(node=>node===document.activeElement),true);
+    assert.equal(await page.locator('#presentation-select').inputValue(),'image-v3');
+    assert.equal(await page.locator('#picture').getAttribute('src'),'/assets/peixe-mar.svg');
     assert.equal(await page.locator('#slots [data-slot="0"]').textContent(),'P');
     assert.equal(await page.evaluate(()=>window.visualPlayCount),1);
     await construct(page,'EIXE');

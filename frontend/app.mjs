@@ -120,16 +120,22 @@ function renderRelated() {
 function renderPictureComparison() {
   if (!$('picture-comparison').open || !word) return;
   const items=presentationsFor(word).map(presentation=>{
-    const figure=document.createElement('figure');
+    const choice=button('',()=>changeVisual(presentation.id),'picture-comparison-choice');
+    choice.dataset.imageId=presentation.id;
+    choice.setAttribute('aria-label','Usar '+presentation.label);
+    choice.setAttribute('aria-pressed',String(presentation.id===currentImage.id));
     const img=document.createElement('img');
     img.src=presentation.asset;
     img.alt=presentation.alt;
     img.width=150;
     img.height=150;
-    const caption=document.createElement('figcaption');
+    const caption=document.createElement('span');
     caption.textContent=presentation.label;
-    figure.append(img,caption);
-    return figure;
+    const marker=document.createElement('small');
+    marker.setAttribute('aria-hidden','true');
+    marker.textContent='Em uso';
+    choice.append(img,caption,marker);
+    return choice;
   });
   $('picture-comparison-grid').replaceChildren(...items);
 }
@@ -147,6 +153,9 @@ function renderPicture() {
   $('next-image').hidden=singleImage;
   $('picture-options').hidden=singleImage;
   $('image-status').hidden=singleImage;
+  for(const choice of $('picture-comparison-grid').children) {
+    choice.setAttribute('aria-pressed',String(choice.dataset.imageId===currentImage.id));
+  }
   $('image-status').textContent=`Imagem ${images.findIndex(image=>image.id===currentImage.id)+1} de ${images.length}.`;
 }
 function changeVisual(id) {

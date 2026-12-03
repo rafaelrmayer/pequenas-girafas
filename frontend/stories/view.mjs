@@ -1,6 +1,6 @@
 import {printBook,renderBookCover} from './book.mjs';
 import {paintArt,setupArt} from './art.mjs';
-import {MAX_PAGES,storyConfig,normalizeStory,putPage,movePage,removePage,duplicatePage,suggestNextScene} from './model.mjs';
+import {MAX_PAGES,storyConfig,normalizeStory,putPage,movePage,removePage,duplicatePage,suggestNextScenes} from './model.mjs';
 import {speak,stop} from '../accessibility/speech.mjs';
 export function setupStories({catalog,entries,initialLibrary=[],initialId,settings,isBusy,saveDraft}){
  const el=id=>document.getElementById(id),config=storyConfig(catalog,entries);
@@ -11,7 +11,7 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
  let pages=initialDraft?.pages||[],coverPage=initialDraft?.coverPage??null;
  const storyKey=()=>JSON.stringify({pages,coverPage});
  let savedKey=storyKey(),savedTitle=initial?.title||'';
- let history=[],editing=null,reading=0,busy=false,printing=false,idea=null;
+ let history=[],editing=null,reading=0,busy=false,printing=false;
  const title=el('story-title'),coverSelect=el('story-cover');
  title.value=savedTitle;
  const coverPreview=el('story-cover-preview');
@@ -117,9 +117,9 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
    :'As histórias salvas ficam neste navegador.';
  }
  function clearIdea(){
-  idea=null;
   el('story-idea').textContent='';
-  el('story-use-idea').hidden=true;
+  el('story-idea-options').replaceChildren();
+  el('story-idea-options').hidden=true;
  }
  function render(){
   clearIdea();
@@ -179,25 +179,28 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
  for(const id of ['story-scene','story-phrase'])el(id).addEventListener('change',()=>{stopReading();preview();});
  el('story-suggest').addEventListener('click',()=>{
   if(busy||editing!==null)return;
-  idea=suggestNextScene(pages,config,catalog.relations);
-  el('story-use-idea').hidden=!idea;
-  if(!idea){el('story-idea').textContent='Você pode inventar a próxima cena com as opções do editor.';return;}
-  const character=config.characters.find(item=>item.id===idea.characterId);
-  const scene=config.scenes.find(item=>item.id===idea.sceneId);
-  const lead=idea.kind==='scene'?'Que tal continuar com o mesmo personagem em outro cenário?':'Que tal trazer outro personagem do tema para o mesmo cenário?';
-  el('story-idea').textContent=lead+' Personagem: '+display(character.text)+'. Cenário: '+display(scene.text)+'.';
- });
- el('story-use-idea').addEventListener('click',()=>{
-  if(!idea||busy||editing!==null||pages.length>=MAX_PAGES)return;
-  const character=config.characters.find(item=>item.id===idea.characterId);
-  el('story-theme').value=character.themeId;
-  characters(character.id);
-  el('story-scene').value=idea.sceneId;
-  el('story-phrase').value='';
-  preview();
   clearIdea();
-  announce('Ideia pronta no editor. Acrescente o que quiser e toque em Adicionar página.');
-  el('story-character').focus();
+  const ideas=suggestNextScenes(pages,config,catalog.relations);
+  const group=el('story-idea-options');
+  if(!ideas.length){el('story-idea').textContent='Você pode inventar a próxima cena com as opções do editor.';return;}
+  el('story-idea').textContent=ideas.length===1?'Uma ideia para continuar.':'Duas ideias para continuar.';
+  for(const idea of ideas){
+   const character=config.characters.find(item=>item.id===idea.characterId);
+   const scene=config.scenes.find(item=>item.id===idea.sceneId);
+   const label=(idea.kind==='scene'?'Mudar cenário: ':'Mudar personagem: ')+display(character.text)+' · '+display(scene.text);
+   group.append(button(label,()=>{
+    if(busy||editing!==null||pages.length>=MAX_PAGES)return;
+    el('story-theme').value=character.themeId;
+    characters(character.id);
+    el('story-scene').value=idea.sceneId;
+    el('story-phrase').value='';
+    preview();
+    clearIdea();
+    announce('Ideia pronta no editor. Acrescente o que quiser e toque em Adicionar página.');
+    el('story-character').focus();
+   }));
+  }
+  group.hidden=false;
  });
  el('story-add-page').addEventListener('click',()=>{const index=editing===null?pages.length:editing;const next=putPage(pages,candidate(),config,editing);if(next===pages)return;art.set();commit(next,'Página '+(index+1)+' pronta para explorar. Salve quando quiser.',index,editing===coverPage?coverPage:undefined);});
  el('story-cancel-edit').addEventListener('click',()=>{editing=null;art.set();render();announce('Edição cancelada. As páginas da história foram preservadas.');el('story-add-page').focus();});

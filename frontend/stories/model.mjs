@@ -34,19 +34,20 @@ export function duplicatePage(pages,index){
  return [...pages.slice(0,index+1),structuredClone(pages[index]),...pages.slice(index+1)];
 }
 
-export function suggestNextScene(pages,config,relations){
+export function suggestNextScenes(pages,config,relations){
  const last=pages.at(-1);
- if(!last||pages.length>=MAX_PAGES)return null;
+ if(!last||pages.length>=MAX_PAGES)return [];
  const character=config.characters.find(item=>item.id===last.characterId);
- if(!character)return null;
+ if(!character)return [];
  const related=(a,b)=>relations.some(edge=>(edge.from===a&&edge.to===b)||(edge.from===b&&edge.to===a));
  const unused=(characterId,sceneId)=>!pages.some(page=>page.characterId===characterId&&page.sceneId===sceneId);
  const scenes=config.scenes.filter(scene=>scene.themeId===character.themeId||related(character.id,scene.id)||related(last.sceneId,scene.id));
- const available=scenes.filter(scene=>unused(character.id,scene.id));
- const scene=available.find(scene=>related(character.id,scene.id)||related(last.sceneId,scene.id))??available[0];
- if(scene)return {characterId:character.id,sceneId:scene.id,kind:'scene'};
-
+ const ordered=(items,matches)=>[...items.filter(matches),...items.filter(item=>!matches(item))];
+ const sceneIdeas=ordered(scenes.filter(scene=>unused(character.id,scene.id)),
+  scene=>related(character.id,scene.id)||related(last.sceneId,scene.id))
+  .map(scene=>({characterId:character.id,sceneId:scene.id,kind:'scene'}));
  const companions=config.characters.filter(item=>item.themeId===character.themeId&&unused(item.id,last.sceneId));
- const companion=companions.find(item=>related(character.id,item.id))??companions[0];
- return companion?{characterId:companion.id,sceneId:last.sceneId,kind:'character'}:null;
+ const characterIdeas=ordered(companions,item=>related(character.id,item.id))
+  .map(item=>({characterId:item.id,sceneId:last.sceneId,kind:'character'}));
+ return [sceneIdeas[0],characterIdeas[0],...sceneIdeas.slice(1),...characterIdeas.slice(1)].filter(Boolean).slice(0,2);
 }

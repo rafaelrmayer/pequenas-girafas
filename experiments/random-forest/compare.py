@@ -47,6 +47,10 @@ def main():
         correct = sum(actions[i] == results[i] for i in no_records)
         print(f"  {label}: {correct}/{len(no_records)} em acordo com o planejador")
     print(classification_report(actions, predictions, zero_division=0))
+    print("Divergências restantes com a regra de continuidade:")
+    for case, expected, predicted in zip(features, actions, guarded):
+        if expected != predicted:
+            print(f"  {json.dumps(case, sort_keys=True)} | regra: {expected} | floresta: {predicted}")
 
 
 if __name__ == "__main__":

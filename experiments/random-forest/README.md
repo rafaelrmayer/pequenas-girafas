@@ -28,3 +28,8 @@ cenários revisados por educadores. Preferências, ações além da primeira e
 outros temas ficam fora deste ensaio. A execução usa dados criados no próprio
 script, sem acesso a históricos do aplicativo, e não salva nem carrega modelos
 no frontend ou na API.
+
+O [roteiro de revisão pedagógica](revisao-pedagogica.md) usa situações
+fictícias inspiradas nas divergências e inclui casos de comparação. As saídas
+do modelo e das regras ficam no relatório técnico, para consulta depois da
+revisão.

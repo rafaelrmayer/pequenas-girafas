@@ -188,3 +188,22 @@ body{padding-bottom:calc(8rem + env(safe-area-inset-bottom,0px))}.bottom-nav{pos
   gap: .35rem;
 }
 .recommendations .related-listen { justify-content: center; }
+
+#word-search { margin-bottom: 1rem; }
+#word-search-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  align-items: end;
+}
+#word-search-form .word-select { flex: 1 1 12rem; min-width: 0; }
+#word-search-input {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: .5rem .8rem;
+  color: var(--ink);
+  background: var(--paper);
+}
+#word-search-input:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }

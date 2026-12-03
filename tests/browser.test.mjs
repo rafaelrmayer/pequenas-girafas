@@ -1027,3 +1027,33 @@ test('new-word filter respects local completions and is cleared when personaliza
     await peixe.waitFor();
   } finally {await browser.close();}
 });
+
+test('theme word search requires confirmation before switching activities offline', async () => {
+  const {browser,context,page,failures} = await setup({viewport:{width:320,height:700}});
+  try {
+    await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+    await context.setOffline(true);
+    await page.reload();
+    await go(page,'atividades');
+    const word = page.locator('#word');
+    await word.selectOption('peixe');
+    await page.getByRole('button',{name:'Adicionar P',exact:true}).click();
+    await page.locator('#word-search summary').click();
+    const query=page.getByRole('searchbox',{name:'Nome da palavra'});
+    await query.fill('carangueijo');
+    await query.press('Enter');
+    assert.match(await page.locator('#word-search-status').textContent(),/Você quis dizer CARANGUEJO/);
+    assert.equal(await word.inputValue(),'peixe');
+    assert.equal(await page.locator('#slots [data-slot="0"]').textContent(),'P');
+    await page.getByRole('button',{name:'Explorar CARANGUEJO',exact:true}).press('Enter');
+    assert.equal(await word.inputValue(),'caranguejo');
+
+    await page.locator('#word-search summary').click();
+    await query.fill('planeta');
+    await query.press('Enter');
+    assert.match(await page.locator('#word-search-status').textContent(),/Nenhuma palavra encontrada/);
+    assert.equal(await page.locator('#word-search-results button').count(),0);
+    assert.equal(await word.inputValue(),'caranguejo');
+    assert.deepEqual(failures,[]);
+  } finally {await browser.close();}
+});

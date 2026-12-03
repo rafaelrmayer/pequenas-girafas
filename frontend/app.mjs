@@ -1,3 +1,4 @@
+import {findWord} from './modules/word-search.mjs';
 import {setupStories} from './stories/view.mjs';
 import {setupAreas} from './navigation/areas.mjs';
 import {phraseEntries,phraseOverview} from './phrases/records.mjs';
@@ -103,6 +104,33 @@ function chooseWord(id, options={}) {
   document.querySelector(`input[name="mode"][value="${mode}"]`).checked = true;
   reset();
   renderRelated();renderEvidence();
+}
+function clearWordSearch() {
+  $('word-search-results').replaceChildren();
+  $('word-search-status').textContent='';
+}
+function searchWord(event) {
+  event.preventDefault();
+  clearWordSearch();
+  const query=$('word-search-input').value.trim();
+  const match=findWord(catalog.words,query);
+  const status=$('word-search-status');
+  if(!match) {
+    status.textContent=query?'Nenhuma palavra encontrada neste tema.':'Digite o nome de uma palavra.';
+    return;
+  }
+  const name=text(match.word.text);
+  status.textContent=match.corrected?`Você quis dizer ${name}?`:`Palavra encontrada: ${name}.`;
+  $('word-search-results').append(button(`Explorar ${name}`,()=>{
+    if(saving) return;
+    if(word.id!==match.word.id) chooseWord(match.word.id);
+    else {
+      $('word-search-input').value='';
+      clearWordSearch();
+    }
+    $('word-search').open=false;
+    $('word').focus();
+  },'soft'));
 }
 function renderRelated() {
   $('recommendations').replaceChildren();
@@ -400,6 +428,8 @@ async function boot() {
     for(const theme of fullCatalog.themes) $('theme').add(new Option(theme.label,theme.id));
     $('theme').addEventListener('change',()=>chooseTheme($('theme').value,true));
     $('word').addEventListener('change', event => chooseWord(event.target.value));
+    $('word-search-form').addEventListener('submit',searchWord);
+    $('word-search-input').addEventListener('input',clearWordSearch);
     for (const id of ['related-direct-only','related-new-only']) $(id).addEventListener('change',renderRelated);
     $('picture-comparison').addEventListener('toggle',renderPictureComparison);
     $('presentation-select').addEventListener('change',()=>changeVisual($('presentation-select').value));

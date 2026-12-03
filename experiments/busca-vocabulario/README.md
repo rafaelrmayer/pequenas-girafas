@@ -29,3 +29,21 @@ foram 12 na primeira posição e 13 entre as três primeiras, contando o caso
 sem resultado como acerto quando a lista fica vazia. Este ensaio inclui
 casos usados para orientar as descrições e serve para verificar cobertura.
 Uma comparação com embeddings exigiria consultas avaliadas separadamente.
+
+## Consultas novas
+
+```sh
+python experiments/busca-vocabulario/avaliar.py
+```
+
+O script avalia 12 consultas com uma palavra esperada e quatro cujo assunto
+principal está fora do catálogo, mesmo quando mencionam elementos presentes
+nele. As consultas foram escritas após a versão das descrições complementares
+e não foram usadas para ajustar o algoritmo nem o vocabulário. As respostas
+esperadas representam a intenção editorial de cada pergunta.
+
+As descrições complementares passaram de 6 para 9 acertos na primeira
+posição e de 9 para 12 entre as três primeiras, entre as 12 consultas com
+alvo. Nas consultas fora do catálogo, as duas versões retornaram pelo menos
+uma sugestão em três dos quatro casos. Esses casos ajudam a testar quando a
+busca deveria indicar que não encontrou uma palavra correspondente.

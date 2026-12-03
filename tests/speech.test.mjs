@@ -87,3 +87,29 @@ test('finished recordings release media resources before another word plays',()=
  }
  stop();delete globalThis.Audio;
 });
+
+test('a second recording starts only after the first finishes without interruption', () => {
+  const players = [];
+  globalThis.Audio = class {
+    constructor(src){this.src=src;players.push(this);}
+    play(){return Promise.resolve();}
+    pause(){}
+  };
+  const report = () => {};
+  const playIdea = () => speak('Peixe',.5,report,'/assets/audio/peixe.mp3',()=>{
+    speak('Praia',.5,report,'/assets/audio/praia.mp3');
+  });
+  try {
+    playIdea();
+    stop();
+    players[0].onended();
+    assert.equal(players.length,1);
+    playIdea();
+    players[1].onended();
+    assert.equal(players.length,3);
+    assert.equal(players[2].src,'/assets/audio/praia.mp3');
+  } finally {
+    stop();
+    delete globalThis.Audio;
+  }
+});

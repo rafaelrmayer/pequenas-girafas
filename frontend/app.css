@@ -207,3 +207,5 @@ body{padding-bottom:calc(8rem + env(safe-area-inset-bottom,0px))}.bottom-nav{pos
   background: var(--paper);
 }
 #word-search-input:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+
+#word-search-form .word-search-scope { flex-basis: 100%; }

@@ -42,7 +42,7 @@ def load_catalog():
     ]
 
 
-def search(words, query, descriptions, editorial=None, *, min_coverage=0):
+def search(words, query, descriptions, editorial=None, *, min_coverage=0, weighted_coverage=False):
     terms = set(tokens(query))
     if not terms:
         return []
@@ -58,11 +58,17 @@ def search(words, query, descriptions, editorial=None, *, min_coverage=0):
         documents[word["id"]] = set(tokens(" ".join(fields)))
 
     counts = Counter(term for document in documents.values() for term in document)
+    weights = {term: math.log1p(len(words) / max(1, counts[term])) for term in sorted(terms)}
+    total_weight = sum(weights.values())
     scores = {}
     for word_id, document in documents.items():
         matched = terms & document
-        if matched and len(matched) / len(terms) >= min_coverage:
-            scores[word_id] = sum(math.log1p(len(words) / counts[term]) for term in sorted(matched))
+        if not matched:
+            continue
+        score = sum(weights[term] for term in sorted(matched))
+        coverage = score / total_weight if weighted_coverage else len(matched) / len(terms)
+        if coverage >= min_coverage:
+            scores[word_id] = score
     return sorted(
         (word for word in words if word["id"] in scores),
         key=lambda word: (-scores[word["id"]], len(documents[word["id"]]), word["id"]),

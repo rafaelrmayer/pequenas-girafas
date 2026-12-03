@@ -47,3 +47,16 @@ posição e de 9 para 12 entre as três primeiras, entre as 12 consultas com
 alvo. Nas consultas fora do catálogo, as duas versões retornaram pelo menos
 uma sugestão em três dos quatro casos. Esses casos ajudam a testar quando a
 busca deveria indicar que não encontrou uma palavra correspondente.
+
+### Cobertura ponderada
+
+A avaliação também compara a fração de termos encontrados com uma fração
+ponderada pela raridade de cada termo no catálogo. Termos ausentes do
+catálogo têm o mesmo peso de termos presentes em uma única entrada e
+continuam no denominador. Essa escolha evita aumentar a cobertura apenas
+por ignorar palavras desconhecidas.
+
+Na amostra de consultas novas, as duas estratégias tiveram as mesmas métricas
+nos limites de um terço, 50% e 75%. Em 50%, ambas preservaram 4 de 12 alvos
+entre os três primeiros e evitaram sugestões nos quatro casos fora do
+catálogo. A busca padrão continua sem corte de cobertura.

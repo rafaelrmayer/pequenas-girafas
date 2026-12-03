@@ -20,6 +20,7 @@ Na revisão das figuras, registre o par apresentado, a relação percebida e uma
 | Cenário | Resultado | Evidência da interface | Ajuste proposto |
 |---|---|---|---|
 | Identificador do cenário fictício | Atende / Ajustar / A verificar | Texto do botão, ordem dos cartões ou relação apresentada | Mudança concreta e local na interface |
+| Acesso em tela pequena · Android com TalkBack · 03/12/2026 | Atende no cenário testado | Teste manual confirmado pelo mantenedor. TalkBack anunciou os cartões e permitiu encontrar **Ouvir minha frase** depois de escolher **polvo**. A leitura de **Eu vejo peixe e polvo** saiu na ordem montada. Retirar **polvo** preservou **Eu vejo peixe e…**. | Nenhum ajuste identificado nesse teste. |
 
 Registre apenas cenários fictícios e observações sobre o produto. Deixe nomes, relatos, gravações e registros de crianças e familiares fora da revisão. Qualquer experimento futuro de modelos deve ter uma hipótese justificada e usar dados sintéticos ou fontes licenciadas. Dados de crianças e familiares ficam fora de treinamento.
 

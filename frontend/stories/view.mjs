@@ -188,7 +188,7 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
    const character=config.characters.find(item=>item.id===idea.characterId);
    const scene=config.scenes.find(item=>item.id===idea.sceneId);
    const label=(idea.kind==='scene'?'Mudar cenário: ':'Mudar personagem: ')+display(character.text)+' · '+display(scene.text);
-   group.append(button(label,()=>{
+   const choice=button(label,()=>{
     if(busy||editing!==null||pages.length>=MAX_PAGES)return;
     el('story-theme').value=character.themeId;
     characters(character.id);
@@ -198,7 +198,18 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
     clearIdea();
     announce('Ideia pronta no editor. Acrescente o que quiser e toque em Adicionar página.');
     el('story-character').focus();
-   }));
+   });
+   choice.classList.add('story-idea-card');
+   const pictures=document.createElement('span');
+   pictures.className='story-idea-pictures';
+   for(const item of [character,scene]){
+    const picture=document.createElement('img');
+    picture.src=item.image;
+    picture.alt='';
+    pictures.append(picture);
+   }
+   choice.prepend(pictures);
+   group.append(choice);
   }
   group.hidden=false;
  });

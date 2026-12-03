@@ -1,3 +1,4 @@
+import {setupFreePhrase} from './free-view.mjs';
 import {recommendPhrases} from './planner.mjs';
 import {localDay} from '../ai/adaptive-learning/engine.mjs';
 import {phraseEntries,phraseCompletion} from './records.mjs';
@@ -7,6 +8,7 @@ import {speak,stop} from '../accessibility/speech.mjs';
 export function setupPhrases({catalog,phrases,continuations,settings,events,recordCompletion,isBusy}){
  const el=id=>document.getElementById(id);let phrase,basePhrase,group,round,completed=false,busy=false,recorded=false,modelUsed=false,hintUsed=false,audioRequested=false,dismissed=false,preferenceKey;
  const entries=phraseEntries(phrases,continuations);
+ const freePhrase=setupFreePhrase({catalog,entries,settings});
  const display=value=>settings().lowercase?value.toLocaleLowerCase('pt-BR'):value;
  const announce=value=>{el('phrase-feedback').textContent=value;};
  const audioStatus=value=>{el('phrase-audio-status').textContent=value;};
@@ -84,9 +86,9 @@ export function setupPhrases({catalog,phrases,continuations,settings,events,reco
   if(settings().onSuccessAudio!==false)playPhrase();
   if(event){recorded=true;busy=true;draw();try{
     const saved=await recordCompletion(event);announce('Você organizou a frase do exemplo! Pode ouvir, repetir ou escolher outra.'+(saved?' Registro salvo neste navegador.':' O registro ficou apenas na memória desta sessão; não foi salvo.'));
-   }finally{busy=false;for(const node of el('frases').querySelectorAll('button,select,input'))node.disabled=false;draw();}
+   }finally{busy=false;for(const node of el('frases').querySelectorAll('button,select,input'))node.disabled=false;draw();freePhrase.refresh();}
   }else{announce('Você organizou a frase do exemplo! Esta rodada já foi registrada. Recomece para uma nova exploração.');draw();}
  });
  el('phrase-listen').addEventListener('click',()=>{if(!recorded)audioRequested=true;playPhrase();});el('phrase-stop').addEventListener('click',()=>{stop();audioStatus('Leitura interrompida.');});
- return {refresh:draw,reset:choose};
+ return {refresh(){draw();freePhrase.refresh();},reset(){choose();freePhrase.reset();}};
 }

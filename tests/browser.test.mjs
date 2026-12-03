@@ -1057,3 +1057,25 @@ test('theme word search requires confirmation before switching activities offlin
     assert.deepEqual(failures,[]);
   } finally {await browser.close();}
 });
+
+test('free phrase cards preserve order across theme changes on mobile', async () => {
+  const {browser,page,failures} = await setup({viewport:{width:320,height:800},hasTouch:true});
+  try {
+    await page.getByText('Minha frase',{exact:true}).tap();
+    const bank = page.locator('#free-phrase-bank');
+    const card = name => bank.getByRole('button',{name,exact:true});
+    const slots = page.locator('#free-phrase-slots li');
+    const listen = page.locator('#free-phrase-listen');
+    assert.equal(await listen.isDisabled(),true);
+    for (const name of ['eu','vejo','peixe']) await card(name).tap();
+    assert.deepEqual(await slots.allTextContents(),['eu','vejo','peixe']);
+    assert.equal(await slots.last().locator('img').getAttribute('src'),'/assets/peixe.svg');
+    assert.equal(await listen.isEnabled(),true);
+    await page.locator('#free-phrase-undo').tap();
+    await page.locator('#free-phrase-theme').selectOption('astronomia');
+    await card('lua').press('Enter');
+    assert.deepEqual(await slots.allTextContents(),['eu','vejo','lua']);
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    assert.deepEqual(failures,[]);
+  } finally {await browser.close();}
+});

@@ -12,7 +12,7 @@ export function localPortugueseVoices() {
   return globalThis.speechSynthesis?.getVoices().filter(v => v.localService && /^pt(?:[-_]|$)/i.test(v.lang))
     .sort((a,b) => Number(/^pt[-_]BR$/i.test(b.lang))-Number(/^pt[-_]BR$/i.test(a.lang))) || [];
 }
-function localVoice(text, volume, report, id) {
+function localVoice(text, volume, report, id, onComplete) {
   if (id !== sequence) return;
   const voice = localPortugueseVoices()[0];
   if (!voice || !globalThis.SpeechSynthesisUtterance) {
@@ -22,12 +22,12 @@ function localVoice(text, volume, report, id) {
   utterance = new SpeechSynthesisUtterance(text);
   utterance.voice = voice; utterance.lang = voice.lang; utterance.rate = .8; utterance.volume = volume;
   utterance.onstart = () => {if (id === sequence) report('Reproduzindo com voz local em português.');};
-  utterance.onend = () => {if (id === sequence) {report('Leitura concluída.'); utterance = undefined;}};
+  utterance.onend = () => {if (id === sequence) {utterance = undefined; report('Leitura concluída.'); onComplete?.();}};
   utterance.onerror = () => {if (id === sequence) report('A voz local não conseguiu reproduzir. Confira o volume do computador e tente novamente.');};
   report('Preparando a voz local…');
   globalThis.speechSynthesis.speak(utterance);
 }
-export function speak(text, volume, report, source) {
+export function speak(text, volume, report, source, onComplete) {
   stop();
   const id = sequence;
   const level = Math.max(0,Math.min(1,Number(volume) || 0));
@@ -38,24 +38,24 @@ export function speak(text, volume, report, source) {
     const fallback = () => {
       if (failed || id !== sequence) return;
       failed = true; releaseAudio(audio); player = undefined;
-      localVoice(text, level, report, id);
+      localVoice(text, level, report, id, onComplete);
     };
     audio.onplaying = () => {if (id === sequence) report(`Reproduzindo ${text} com áudio do aplicativo.`);};
-    audio.onended = () => {if (id === sequence) {failed = true;releaseAudio(audio);player = undefined;report('Leitura concluída.');}};
+    audio.onended = () => {if (!failed && id === sequence) {failed = true;releaseAudio(audio);player = undefined;report('Leitura concluída.');onComplete?.();}};
     audio.onerror = fallback;
     report('Preparando áudio…');
     try {Promise.resolve(audio.play()).catch(fallback);} catch {fallback();}
     return;
   }
   // Local speech is optional fallback; Chrome may populate voices asynchronously.
-  if (localPortugueseVoices().length || !globalThis.speechSynthesis?.addEventListener) {localVoice(text,level,report,id); return;}
+  if (localPortugueseVoices().length || !globalThis.speechSynthesis?.addEventListener) {localVoice(text,level,report,id,onComplete); return;}
   report('Procurando voz local em português…');
   const engine = globalThis.speechSynthesis;
   let timer, finished = false;
   const ready = () => {
     if (finished) return;
     finished = true; clearTimeout(timer); engine.removeEventListener('voiceschanged', ready);
-    localVoice(text,level,report,id);
+    localVoice(text,level,report,id,onComplete);
   };
   engine.addEventListener('voiceschanged', ready);
   timer = setTimeout(ready, 1200);

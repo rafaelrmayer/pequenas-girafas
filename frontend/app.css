@@ -159,6 +159,9 @@ body{padding-bottom:calc(8rem + env(safe-area-inset-bottom,0px))}.bottom-nav{pos
 #story-idea-options { align-items: stretch; }
 .story-idea-card {
   flex: 1 1 12rem;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: .35rem;
   min-width: 0;
   overflow-wrap: anywhere;
 }

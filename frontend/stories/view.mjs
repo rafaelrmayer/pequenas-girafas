@@ -179,6 +179,7 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
  for(const id of ['story-scene','story-phrase'])el(id).addEventListener('change',()=>{stopReading();preview();});
  el('story-suggest').addEventListener('click',()=>{
   if(busy||editing!==null)return;
+  stopReading();
   clearIdea();
   const ideas=suggestNextScenes(pages,config,catalog.relations);
   const group=el('story-idea-options');
@@ -190,6 +191,7 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
    const label=(idea.kind==='scene'?'Mudar cenário: ':'Mudar personagem: ')+display(character.text)+' · '+display(scene.text);
    const choice=button(label,()=>{
     if(busy||editing!==null||pages.length>=MAX_PAGES)return;
+    stopReading();
     el('story-theme').value=character.themeId;
     characters(character.id);
     el('story-scene').value=idea.sceneId;
@@ -199,7 +201,8 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
     announce('Ideia pronta no editor. Acrescente o que quiser e toque em Adicionar página.');
     el('story-character').focus();
    });
-   choice.classList.add('story-idea-card');
+   const card=document.createElement('div');
+   card.className='story-idea-card';
    const pictures=document.createElement('span');
    pictures.className='story-idea-pictures';
    for(const item of [character,scene]){
@@ -209,7 +212,16 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
     pictures.append(picture);
    }
    choice.prepend(pictures);
-   group.append(choice);
+   const listen=button('Ouvir ideia',()=>{
+    stopReading();
+    const volume=settings().volume;
+    speak(character.text,volume,announce,'/assets/audio/'+character.id+'.mp3',()=>{
+     speak(scene.text,volume,announce,'/assets/audio/'+scene.id+'.mp3');
+    });
+   });
+   listen.setAttribute('aria-label','Ouvir ideia: '+display(character.text)+' · '+display(scene.text));
+   card.append(choice,listen);
+   group.append(card);
   }
   group.hidden=false;
  });

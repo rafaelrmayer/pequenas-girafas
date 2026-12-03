@@ -1,14 +1,23 @@
 import {normalizeArt} from './art.mjs';
 
 export const MAX_PAGES=6;
+export const MAX_STORY_PHRASE_LENGTH=500;
+
+export function pageNarration(page,config){
+ if(page?.freePhrase) return {text:page.freePhrase};
+ const phrase=config.phrases.find(item=>item.id===page?.phraseId);
+ return phrase?{text:phrase.text+'.',source:'/assets/audio/'+phrase.id+'.mp3'}:null;
+}
 export function storyConfig(catalog,entries){
  const ids=[...new Set(entries.map(entry=>entry.wordId))];
  return {figures:catalog.words,characters:catalog.words.filter(word=>ids.includes(word.id)),scenes:catalog.words.filter(word=>['mar','praia','ceu','planeta','jardim','arvore'].includes(word.id)),phrases:entries,themes:catalog.themes};
 }
 export function normalizePage(value,config){
  if(!value||!config.characters.some(item=>item.id===value.characterId)||!config.scenes.some(item=>item.id===value.sceneId)||(value.phraseId!==null&&!config.phrases.some(item=>item.id===value.phraseId&&item.wordId===value.characterId)))return null;
+ const freePhrase=value.freePhrase;
+ if(freePhrase!==undefined&&(value.phraseId!==null||typeof freePhrase!=='string'||!freePhrase.trim()||freePhrase.length>MAX_STORY_PHRASE_LENGTH))return null;
  const art=normalizeArt(value.art,config.figures);
- return {characterId:value.characterId,sceneId:value.sceneId,phraseId:value.phraseId,...(art.length?{art}:{})};
+ return {characterId:value.characterId,sceneId:value.sceneId,phraseId:value.phraseId,...(freePhrase?{freePhrase}:{}),...(art.length?{art}:{})};
 }
 export function normalizeStory(value,config){
  if(!value||value.version!==1||!Array.isArray(value.pages)||value.pages.length>MAX_PAGES)return null;

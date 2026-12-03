@@ -5,10 +5,10 @@ import {phraseEntries,phraseCompletion} from './records.mjs';
 import {continuationGroup,continuationChoice,continuationPhrase} from './continuations.mjs';
 import {phraseRound,addToken,removeToken,isComplete,nextHint} from './model.mjs';
 import {speak,stop} from '../accessibility/speech.mjs';
-export function setupPhrases({catalog,phrases,continuations,settings,events,recordCompletion,isBusy}){
+export function setupPhrases({catalog,phrases,continuations,settings,events,recordCompletion,isBusy,useInStory}){
  const el=id=>document.getElementById(id);let phrase,basePhrase,group,round,completed=false,busy=false,recorded=false,modelUsed=false,hintUsed=false,audioRequested=false,dismissed=false,preferenceKey;
  const entries=phraseEntries(phrases,continuations);
- const freePhrase=setupFreePhrase({catalog,entries,settings});
+ const freePhrase=setupFreePhrase({catalog,entries,settings,useInStory});
  const display=value=>settings().lowercase?value.toLocaleLowerCase('pt-BR'):value;
  const announce=value=>{el('phrase-feedback').textContent=value;};
  const audioStatus=value=>{el('phrase-audio-status').textContent=value;};

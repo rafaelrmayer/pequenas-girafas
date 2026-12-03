@@ -60,3 +60,19 @@ Na amostra de consultas novas, as duas estratégias tiveram as mesmas métricas
 nos limites de um terço, 50% e 75%. Em 50%, ambas preservaram 4 de 12 alvos
 entre os três primeiros e evitaram sugestões nos quatro casos fora do
 catálogo. A busca padrão continua sem corte de cobertura.
+
+### Variações de digitação
+
+```sh
+python experiments/busca-vocabulario/avaliar_digitacao.py
+```
+
+O ensaio só propõe correção para termos desconhecidos de cinco ou mais letras
+com uma única correspondência a uma edição no catálogo. Considera inserção,
+remoção, substituição e troca de duas letras vizinhas. Consultas com mais de
+uma correção possível conservam o termo original.
+
+Nos seis exemplos construídos com erros, o alvo passou de dois para seis
+acertos na primeira posição. Nas consultas anteriores fora do catálogo, a
+correção aumentou as respostas indevidas de três para quatro em quatro
+casos. O ensaio fica separado e a busca padrão não ativa a correção.

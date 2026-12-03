@@ -83,13 +83,13 @@ function recommendation() {
   $('adapt-reason').textContent = suggestion.reason;
   return suggestion;
 }
-function chooseTheme(id, persist=false) {
+function chooseTheme(id, persist=false, initialWordId) {
   if(saving) {$('theme').value=catalog.theme.id;return;}
   const theme=fullCatalog.themes.find(item=>item.id===id) || fullCatalog.themes[0];
   catalog={...fullCatalog,theme,words:fullCatalog.words.filter(item=>item.themeId===theme.id)};
   $('theme').value=theme.id;$('activity-title').textContent=theme.label;
   $('word').replaceChildren(...catalog.words.map(item=>new Option(item.text,item.id)));
-  chooseWord(catalog.words[0].id);renderAlphabet();summary();
+  chooseWord(initialWordId ?? catalog.words[0].id);renderAlphabet();summary();
   if(persist) changeSettings({themeId:theme.id});
 }
 function chooseWord(id, options={}) {
@@ -113,17 +113,23 @@ function searchWord(event) {
   event.preventDefault();
   clearWordSearch();
   const query=$('word-search-input').value.trim();
-  const match=findWord(catalog.words,query);
+  const allThemes=$('word-search-all-themes').checked;
+  const match=findWord(allThemes?fullCatalog.words:catalog.words,query);
   const status=$('word-search-status');
   if(!match) {
-    status.textContent=query?'Nenhuma palavra encontrada neste tema.':'Digite o nome de uma palavra.';
+    const scope=allThemes?'nos temas disponíveis':'neste tema';
+    status.textContent=query?`Nenhuma palavra encontrada ${scope}.`:'Digite o nome de uma palavra.';
     return;
   }
   const name=text(match.word.text);
+  const targetTheme=fullCatalog.themes.find(theme=>theme.id===match.word.themeId);
+  const otherTheme=targetTheme.id!==catalog.theme.id;
   status.textContent=match.corrected?`Você quis dizer ${name}?`:`Palavra encontrada: ${name}.`;
+  if(otherTheme) status.textContent+=` Tema: ${targetTheme.label}.`;
   $('word-search-results').append(button(`Explorar ${name}`,()=>{
     if(saving) return;
-    if(word.id!==match.word.id) chooseWord(match.word.id);
+    if(otherTheme) chooseTheme(targetTheme.id,true,match.word.id);
+    else if(word.id!==match.word.id) chooseWord(match.word.id);
     else {
       $('word-search-input').value='';
       clearWordSearch();
@@ -430,6 +436,7 @@ async function boot() {
     $('word').addEventListener('change', event => chooseWord(event.target.value));
     $('word-search-form').addEventListener('submit',searchWord);
     $('word-search-input').addEventListener('input',clearWordSearch);
+    $('word-search-all-themes').addEventListener('change',clearWordSearch);
     for (const id of ['related-direct-only','related-new-only']) $(id).addEventListener('change',renderRelated);
     $('picture-comparison').addEventListener('toggle',renderPictureComparison);
     $('presentation-select').addEventListener('change',()=>changeVisual($('presentation-select').value));

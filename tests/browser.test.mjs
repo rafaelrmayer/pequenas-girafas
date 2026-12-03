@@ -1057,3 +1057,31 @@ test('theme word search requires confirmation before switching activities offlin
     assert.deepEqual(failures,[]);
   } finally {await browser.close();}
 });
+
+test('catalog word search switches themes only when an offline result is selected', async () => {
+  const {browser,context,page,failures} = await setup({viewport:{width:320,height:700}});
+  try {
+    await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+    await context.setOffline(true);
+    await page.reload();
+    await go(page,'atividades');
+    const theme=page.locator('#theme');
+    const word=page.locator('#word');
+    await word.selectOption('peixe');
+    await page.getByRole('button',{name:'Adicionar P',exact:true}).click();
+    await page.locator('#word-search summary').click();
+    await page.getByRole('checkbox',{name:'Buscar em todos os temas'}).check();
+    const query=page.getByRole('searchbox',{name:'Nome da palavra'});
+    await query.fill('planeta');
+    await query.press('Enter');
+    assert.match(await page.locator('#word-search-status').textContent(),/PLANETA.*Astronomia/);
+    assert.equal(await theme.inputValue(),'fundo-do-mar');
+    assert.equal(await word.inputValue(),'peixe');
+    assert.equal(await page.locator('#slots [data-slot="0"]').textContent(),'P');
+    await page.getByRole('button',{name:'Explorar PLANETA',exact:true}).press('Enter');
+    assert.equal(await theme.inputValue(),'astronomia');
+    assert.equal(await word.inputValue(),'planeta');
+    assert.equal(await word.evaluate(node=>node===document.activeElement),true);
+    assert.deepEqual(failures,[]);
+  } finally {await browser.close();}
+});

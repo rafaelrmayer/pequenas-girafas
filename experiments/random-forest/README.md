@@ -33,3 +33,14 @@ O [roteiro de revisão pedagógica](revisao-pedagogica.md) usa situações
 fictícias inspiradas nas divergências e inclui casos de comparação. As saídas
 do modelo e das regras ficam no relatório técnico, para consulta depois da
 revisão.
+
+## Preferências explícitas
+
+O relatório também compara as predições fora do treino com a primeira ação
+que as regras escolheriam para o mesmo cenário após mudar uma preferência.
+As variantes com preferências ficam fora do treino. A previsão da floresta é
+a mesma em cada par, porque a versão atual não recebe preferências como
+entrada. Além da concordância geral, o relatório mostra os casos em que a
+preferência realmente mudou o tipo de ação nas regras. Este ensaio compara
+tipos de ação, sem avaliar mudanças somente de palavra ou de atividade
+dentro do mesmo tipo.

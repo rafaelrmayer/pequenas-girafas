@@ -53,5 +53,19 @@ def main():
             print(f"  {json.dumps(case, sort_keys=True)} | regra: {expected} | floresta: {predicted}")
 
 
+    print("\nTeste com preferências explícitas fora do treino:")
+    for preference in rows[0]["preferenceActions"]:
+        preferred_actions = [row["preferenceActions"][preference] for row in rows]
+        changed = [
+            index for index, (default, preferred) in enumerate(zip(actions, preferred_actions))
+            if default != preferred
+        ]
+        correct = sum(predictions[i] == preferred_actions[i] for i in changed)
+        print(f"  {preference}: {len(changed)}/{len(rows)} mudaram de ação nas regras")
+        print(f"    Concordância geral da floresta: {accuracy_score(preferred_actions, predictions):.1%}")
+        if changed:
+            print(f"    Concordância onde houve mudança: {correct}/{len(changed)}")
+
+
 if __name__ == "__main__":
     main()

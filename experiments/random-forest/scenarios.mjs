@@ -6,6 +6,12 @@ const images = [{id:'image-v1'},{id:'image-v2'}];
 const today = '2026-01-20';
 const sessionId = 'synthetic-current';
 const rows = [];
+const preferences = {
+  'Explorar palavras novas':{exploration:'new'},
+  'Revisitar palavras':{exploration:'review'},
+  'Privilegiar associação':{preferredActivity:'match'},
+  'Privilegiar montagem':{preferredActivity:'build'}
+};
 
 for (const activity of ['build','missing','match']) {
   for (let independent = 0; independent <= 4; independent++) {
@@ -34,11 +40,16 @@ for (const activity of ['build','missing','match']) {
               words:[current,companion],
               relations:[{from:word.id,to:companion.id,label:'compartilha tema com'}]
             };
-            const advice = recommendActivities({catalog,events,wordId:word.id,activity,today,sessionId});
+            const input = {catalog,events,wordId:word.id,activity,today,sessionId};
+            const advice = recommendActivities(input);
+            const preferenceActions = Object.fromEntries(Object.entries(preferences).map(
+              ([label,settings])=>[label,recommendActivities({...input,settings})[0].action]
+            ));
             rows.push({
               profile:`${independent}:${assisted}`,
               features:{activity,independent,assisted,hintUsed,dueForReview,extraImage},
-              action:advice[0].action
+              action:advice[0].action,
+              preferenceActions
             });
           }
         }

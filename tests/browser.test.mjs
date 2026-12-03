@@ -1008,3 +1008,22 @@ test('story save failure is explicit and keeps only the working pages in memory'
   await page.reload();await page.locator('#experience').waitFor({state:'visible'});await page.locator('#nav-historias').click();assert.equal(await page.locator('#story-pages li').count(),0);assert.deepEqual(failures,[]);
  }finally{await browser.close();}
 });
+
+test('new-word filter respects local completions and is cleared when personalization is off', async () => {
+  const {browser,page} = await setup();
+  try {
+    await construct(page,'PEIXE');
+    await page.locator('#word').selectOption('polvo');
+    const peixe = page.locator('.related-choice strong').filter({hasText:/^PEIXE$/});
+    await peixe.waitFor();
+    const filter = page.locator('#related-new-only');
+    await filter.check();
+    assert.equal(await peixe.count(),0);
+    assert.ok(await page.locator('.related-choice').count());
+    await inArea(page,'responsaveis',()=>page.locator('#adapt').uncheck());
+    await go(page,'atividades');
+    assert.equal(await filter.isVisible(),false);
+    assert.equal(await filter.isChecked(),false);
+    await peixe.waitFor();
+  } finally {await browser.close();}
+});

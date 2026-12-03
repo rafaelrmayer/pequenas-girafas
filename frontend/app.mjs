@@ -107,11 +107,15 @@ function chooseWord(id, options={}) {
 function renderRelated() {
   $('recommendations').replaceChildren();
   $('related-audio-status').textContent = '';
-  const suggestions = relatedWords(catalog, word.id, state.settings.adapt===false?[]:state.events, state.settings.adapt===false?{}:{...state.settings,today:localDay()});
+  const personalized = state.settings.adapt!==false;
+  $('related-new-filter').hidden = !personalized;
+  if (!personalized) $('related-new-only').checked = false;
+  const suggestions = relatedWords(catalog, word.id, personalized?state.events:[], personalized?{...state.settings,today:localDay()}:{});
   const directOnly = $('related-direct-only').checked;
-  const visible = directOnly ? suggestions.filter(item=>item.direct) : suggestions;
-  $('related-status').textContent = directOnly && !visible.length
-    ? 'Nenhuma ligação direta para esta palavra. Desmarque a opção para ver outras palavras do tema.'
+  const newOnly = $('related-new-only').checked;
+  const visible = suggestions.filter(item=>(!directOnly||item.direct)&&(!newOnly||!item.explored));
+  $('related-status').textContent = (directOnly||newOnly) && !visible.length
+    ? 'Nenhuma palavra com esses filtros. Desmarque uma opção para ver mais sugestões.'
     : '';
   for (const related of visible) {
     const node = button('', () => {chooseWord(related.id); $('activity-title').focus();}, 'related-choice');
@@ -396,7 +400,7 @@ async function boot() {
     for(const theme of fullCatalog.themes) $('theme').add(new Option(theme.label,theme.id));
     $('theme').addEventListener('change',()=>chooseTheme($('theme').value,true));
     $('word').addEventListener('change', event => chooseWord(event.target.value));
-    $('related-direct-only').addEventListener('change',renderRelated);
+    for (const id of ['related-direct-only','related-new-only']) $(id).addEventListener('change',renderRelated);
     $('picture-comparison').addEventListener('toggle',renderPictureComparison);
     $('presentation-select').addEventListener('change',()=>changeVisual($('presentation-select').value));
     $('next-image').addEventListener('click',()=>{

@@ -97,7 +97,7 @@ test('independent evidence across sessions recommends optional memory mode, neve
     assert.equal(await page.locator('input[value="memory"]').isChecked(),true);
     assert.match(await page.locator('#adapt-reason').textContent(),/2 sessões/);
     assert.equal(await page.locator('#word option').count(),7);
-    assert.equal(await page.locator('#recommendations button').count(),6);
+    assert.equal(await page.locator('#recommendations .related-choice').count(),6);
     await inArea(page,'responsaveis',()=>page.locator('#adult-title').click()); await inArea(page,'responsaveis',()=>page.locator('#adapt').uncheck());
     await page.waitForFunction(()=>document.querySelector('#adapt-reason').textContent.includes('desligada'));
     await page.waitForFunction(async () => {
@@ -334,7 +334,7 @@ test('optional advice preserves a round when ignored, follows explicit preferenc
     await inArea(page,'responsaveis',()=>page.locator('#category-interest').selectOption('animal'));
     await inArea(page,'responsaveis',()=>page.locator('#exploration-goal').selectOption('new'));
     await inArea(page,'responsaveis',()=>page.locator('#preferred-activity').selectOption('missing'));
-    assert.equal(await page.locator('#recommendations button').first().locator('strong').textContent(),'POLVO');
+    assert.equal(await page.locator('#recommendations .related-choice').first().locator('strong').textContent(),'POLVO');
     const suggestion=page.locator('#adaptive-suggestions button[data-action="new_word"]');
     assert.equal(await suggestion.getAttribute('data-word-id'),'polvo');
     await inArea(page,'atividades',()=>suggestion.click());
@@ -344,7 +344,7 @@ test('optional advice preserves a round when ignored, follows explicit preferenc
     await inArea(page,'responsaveis',()=>page.locator('#adapt').uncheck());
     assert.equal(await page.locator('#adaptive-suggestions button').count(),0);
     assert.equal(await page.locator('#word option').count(),7);
-    assert.equal(await page.locator('#recommendations button').count(),6);
+    assert.equal(await page.locator('#recommendations .related-choice').count(),6);
     await page.waitForFunction(() => new Promise(resolve=>{
       const request=indexedDB.open('pequenas-girafas-v1',1);
       request.onsuccess=()=>{const db=request.result;const read=db.transaction('local','readonly').objectStore('local').get('state');read.onsuccess=()=>{db.close();resolve(read.result?.settings.adapt===false && read.result?.settings.preferredActivity==='missing');};};

@@ -106,6 +106,7 @@ function chooseWord(id, options={}) {
 }
 function renderRelated() {
   $('recommendations').replaceChildren();
+  $('related-audio-status').textContent = '';
   const suggestions = relatedWords(catalog, word.id, state.settings.adapt===false?[]:state.events, state.settings.adapt===false?{}:{...state.settings,today:localDay()});
   const directOnly = $('related-direct-only').checked;
   const visible = directOnly ? suggestions.filter(item=>item.direct) : suggestions;
@@ -113,11 +114,21 @@ function renderRelated() {
     ? 'Nenhuma ligação direta para esta palavra. Desmarque a opção para ver outras palavras do tema.'
     : '';
   for (const related of visible) {
-    const node = button('', () => {chooseWord(related.id); $('activity-title').focus();});
+    const node = button('', () => {chooseWord(related.id); $('activity-title').focus();}, 'related-choice');
     const img = document.createElement('img'); img.src = related.image; img.alt = ''; img.width = 54; img.height = 54;
     const content = document.createElement('span'); const title = document.createElement('strong'); title.textContent = related.text;
     const reason = document.createElement('small'); reason.textContent = related.reason;
-    content.append(title, reason); node.append(img, content); $('recommendations').append(node);
+    content.append(title, reason); node.append(img, content);
+    const listen = button('Ouvir', () => {
+      speak(related.text, $('volume').value, message => {
+        $('related-audio-status').textContent = message;
+      }, `/assets/audio/${related.id}.mp3`);
+    }, 'soft related-listen');
+    listen.setAttribute('aria-label', `Ouvir ${related.text}`);
+    const card = document.createElement('div');
+    card.className = 'related-card';
+    card.append(node, listen);
+    $('recommendations').append(card);
   }
   const concepts=new Map((catalog.concepts || []).map(concept=>[concept.id,concept]));
   $('semantic-note').textContent=catalog.relations.filter(edge=>edge.from===word.id && concepts.has(edge.to)).map(edge=>`${word.text}: ${edge.label} ${concepts.get(edge.to).label}.`).join(' ');

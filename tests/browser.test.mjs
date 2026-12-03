@@ -1109,3 +1109,33 @@ test('free phrase ideas use the last figure and add a card only by choice offlin
     assert.deepEqual(failures,[]);
   } finally {await browser.close();}
 });
+
+test('free phrase reads the chosen words in order using the local Portuguese voice', async () => {
+  const {browser,page,failures} = await setup({viewport:{width:320,height:800}});
+  try {
+    await page.evaluate(() => {
+      window.spokenFreePhrases = [];
+      window.SpeechSynthesisUtterance = class {
+        constructor(text) { this.text = text; }
+      };
+      Object.defineProperty(speechSynthesis,'cancel',{value:()=>{}});
+      Object.defineProperty(speechSynthesis,'getVoices',{value:()=>[{lang:'pt-BR',localService:true}],configurable:true});
+      Object.defineProperty(speechSynthesis,'speak',{value:utterance=>{
+        window.spokenFreePhrases.push({text:utterance.text,lang:utterance.lang});
+      }});
+    });
+    await page.getByText('Minha frase',{exact:true}).click();
+    const bank = page.locator('#free-phrase-bank');
+    await page.locator('#free-phrase-theme').selectOption('astronomia');
+    for (const name of ['lua','e']) await bank.getByRole('button',{name,exact:true}).press('Enter');
+    await page.locator('#free-phrase-theme').selectOption('fundo-do-mar');
+    await bank.getByRole('button',{name:'peixe',exact:true}).press('Enter');
+    await page.locator('#free-phrase-listen').press('Enter');
+    assert.deepEqual(await page.evaluate(()=>window.spokenFreePhrases),[{text:'Lua e peixe.',lang:'pt-BR'}]);
+    await page.evaluate(() => Object.defineProperty(speechSynthesis,'getVoices',{value:()=>[],configurable:true}));
+    await page.locator('#free-phrase-listen').press('Enter');
+    await page.waitForFunction(()=>document.querySelector('#free-phrase-status').textContent.includes('voz local em português disponível'));
+    assert.deepEqual(await page.locator('#free-phrase-slots li').allTextContents(),['lua','e','peixe']);
+    assert.deepEqual(failures,[]);
+  } finally {await browser.close();}
+});

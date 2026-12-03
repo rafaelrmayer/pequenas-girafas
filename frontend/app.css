@@ -155,3 +155,24 @@ body{padding-bottom:calc(8rem + env(safe-area-inset-bottom,0px))}.bottom-nav{pos
 .picture-comparison-choice[aria-pressed="true"] small{visibility:visible}
 .picture-comparison-grid img{display:block;width:100%;max-width:150px;height:auto;aspect-ratio:1;object-fit:contain;margin:auto;border-radius:8px}
 .picture-comparison-choice span{font-size:.875rem;overflow-wrap:anywhere}
+
+#story-idea-options { align-items: stretch; }
+.story-idea-card {
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.story-idea-pictures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 5rem));
+  justify-content: center;
+  gap: .5rem;
+  margin-bottom: .45rem;
+}
+.story-idea-pictures img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 8px;
+  background: var(--paper);
+}

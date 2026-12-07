@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {recommendActivities} from '../../frontend/ai/adaptive-learning/planner.mjs';
 import {presentationsFor, visualEvidence} from '../../frontend/modules/presentations.mjs';
 
@@ -85,7 +86,8 @@ function withVisualSecondSlot(advice, imageId, word, settings={}, rules={}) {
     action:'new_image',
     wordId:word.id,
     activity:'match',
-    imageId
+    imageId,
+    label:`Explorar outra imagem de ${word.text}`
   }];
 }
 
@@ -102,7 +104,7 @@ function evaluate(suggestion, expected) {
   return expected.includes(suggestion) ? 'coincide' : 'fora do critério';
 }
 
-function run(cases) {
+function run(cases, comparisons) {
   const results = cases.map(({name, rows, expected, word=fish, imageId=images[0], settings, rules, expectedChange}) => {
     const events = word===fish ? rows : rows.map(e=>({...e,wordId:word.id}));
     assert.ok(expected.every(id=>presentationsFor(word).some(p=>p.id===id)));
@@ -116,6 +118,7 @@ function run(cases) {
     assert.equal(candidate[0],advice[0],name);
     assert.ok(advice.filter(item=>item.action==='review').every(item=>candidate.includes(item)),name);
     if(expectedChange!==undefined) assert.equal(changed,expectedChange,name);
+    if(changed) comparisons.push({name,review:advice[0].label,before:advice[1]?.label,after:candidate[1]});
     return {
       cenário:name,
       atual:visualImage(advice)??'—',
@@ -126,7 +129,7 @@ function run(cases) {
       cedeu:changed ? advice[1]?.action??'vaga livre' : '—'
     };
   });
-  console.table(results);
+  if(!process.argv.includes('--previa')) console.table(results);
   function count(column) {
     const counts = {};
     for(const row of results) counts[row[column]]=(counts[row[column]]??0)+1;
@@ -139,6 +142,37 @@ function run(cases) {
     trocas:results.filter(row=>row.entrou!=='—').map(({cenário,entrou,cedeu})=>({cenário,entrou,cedeu}))
   };
 }
-console.log(JSON.stringify({
-  original:run(scenarios),adicional:run(additionalScenarios),prioridades:run(priorityScenarios)
-},null,2));
+const comparisons = [];
+const report = {
+  original:run(scenarios,comparisons),
+  adicional:run(additionalScenarios,comparisons),
+  prioridades:run(priorityScenarios,comparisons)
+};
+
+if(process.argv.includes('--previa')){
+  const catalog = JSON.parse(readFileSync(new URL('../../knowledge/vocabulary/fundo-do-mar.json',import.meta.url),'utf8'));
+  const lines = [
+    '# Prévia das sugestões de imagem',
+    '',
+    'Nesta simulação, os históricos são fictícios. Cada cenário compara os textos que podem aparecer para a criança. A primeira sugestão é a mesma nas duas versões.',
+    ''
+  ];
+  for(const {name,review,before,after} of comparisons){
+    const word = catalog.words.find(item=>item.id===after.wordId);
+    const image = presentationsFor(word).find(item=>item.id===after.imageId);
+    assert.ok(image?.asset,name);
+    lines.push(
+      `## ${name}`, '',
+      `**Primeira sugestão nas duas versões** · ${review}`, '',
+      '| Segunda sugestão atual | Segunda sugestão na proposta |',
+      '|---|---|',
+      `| ${before??'Vaga livre'} | ${after.label} |`, '',
+      `[Ver a figura da proposta · ${image.alt}](../../frontend${image.asset})`, ''
+    );
+  }
+  lines.push('**Para a revisão**', '',
+    'Em qual cenário você daria a segunda vaga à imagem? Em qual manteria a opção de variar a atividade? A escolha de outra imagem também pode ser feita diretamente na atividade.');
+  console.log(lines.join('\n'));
+}else{
+  console.log(JSON.stringify(report,null,2));
+}

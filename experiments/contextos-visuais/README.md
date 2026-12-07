@@ -43,6 +43,8 @@ A proposta fez três trocas. Duas deram a vaga à imagem no lugar de experimenta
 
 O resultado descreve quais escolhas recebem destaque. A questão para revisão pedagógica é quando uma nova ilustração merece essa vaga em lugar de variar a atividade. O ensaio usa somente históricos fictícios e roda separado do app.
 
+A [prévia das três trocas](PREVIA.md) mostra os rótulos das sugestões e aponta para as ilustrações reais. Para regenerá-la, execute `node experiments/contextos-visuais/avaliar.mjs --previa`.
+
 ## Roteiro para revisão pedagógica
 
 Peça a um profissional de alfabetização inclusiva que escolha o que apareceria na segunda vaga em cada situação fictícia. Em todas, a primeira vaga já oferece a revisão de **polvo** pelo intervalo configurado. Alterne a posição das duas opções ao apresentar os casos e anote o motivo da escolha antes de comparar com o ensaio.

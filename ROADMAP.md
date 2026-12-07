@@ -16,7 +16,9 @@ Primeira etapa disponível em V0.1.11: oito frases fixas em quatro temas, cartõ
 
 ## V0.4 — Histórias e criatividade
 
-Primeira etapa disponível em V0.1.16: histórias de até seis páginas com imagens/frases existentes, edição, ordem, desfazer, áudio por página e um rascunho local. Histórias ganhou desenho, colocação de figuras, páginas sem frase e biblioteca local de múltiplas histórias. A impressão em formato de livro permite salvar um PDF pelo navegador. Texto livre permanecerá local; nada enviado automaticamente a provedores.
+Primeira etapa disponível em V0.1.16: histórias de até seis páginas com imagens/frases existentes, edição, ordem, desfazer, áudio por página e um rascunho local. Histórias ganhou desenho, colocação de figuras, páginas sem frase e biblioteca local de múltiplas histórias. A impressão em formato de livro permite salvar um PDF pelo navegador. **Usar na história** leva a frase montada em **Minha frase** ao editor como rascunho. A frase integra a página ao adicioná-la e fica no dispositivo após salvar a história.
+
+Verificação de **Usar na história** em 07/12/2026. No Chromium a 320 px, o editor abriu no campo de cenário com o texto preservado, e a página foi adicionada, salva e reaberta. No Android, o mantenedor confirmou que a passagem ao editor ficou clara e que o TalkBack leu os textos de cima para baixo, na ordem da tela.
 
 ## V0.5 — Avaliações de modelos
 

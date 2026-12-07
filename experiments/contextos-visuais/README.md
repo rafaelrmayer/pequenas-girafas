@@ -27,3 +27,18 @@ Seis novos históricos exercitam registros antigos, imagens fora do catálogo, i
 O botão **Outra imagem** responde a uma escolha direta. O teste de navegador confirma que ele continua disponível offline com a personalização desligada e o histórico vazio. A troca mantém a palavra atual e não registra uma conclusão.
 
 A revisão pedagógica deve decidir quando vale dar espaço a uma nova ilustração entre as sugestões e quando manter a prioridade atual de revisão ou variação. Os resultados com históricos fictícios medem o comportamento das regras. O reconhecimento de palavras em outros contextos continua em aberto.
+
+## Terceira rodada: imagem elegível na segunda vaga
+
+A proposta mantém a primeira sugestão e uma eventual revisão na segunda. Se houver uma imagem elegível sem sugestão correspondente, ela pode ocupar a segunda vaga. Com uma vaga configurada ou preferência por revisão, o resultado do planejador é preservado. O critério de elegibilidade continua respeitando a personalização desligada, a preferência por palavras novas e a preferência por outra atividade.
+
+| Casos fictícios | Coincidências atuais | Coincidências com a proposta | Oportunidades omitidas, atual → proposta |
+|---|---:|---:|---:|
+| 13 originais | 9 | 9 | 0 → 0 |
+| 6 adicionais | 2 | 4 | 2 → 0 |
+| 6 de prioridade | 3 | 4 | 3 → 2 |
+| **25 no total** | **14** | **17** | **5 → 2** |
+
+A proposta fez três trocas. Duas deram a vaga à imagem no lugar de experimentar outra atividade. Uma substituiu a variação sugerida após repetições na mesma sessão. Em todos os casos, a revisão programada permaneceu. As duas oportunidades ainda omitidas correspondem a uma única vaga configurada e à preferência por revisão. As seis sugestões que já ficavam fora do critério continuaram disponíveis.
+
+O resultado descreve quais escolhas recebem destaque. A questão para revisão pedagógica é quando uma nova ilustração merece essa vaga em lugar de variar a atividade. O ensaio usa somente históricos fictícios e roda separado do app.

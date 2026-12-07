@@ -1291,7 +1291,9 @@ test('offline story backup restores books into another profile without overwriti
     await page.locator('#free-phrase-story').click();
     await page.locator('#story-title').fill('No fundo do mar');
     await page.locator('#story-art summary').click();
-    const canvas = await page.locator('#story-canvas').boundingBox();
+    const surface = page.locator('#story-canvas');
+    await surface.scrollIntoViewIfNeeded();
+    const canvas = await surface.boundingBox();
     await page.mouse.move(canvas.x+20,canvas.y+20);
     await page.mouse.down();
     await page.mouse.move(canvas.x+60,canvas.y+40,{steps:3});

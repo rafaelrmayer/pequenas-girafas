@@ -1273,3 +1273,92 @@ test('saved books open at their illustrated cover and separate reading from edit
     assert.deepEqual(failures,[]);
   } finally {await browser.close();}
 });
+
+test('offline story backup restores books into another profile without overwriting its library', async () => {
+  const source = await setup({viewport:{width:390,height:844}});
+  let target;
+  async function saved(page) {
+    await page.locator('#story-save').click();
+    await page.waitForFunction(()=>document.querySelector('#story-status').textContent.includes('História salva'));
+  }
+  const readState = page => page.evaluate(async()=>(await import('/storage/store.mjs')).load());
+  try {
+    const {page} = source;
+    await page.getByText('Minha frase',{exact:true}).click();
+    for (const name of ['eu','vejo','peixe']) {
+      await page.locator('#free-phrase-bank').getByRole('button',{name,exact:true}).click();
+    }
+    await page.locator('#free-phrase-story').click();
+    await page.locator('#story-title').fill('No fundo do mar');
+    await page.locator('#story-art summary').click();
+    const canvas = await page.locator('#story-canvas').boundingBox();
+    await page.mouse.move(canvas.x+20,canvas.y+20);
+    await page.mouse.down();
+    await page.mouse.move(canvas.x+60,canvas.y+40,{steps:3});
+    await page.mouse.up();
+    await page.locator('#story-figure').selectOption('estrela');
+    await page.locator('#story-art-center').click();
+    await page.locator('#story-add-page').click();
+    await page.locator('#story-theme').selectOption('astronomia');
+    await page.locator('#story-phrase').selectOption('frase-lua');
+    await page.locator('#story-add-page').click();
+    await page.getByRole('button',{name:'Subir página 2',exact:true}).click();
+    await page.locator('#story-cover').selectOption('1');
+    await saved(page);
+    await page.locator('#nav-responsaveis').click();
+    const download = page.waitForEvent('download');
+    await page.locator('#export').click();
+    const copy = await (await download).path();
+    const expected = (await readState(page)).storyLibrary[0].draft;
+    assert.equal(expected.pages[1].art.length,2);
+
+    target = await setup({viewport:{width:320,height:800}});
+    const dest = target.page;
+    await dest.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+    await target.context.setOffline(true);
+    await dest.reload();
+    await dest.locator('#experience').waitFor({state:'visible'});
+    await dest.locator('#nav-historias').click();
+    await dest.locator('#story-title').fill('Meu livro local');
+    await dest.locator('#story-add-page').click();
+    await saved(dest);
+    const before = await readState(dest);
+    await dest.locator('#nav-responsaveis').click();
+    await dest.getByText('Importar livros de uma cópia',{exact:true}).click();
+    const file = dest.locator('#story-import-file');
+    const confirm = dest.locator('#story-import-confirm');
+    await file.setInputFiles(copy);
+    assert.equal(await dest.locator('#story-import-titles li').innerText(),'No fundo do mar');
+    assert.equal((await readState(dest)).storyLibrary.length,1);
+    await dest.locator('#story-import-cancel').click();
+    assert.equal((await readState(dest)).storyLibrary.length,1);
+    await file.setInputFiles(copy);
+    await confirm.click();
+    await dest.waitForFunction(()=>document.querySelector('#story-import-status').textContent.includes('adicionado'));
+    const restored = await readState(dest);
+    assert.deepEqual(restored.storyLibrary[0],before.storyLibrary[0]);
+    assert.deepEqual(restored.storyLibrary[1].draft,expected);
+    for (const key of ['activeStoryId','storyDraft','events','phraseEvents','settings']) assert.deepEqual(restored[key],before[key]);
+    await file.setInputFiles(copy);
+    await confirm.click();
+    await dest.waitForFunction(()=>document.querySelector('#story-import-status').textContent.includes('já estão'));
+    assert.equal((await readState(dest)).storyLibrary.length,2);
+
+    await file.setInputFiles({name:'invalido.json',mimeType:'application/json',buffer:Buffer.from('{"schemaVersion":7,"storyLibrary":[{"title":"Inválido","draft":{"version":1,"pages":[]}}]}')});
+    await dest.waitForFunction(()=>document.querySelector('#story-import-status').textContent.includes('Nenhum livro'));
+    assert.equal(await confirm.isHidden(),true);
+    await dest.locator('#nav-historias').click();
+    await dest.getByRole('button',{name:'Abrir No fundo do mar'}).click();
+    assert.equal(await dest.locator('#story-reading-cover img').first().getAttribute('src'),'/assets/peixe.svg');
+    await dest.locator('#story-start-book').click();
+    assert.equal(await dest.locator('#story-page-text').innerText(),'A LUA ESTÁ NO CÉU.');
+    await dest.locator('#story-next').click();
+    assert.equal(await dest.locator('#story-page-text').innerText(),'Eu vejo peixe.');
+    assert.equal(await dest.locator('#story-reader-art polyline').count(),1);
+    assert.equal(await dest.locator('#story-reader-art image').count(),1);
+    assert.deepEqual([...source.failures,...target.failures],[]);
+  } finally {
+    await target?.browser.close();
+    await source.browser.close();
+  }
+});

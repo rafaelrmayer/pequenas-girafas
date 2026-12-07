@@ -48,5 +48,22 @@ export function saveStory(draft, id = 'legacy', title = 'Minha primeira históri
     storyLibrary: [{id, title, draft: saved}, ...state.storyLibrary.filter(story => story.id !== id)]
   }));
 }
+export async function importStories(books) {
+  let added = 0;
+  const key = ({title,draft}) => JSON.stringify([title,draft]);
+  const state = await mutate(current => {
+    const known = new Set(current.storyLibrary.map(key));
+    const additions = [];
+    for (const book of books) {
+      const bookKey = key(book);
+      if (known.has(bookKey)) continue;
+      known.add(bookKey);
+      additions.push({id:crypto.randomUUID(),...book});
+    }
+    added = additions.length;
+    return {...current,storyLibrary:[...current.storyLibrary,...additions]};
+  });
+  return {state,added};
+}
 export function settings(patch) { return mutate(state => ({...state, settings: {...state.settings, ...patch}})); }
 export function erase() { return mutate(() => defaults()); }

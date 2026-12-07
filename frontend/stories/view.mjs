@@ -385,7 +385,7 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
  el('story-stop').addEventListener('click',()=>{stopReading();audio('Leitura interrompida.');});
  el('story-editor').addEventListener('toggle',()=>{if(!el('story-editor').open)stopReading();});
  if(initial&&!initialDraft)announce('A última história salva não pôde ser aberta.');
- return {refresh:render,stopReading,preparePhrase(text){
+ return {refresh:render,stopReading,replaceLibrary(books){library=books;renderLibrary();},preparePhrase(text){
   if(busy||isBusy())return 'Aguarde a operação em andamento.';
   if(editing!==null)return 'Conclua ou cancele a edição da página antes de enviar outra frase.';
   if(pages.length>=MAX_PAGES)return 'A história já tem seis páginas. Abra uma história com espaço para adicionar uma página.';

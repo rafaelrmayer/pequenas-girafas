@@ -1,4 +1,6 @@
 import {findWord} from './modules/word-search.mjs';
+import {BACKUP_VERSION,setupStoryImport} from './stories/import.mjs';
+import {storyConfig} from './stories/model.mjs';
 import {setupStories} from './stories/view.mjs';
 import {setupAreas} from './navigation/areas.mjs';
 import {phraseEntries,phraseOverview} from './phrases/records.mjs';
@@ -17,7 +19,7 @@ const $ = id => document.getElementById(id);
 const sessionId = crypto.randomUUID();
 const environment = document.body.dataset.environment;
 $('environment').textContent = `${environment === 'testes' ? 'AMBIENTE DE TESTES · Mudanças em avaliação' : environment === 'principal' ? 'VERSÃO PRINCIPAL' : 'AMBIENTE LOCAL'} · V0.1 experimental`;
-let storyView, navigation, phraseCatalog=[], phraseView, report, catalog, fullCatalog, rules, state = {events: [], phraseEvents: [], storyDraft: null, settings: {}}, word, bank = [], selected = [], mode = 'model', usedSupport = true, completed = false, saving = false, storageOK = true, letter = 'P';
+let storyView, storyImport, navigation, phraseCatalog=[], phraseView, report, catalog, fullCatalog, rules, state = {events: [], phraseEvents: [], storyDraft: null, settings: {}}, word, bank = [], selected = [], mode = 'model', usedSupport = true, completed = false, saving = false, storageOK = true, letter = 'P';
 let activity='build', round=0, locked=[], activeSlot=null, matchChoice=null, showAnswer=false, drag;
 let hintUsed=false, audioRequested=false, roundPresentation='upper', adviceDismissed=false;
 let currentImage, roundVisualIds=[], roundStarted=false;
@@ -471,15 +473,15 @@ async function boot() {
     $('cancel-delete').addEventListener('click', () => {$('delete-confirm').hidden = true; $('delete').focus();});
     $('confirm-delete').addEventListener('click', async () => {
       if (saving) return; saving = true; stop();
-      try {await settingsQueue; state = await store.erase(); clearIllustrationRotation(); phraseView?.reset();storyView?.reset(); saving = false; storageOK = true; applySettings(); chooseTheme('fundo-do-mar'); summary(); $('data-feedback').textContent = 'Registros, histórias e preferências apagados deste navegador.'; $('delete-confirm').hidden = true; $('delete').focus();}
+      try {await settingsQueue; state = await store.erase(); clearIllustrationRotation(); phraseView?.reset();storyView?.reset();storyImport?.reset(); saving = false; storageOK = true; applySettings(); chooseTheme('fundo-do-mar'); summary(); $('data-feedback').textContent = 'Registros, histórias e preferências apagados deste navegador.'; $('delete-confirm').hidden = true; $('delete').focus();}
       catch {$('data-feedback').textContent = 'Não foi possível apagar os registros. Tente novamente ou limpe os dados deste site nas configurações do navegador.';}
       finally {saving = false;}
     });
     $('export').addEventListener('click', () => {
       if(saving){$('data-feedback').textContent='Aguarde a conclusão do registro antes de baixar a cópia.';return;}
-      const blob = new Blob([JSON.stringify({schemaVersion:7, ...state}, null, 2)], {type:'application/json'});
+      const blob = new Blob([JSON.stringify({schemaVersion:BACKUP_VERSION, ...state}, null, 2)], {type:'application/json'});
       const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = 'pequenas-girafas-copia-local.json'; link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000); $('data-feedback').textContent = 'Cópia solicitada. O arquivo contém registros locais; guarde-o com cuidado. A restauração será implementada em outra versão.';
+      setTimeout(() => URL.revokeObjectURL(url), 1000); $('data-feedback').textContent = 'Cópia solicitada. O arquivo contém registros locais; guarde-o com cuidado. Você pode usar o arquivo para importar livros na área de responsáveis.';
     });
     phraseCatalog=phraseEntries(loaded[2],loaded[3]);
     phraseView=setupPhrases({catalog:fullCatalog,phrases:loaded[2],continuations:loaded[3],events:()=>state.phraseEvents||[],isBusy:()=>saving,useInStory:text=>{
@@ -504,6 +506,19 @@ async function boot() {
       }
       catch{storageOK=false;}
       finally{saving=false;}summary();return library;
+    }});
+    storyImport=setupStoryImport({config:storyConfig(fullCatalog,phraseCatalog),importBooks:async books=>{
+      if(saving)throw new Error('Aguarde a operação em andamento antes de importar.');
+      saving=true;
+      try{
+        await settingsQueue;
+        const {state:stored,added}=await store.importStories(books);
+        state.storyLibrary=stored.storyLibrary;
+        storyView.replaceLibrary(stored.storyLibrary);
+        return added;
+      }catch{
+        throw new Error('Não foi possível salvar os livros neste dispositivo. Tente novamente.');
+      }finally{saving=false;}
     }});
     report=setupReport({catalog:fullCatalog,phraseEntries:phraseCatalog,stopAudio:stop,readSnapshot:async()=>{
       await settingsQueue;

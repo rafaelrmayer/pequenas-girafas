@@ -22,6 +22,8 @@ Verificação de **Usar na história** em 07/12/2026. No Chromium a 320 px, o ed
 
 No teste de um livro com duas páginas, uma com frase livre e outra com frase de exemplo, o Chromium a 320 px permitiu trabalhar offline por teclado, reordenar as páginas, salvar e reabrir a história. A prévia de impressão manteve a capa e as frases na ordem escolhida.
 
+**Ouvir a história inteira** narra as páginas na ordem atual, com pausas e passagem silenciosa pelas páginas ilustradas. Em 07/12/2026, o mantenedor confirmou a reprodução contínua com voz real no Android. Os testes no Chromium cobriram reordenação, páginas ilustradas, modo offline e cancelamento.
+
 ## V0.5 — Avaliações de modelos
 
 Knowledge Tracing, embeddings, RAG pedagógico, Random Forest, redes neurais leves e escrita manual somente se justificados, com dados sintéticos/fontes licenciadas. Sem treinamento com crianças/familiares.

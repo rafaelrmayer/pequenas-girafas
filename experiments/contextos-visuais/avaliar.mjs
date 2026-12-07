@@ -52,6 +52,43 @@ const additionalScenarios = [
   ], expected:[images[1],images[2]]}
 ];
 
+const priorityScenarios = [
+  {name:'Apenas uma vaga configurada', rows:[
+    independent(images[0]),
+    {...event('assisted',[images[0]]),wordId:companion.id,day:'2026-11-15'}
+  ], rules:{maxSuggestions:1}, expected:[images[1],images[2]], expectedChange:false},
+  {name:'Preferência por revisão com imagem nova disponível', rows:[
+    independent(images[0]),
+    {...event('assisted',[images[0]]),wordId:companion.id,day:'2026-11-15'}
+  ], settings:{exploration:'review'}, expected:[images[1],images[2]], expectedChange:false},
+  {name:'Preferência de montagem durante revisão programada', rows:[
+    independent(images[0]),
+    {...event('assisted',[images[0]]),wordId:companion.id,day:'2026-11-15'}
+  ], settings:{preferredActivity:'build'}, expected:[], expectedChange:false},
+  {name:'Imagem elegível já tem vaga', rows:[independent(images[0])],
+    expected:[images[1],images[2]], expectedChange:false},
+  {name:'Duas vagas, revisão vence e a terceira figura está livre', rows:[
+    independent(images[0]),event('assisted',[images[1]]),
+    {...event('assisted',[images[0]]),wordId:companion.id,day:'2026-11-15'}
+  ], rules:{maxSuggestions:2}, expected:[images[2]], expectedChange:true},
+  {name:'Preferência por palavras novas durante revisão programada', rows:[
+    independent(images[0]),
+    {...event('assisted',[images[0]]),wordId:companion.id,day:'2026-11-15'}
+  ], settings:{exploration:'new'}, expected:[], expectedChange:false}
+];
+
+function withVisualSecondSlot(advice, imageId, word, settings={}, rules={}) {
+  if (!imageId || !advice.length || Number(rules.maxSuggestions)===1 || settings.exploration==='review') return advice;
+  if (advice[0].action==='new_image' || advice[1]?.action==='review' ||
+      advice.some(item=>item.action==='new_image' && item.activity==='match' && item.imageId===imageId)) return advice;
+  return [advice[0],{
+    action:'new_image',
+    wordId:word.id,
+    activity:'match',
+    imageId
+  }];
+}
+
 function referenceSuggestion(word, events, imageId, settings={}) {
   if(settings.adapt===false || settings.exploration==='new' ||
      (settings.preferredActivity && settings.preferredActivity!=='match')) return null;
@@ -66,25 +103,42 @@ function evaluate(suggestion, expected) {
 }
 
 function run(cases) {
-  const outcomes = cases.map(({name, rows, expected, word=fish, imageId=images[0], settings}) => {
-   const events = word===fish ? rows : rows.map(e=>({...e,wordId:word.id}));
-   assert.ok(expected.every(id=>presentationsFor(word).some(p=>p.id===id)));
-   const catalog = {words:word===fish ? [fish,companion] : [word],relations:[]};
-   const advice = recommendActivities({catalog,events,wordId:word.id,activity:'match',imageId,settings,today:day,sessionId:'atual'});
-   const current = advice.find(item=>item.action==='new_image' && item.activity==='match')?.imageId??null;
-   const reference = referenceSuggestion(word,events,imageId,settings);
-   assert.equal(evaluate(reference,expected),'coincide',name);
-   return {
-     cenário:name,
-     critério:expected.join(', ')||'—',
-     atual:current??'—',
-     avaliação:evaluate(current,expected),
-     referência:reference??'—'
-   };
- });
-  console.table(outcomes);
-  const counts = {};
-  for(const row of outcomes) counts[row.avaliação]=(counts[row.avaliação]??0)+1;
-  return {cenarios:outcomes.length,regraAtual:counts};
+  const results = cases.map(({name, rows, expected, word=fish, imageId=images[0], settings, rules, expectedChange}) => {
+    const events = word===fish ? rows : rows.map(e=>({...e,wordId:word.id}));
+    assert.ok(expected.every(id=>presentationsFor(word).some(p=>p.id===id)));
+    const catalog = {words:word===fish ? [fish,companion] : [word],relations:[]};
+    const advice = recommendActivities({catalog,events,wordId:word.id,activity:'match',imageId,settings,rules,today:day,sessionId:'atual'});
+    const visualImage = items => items.find(item=>item.action==='new_image' && item.activity==='match')?.imageId??null;
+    const reference = referenceSuggestion(word,events,imageId,settings);
+    assert.equal(evaluate(reference,expected),'coincide',name);
+    const candidate = withVisualSecondSlot(advice,reference,word,settings,rules);
+    const changed = candidate!==advice;
+    assert.equal(candidate[0],advice[0],name);
+    assert.ok(advice.filter(item=>item.action==='review').every(item=>candidate.includes(item)),name);
+    if(expectedChange!==undefined) assert.equal(changed,expectedChange,name);
+    return {
+      cenário:name,
+      atual:visualImage(advice)??'—',
+      avaliação:evaluate(visualImage(advice),expected),
+      segundaVaga:visualImage(candidate)??'—',
+      avaliaçãoProposta:evaluate(visualImage(candidate),expected),
+      entrou:changed ? candidate[1].imageId : '—',
+      cedeu:changed ? advice[1]?.action??'vaga livre' : '—'
+    };
+  });
+  console.table(results);
+  function count(column) {
+    const counts = {};
+    for(const row of results) counts[row[column]]=(counts[row[column]]??0)+1;
+    return counts;
+  }
+  return {
+    cenarios:results.length,
+    regraAtual:count('avaliação'),
+    segundaVaga:count('avaliaçãoProposta'),
+    trocas:results.filter(row=>row.entrou!=='—').map(({cenário,entrou,cedeu})=>({cenário,entrou,cedeu}))
+  };
 }
-console.log(JSON.stringify({original:run(scenarios),adicional:run(additionalScenarios)},null,2));
+console.log(JSON.stringify({
+  original:run(scenarios),adicional:run(additionalScenarios),prioridades:run(priorityScenarios)
+},null,2));

@@ -20,6 +20,8 @@ Primeira etapa disponível em V0.1.16: histórias de até seis páginas com imag
 
 Verificação de **Usar na história** em 07/12/2026. No Chromium a 320 px, o editor abriu no campo de cenário com o texto preservado, e a página foi adicionada, salva e reaberta. No Android, o mantenedor confirmou que a passagem ao editor ficou clara e que o TalkBack leu os textos de cima para baixo, na ordem da tela.
 
+No teste de um livro com duas páginas, uma com frase livre e outra com frase de exemplo, o Chromium a 320 px permitiu trabalhar offline por teclado, reordenar as páginas, salvar e reabrir a história. A prévia de impressão manteve a capa e as frases na ordem escolhida.
+
 ## V0.5 — Avaliações de modelos
 
 Knowledge Tracing, embeddings, RAG pedagógico, Random Forest, redes neurais leves e escrita manual somente se justificados, com dados sintéticos/fontes licenciadas. Sem treinamento com crianças/familiares.

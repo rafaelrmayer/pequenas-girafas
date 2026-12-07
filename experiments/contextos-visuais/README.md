@@ -42,3 +42,17 @@ A proposta mantém a primeira sugestão e uma eventual revisão na segunda. Se h
 A proposta fez três trocas. Duas deram a vaga à imagem no lugar de experimentar outra atividade. Uma substituiu a variação sugerida após repetições na mesma sessão. Em todos os casos, a revisão programada permaneceu. As duas oportunidades ainda omitidas correspondem a uma única vaga configurada e à preferência por revisão. As seis sugestões que já ficavam fora do critério continuaram disponíveis.
 
 O resultado descreve quais escolhas recebem destaque. A questão para revisão pedagógica é quando uma nova ilustração merece essa vaga em lugar de variar a atividade. O ensaio usa somente históricos fictícios e roda separado do app.
+
+## Roteiro para revisão pedagógica
+
+Peça a um profissional de alfabetização inclusiva que escolha o que apareceria na segunda vaga em cada situação fictícia. Em todas, a primeira vaga já oferece a revisão de **polvo** pelo intervalo configurado. Alterne a posição das duas opções ao apresentar os casos e anote o motivo da escolha antes de comparar com o ensaio.
+
+| Situação fictícia | Uma opção | Outra opção |
+|---|---|---|
+| Houve uma associação de peixe sem apoio na primeira imagem. Há duas figuras diferentes sem conclusão individual. | Explorar a associação de peixe com outra figura. | Experimentar completar uma letra da mesma palavra. |
+| Houve três associações de peixe sem apoio na mesma sessão e com a mesma imagem. | Variar a atividade após as repetições. | Continuar associando a mesma palavra com outra figura. |
+| A primeira figura de peixe foi associada sem apoio, a segunda com apoio e a terceira ainda não tem conclusão individual. | Explorar a associação de peixe com a terceira figura. | Experimentar completar uma letra da mesma palavra. |
+
+Em cada situação, também se pode responder **depende** ou **nenhuma das duas**. Pergunte qual informação mudaria a decisão e se **Outra imagem** já oferece uma forma fácil de escolher a figura diretamente.
+
+Inclua dois casos de controle. Com apenas uma vaga disponível, confira se manter a revisão é adequado. Com preferência explícita por revisão, peça ao profissional que indique se uma nova imagem deveria entrar na segunda vaga mesmo assim. Registre apenas o cenário fictício, a escolha, a justificativa e um possível ajuste na regra. Use o roteiro para revisar a prioridade das sugestões no app. O efeito sobre o reconhecimento de palavras exige uma avaliação própria.

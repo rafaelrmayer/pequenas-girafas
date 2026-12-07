@@ -964,6 +964,7 @@ test('first stories create, edit, order, read and save pages offline without lea
   await page.locator('#nav-historias').click();
   assert.equal(await page.locator('#story-pages li').count(),1);
   await page.getByRole('button',{name:'Abrir Viagem ao mar'}).click();
+  await page.getByRole('button',{name:'Editar história',exact:true}).click();
   assert.equal(await page.locator('#story-pages li').count(),2);
   await page.evaluate(()=>{window.print=()=>{window.bookPrintRequested=true;};});
   await page.locator('#story-print').click();
@@ -1220,6 +1221,55 @@ test('whole story reads reordered pages, displays silent pages and stops when le
     assert.equal(await page.evaluate(()=>window.storyAudio.length),4);
     await page.locator('#nav-historias').click();
     assert.match(await page.locator('#story-reader-title').textContent(),/Página 1 de 3/);
+    assert.deepEqual(failures,[]);
+  } finally {await browser.close();}
+});
+
+test('saved books open at their illustrated cover and separate reading from editing offline', async () => {
+  const {browser,context,page,failures} = await setup({viewport:{width:320,height:800}});
+  try {
+    await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+    await context.setOffline(true);
+    await page.reload();
+    await page.locator('#experience').waitFor({state:'visible'});
+    await page.locator('#nav-historias').press('Enter');
+    await page.locator('#story-title').fill('Uma noite no mar');
+    await page.locator('#story-add-page').press('Enter');
+    await page.locator('#story-theme').selectOption('astronomia');
+    await page.locator('#story-phrase').selectOption('frase-lua');
+    await page.locator('#story-add-page').press('Enter');
+    await page.locator('#story-cover').selectOption('1');
+    await page.locator('#story-save').press('Enter');
+    const open = page.getByRole('button',{name:'Abrir Uma noite no mar',exact:true});
+    await open.press('Enter');
+    const heading = page.getByRole('heading',{name:'Uma noite no mar',exact:true});
+    assert.equal(await heading.evaluate(node=>node===document.activeElement),true);
+    assert.equal(await page.locator('#story-editor').isHidden(),true);
+    assert.equal(await page.locator('#story-reader').isHidden(),true);
+    assert.equal(await page.locator('#story-reading-cover img').first().getAttribute('src'),'/assets/lua.svg');
+    await page.getByRole('button',{name:'Começar a ler'}).press('Enter');
+    assert.match(await page.locator('#story-reader-title').innerText(),/Página 1 de 2/);
+    await page.locator('#story-next').press('Enter');
+    assert.equal(await page.locator('#story-page-text').innerText(),'A LUA ESTÁ NO CÉU.');
+    await page.evaluate(()=>{
+      window.Audio=class {
+        play(){this.onplaying?.();return Promise.resolve();}
+        pause(){}
+      };
+    });
+    await page.locator('#story-listen-all').press('Enter');
+    assert.match(await page.locator('#story-audio-status').innerText(),/Página 1 de 2.*Reproduzindo/);
+    await page.locator('#story-stop').press('Enter');
+    assert.equal(await page.locator('#story-audio-status').innerText(),'Leitura interrompida.');
+    await page.getByRole('button',{name:'Voltar à biblioteca'}).press('Enter');
+    assert.equal(await open.evaluate(node=>node===document.activeElement),true);
+    assert.equal(await page.locator('#story-book-reader').isHidden(),true);
+    await open.press('Enter');
+    await page.getByRole('button',{name:'Editar história',exact:true}).press('Enter');
+    assert.equal(await page.locator('#story-title').evaluate(node=>node===document.activeElement),true);
+    assert.equal(await page.locator('#story-title').inputValue(),'Uma noite no mar');
+    assert.equal(await page.locator('#story-pages li').count(),2);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     assert.deepEqual(failures,[]);
   } finally {await browser.close();}
 });

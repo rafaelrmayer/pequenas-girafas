@@ -10,7 +10,7 @@ Sem banco central de crianças/familiares, nome, diagnóstico, foto, áudio, geo
 
 ## Controle
 
-A área de responsáveis mostra resumo, permite desligar adaptação e apagar registros e preferências com confirmação. A exclusão remove a chave de histórico lógico e a substitui por estado vazio; IndexedDB e cache podem continuar contendo estruturas técnicas e catálogo genérico, sem eventos anteriores acessíveis pela aplicação. Exclusão forense do disco depende do navegador/SO. Arquivos de backup baixados devem ser apagados separadamente. Exportação é local, voluntária e contém evidências de aprendizagem; não há importação nem backup Google nesta versão.
+A área de responsáveis mostra resumo, permite desligar adaptação e apagar registros e preferências com confirmação. A exclusão remove a chave de histórico lógico e a substitui por estado vazio; IndexedDB e cache podem continuar contendo estruturas técnicas e catálogo genérico, sem eventos anteriores acessíveis pela aplicação. Exclusão forense do disco depende do navegador/SO. Arquivos de backup baixados devem ser apagados separadamente. Exportação é local, voluntária e contém evidências de aprendizagem. A área de responsáveis permite pré-visualizar e importar os livros salvos de uma cópia local. A importação lê o arquivo no dispositivo e processa apenas as histórias.
 
 Sem proteção por senha ou perfis: pessoas que compartilham o navegador podem ler os registros. Use perfil separado quando necessário. Modo privado, limites de armazenamento ou limpar dados podem perder registros; a interface avisa quando salvar falha. Até 200 eventos de palavras e 200 de frases recentes, sem retenção no servidor. Cache offline guarda somente arquivos genéricos de uma lista fixa.
 

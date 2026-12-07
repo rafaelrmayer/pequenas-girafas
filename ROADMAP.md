@@ -8,7 +8,7 @@ Limites da V0.1: não há geração real nem chamada a microserviço GIRAF; o mo
 
 ## V0.2 — Aprendizagem adaptativa
 
-Ampliar evidências por habilidade/contexto, temas e revisão pedagógica; relatórios locais e importação validada de cópias; revisar limites e generalização. Não usar tempo ou abandono como capacidade.
+Ampliar evidências por habilidade/contexto, temas e revisão pedagógica; relatórios locais, importação validada das histórias disponíveis em cópias locais e avaliação futura da restauração de outros dados; revisar limites e generalização. Não usar tempo ou abandono como capacidade.
 
 ## V0.3 — Frases e expressão
 

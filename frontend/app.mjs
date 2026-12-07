@@ -1,5 +1,5 @@
 import {findWord} from './modules/word-search.mjs';
-import {BACKUP_VERSION,setupStoryImport} from './stories/import.mjs';
+import {setupStoryImport} from './stories/import.mjs';
 import {storyConfig} from './stories/model.mjs';
 import {setupStories} from './stories/view.mjs';
 import {setupAreas} from './navigation/areas.mjs';
@@ -7,6 +7,7 @@ import {phraseEntries,phraseOverview} from './phrases/records.mjs';
 import {setupPhrases} from './phrases/view.mjs';
 import {setupReport} from './reports/view.mjs';
 import {reviewOverview} from './ai/adaptive-learning/reviews.mjs';
+import {downloadBackup} from './storage/backup.mjs';
 import * as store from './storage/store.mjs';
 import {recommendSupport, completion, matchesWord, evidenceFor, localDay} from './ai/adaptive-learning/engine.mjs';
 import {recommendActivities} from './ai/adaptive-learning/planner.mjs';
@@ -479,9 +480,8 @@ async function boot() {
     });
     $('export').addEventListener('click', () => {
       if(saving){$('data-feedback').textContent='Aguarde a conclusão do registro antes de baixar a cópia.';return;}
-      const blob = new Blob([JSON.stringify({schemaVersion:BACKUP_VERSION, ...state}, null, 2)], {type:'application/json'});
-      const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = 'pequenas-girafas-copia-local.json'; link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000); $('data-feedback').textContent = 'Cópia solicitada. O arquivo contém registros locais; guarde-o com cuidado. Você pode usar o arquivo para importar livros na área de responsáveis.';
+      downloadBackup(state,'pequenas-girafas-copia-local.json');
+      $('data-feedback').textContent = 'Cópia solicitada. O arquivo contém registros locais. Guarde-o com cuidado. Você pode usar o arquivo para importar livros na área de responsáveis.';
     });
     phraseCatalog=phraseEntries(loaded[2],loaded[3]);
     phraseView=setupPhrases({catalog:fullCatalog,phrases:loaded[2],continuations:loaded[3],events:()=>state.phraseEvents||[],isBusy:()=>saving,useInStory:text=>{

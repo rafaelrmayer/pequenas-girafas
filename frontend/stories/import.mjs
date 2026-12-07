@@ -1,6 +1,6 @@
 import {normalizeStory} from './model.mjs';
 
-export const BACKUP_VERSION = 7;
+import {BACKUP_VERSION} from '../storage/backup.mjs';
 
 export function storiesFromBackup(backup, config) {
   if (!Number.isInteger(backup?.schemaVersion) || backup.schemaVersion < 1 || backup.schemaVersion > BACKUP_VERSION) {

@@ -1,3 +1,4 @@
+import {downloadBackup} from '../storage/backup.mjs';
 import {printBook,renderBookCover} from './book.mjs';
 import {paintArt,setupArt} from './art.mjs';
 import {MAX_PAGES,MAX_STORY_PHRASE_LENGTH,pageNarration,storyConfig,normalizeStory,putPage,movePage,removePage,duplicatePage,suggestNextScenes} from './model.mjs';
@@ -64,6 +65,7 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
  }
  function setMode(next){
   mode=next;
+  el('story-download-status').textContent='';
   const readingBook=mode==='book';
   el('story-library').hidden=readingBook;
   editor.hidden=mode!=='editor';
@@ -349,6 +351,20 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
  el('story-back-library').addEventListener('click',()=>{
   stopReading();setMode('library');
   (el('story-library-list').querySelector('[aria-current="true"]')??el('story-library-title')).focus();
+ });
+ el('story-download-book').addEventListener('click',()=>{
+  if(mode!=='book')return;
+  const draft=normalizeStory({version:1,pages,coverPage},config);
+  if(!draft?.pages.length)return;
+  const name=savedTitle.normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+   .toLocaleLowerCase('pt-BR').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const status=el('story-download-status');
+  try{
+   downloadBackup({storyLibrary:[{title:savedTitle,draft}]},`pequenas-girafas-${name||'livro'}.json`);
+   status.textContent='Cópia deste livro solicitada. Para abrir em outro aparelho, use Importar livros de uma cópia em Responsáveis.';
+  }catch{
+   status.textContent='Não foi possível baixar o livro. Tente novamente.';
+  }
  });
  el('story-edit-book').addEventListener('click',()=>{
   stopReading();setMode('editor');editor.open=true;title.focus();

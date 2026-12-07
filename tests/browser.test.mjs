@@ -1362,3 +1362,65 @@ test('offline story backup restores books into another profile without overwriti
     await source.browser.close();
   }
 });
+
+test('download this book exports only the selected editable story and can be imported offline', async () => {
+  const source = await setup({viewport:{width:320,height:800}});
+  let target;
+  try {
+    const {page} = source;
+    const draft = {version:1,coverPage:1,pages:[
+      {characterId:'peixe',sceneId:'mar',phraseId:null,freePhrase:'Eu vejo peixe.',art:[
+        {kind:'stroke',color:'#204ecf',points:[[20,30],[75,60]]},
+        {kind:'figure',id:'estrela',at:[200,120]}
+      ]},
+      {characterId:'lua',sceneId:'ceu',phraseId:'frase-lua'}
+    ]};
+    await page.evaluate(async book=>{
+      const store=await import('/storage/store.mjs');
+      await store.saveStory(book,'book-one','Uma noite no mar');
+      await store.saveStory({version:1,pages:[book.pages[1]]},'book-two','Outro livro');
+      await store.settings({dark:true});
+      await store.record({wordId:'peixe',outcome:'completed',activity:'build'});
+    },draft);
+    await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+    await source.context.setOffline(true);
+    await page.reload();
+    await page.locator('#experience').waitFor({state:'visible'});
+    await page.locator('#nav-historias').click();
+    await page.getByRole('button',{name:'Abrir Uma noite no mar',exact:true}).click();
+    const downloadEvent = page.waitForEvent('download');
+    await page.getByRole('button',{name:'Baixar este livro',exact:true}).click();
+    const download = await downloadEvent;
+    assert.equal(download.suggestedFilename(),'pequenas-girafas-uma-noite-no-mar.json');
+    const copy = await download.path();
+    const {readFile} = await import('node:fs/promises');
+    assert.deepEqual(JSON.parse(await readFile(copy,'utf8')),{
+      schemaVersion:7,storyLibrary:[{title:'Uma noite no mar',draft}]
+    });
+
+    target = await setup({viewport:{width:320,height:800}});
+    const dest = target.page;
+    await dest.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+    await target.context.setOffline(true);
+    await dest.reload();
+    await dest.locator('#experience').waitFor({state:'visible'});
+    await dest.locator('#nav-responsaveis').click();
+    await dest.getByText('Importar livros de uma cópia',{exact:true}).click();
+    await dest.locator('#story-import-file').setInputFiles(copy);
+    await dest.getByRole('button',{name:'Importar livros',exact:true}).click();
+    await dest.waitForFunction(()=>document.querySelector('#story-import-status').textContent.includes('adicionado'));
+    await dest.locator('#nav-historias').click();
+    await dest.getByRole('button',{name:'Abrir Uma noite no mar',exact:true}).click();
+    assert.equal(await dest.locator('#story-reading-cover img').first().getAttribute('src'),'/assets/lua.svg');
+    await dest.getByRole('button',{name:'Editar história',exact:true}).click();
+    assert.equal(await dest.locator('#story-pages li').count(),2);
+    await dest.getByRole('button',{name:'Editar página 1',exact:true}).click();
+    assert.equal(await dest.locator('#story-candidate-text').innerText(),'Eu vejo peixe.');
+    assert.equal(await dest.locator('#story-canvas polyline').count(),1);
+    assert.equal(await dest.locator('#story-canvas image').count(),1);
+    assert.deepEqual([...source.failures,...target.failures],[]);
+  } finally {
+    await target?.browser.close();
+    await source.browser.close();
+  }
+});

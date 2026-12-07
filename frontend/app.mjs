@@ -514,7 +514,7 @@ async function boot() {
       }
       return {events:structuredClone(state.events),phraseEvents:structuredClone(state.phraseEvents||[]),persisted:false};
     }});
-    applySettings(); alphabet(); chooseTheme(state.settings.themeId || 'fundo-do-mar'); summary(); $('experience').hidden = false; $('boot').hidden = true; navigation=setupAreas({stopAudio:stop});
+    applySettings(); alphabet(); chooseTheme(state.settings.themeId || 'fundo-do-mar'); summary(); $('experience').hidden = false; $('boot').hidden = true; navigation=setupAreas({stopAudio:storyView.stopReading});
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('/sw.js').then(() => {
         const ready = () => {$('offline-status').textContent = 'Atividades essenciais disponíveis offline neste navegador. Os áudios do catálogo estão incluídos.';};
@@ -526,5 +526,5 @@ async function boot() {
     $('boot').append(button('Tentar novamente', () => location.reload(), 'soft'));
   }
 }
-window.addEventListener('pagehide', stop);
+window.addEventListener('pagehide', () => (storyView?.stopReading ?? stop)());
 boot();

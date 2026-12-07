@@ -13,6 +13,7 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
  const storyKey=()=>JSON.stringify({pages,coverPage});
  let savedKey=storyKey(),savedTitle=initial?.title||'';
  let history=[],editing=null,reading=0,busy=false,printing=false;
+ let readingTimer,skippedAudio=0;
  const title=el('story-title'),coverSelect=el('story-cover');
  title.value=savedTitle;
  const coverPreview=el('story-cover-preview');
@@ -34,7 +35,31 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
  function image(id,word,prefix){el(id).src=word.image;el(id).alt=prefix+word.text;}
  function candidate(){return {characterId:el('story-character').value,sceneId:el('story-scene').value,phraseId:freePhrase?null:el('story-phrase').value||null,freePhrase,art:art.get()};}
  function preview(){const page=candidate();const character=config.characters.find(item=>item.id===page.characterId),scene=config.scenes.find(item=>item.id===page.sceneId),phrase=pageNarration(page,config);image('story-character-image',character,'Personagem ou elemento: ');image('story-scene-image',scene,'Cenário de referência: ');el('story-candidate-text').textContent=phrase?display(phrase.text):'';el('story-remove-free-phrase').hidden=!freePhrase;el('story-phrase').closest('label').hidden=Boolean(freePhrase);}
- function stopReading(){stop();audio('');}
+ function stopReading(){
+  clearTimeout(readingTimer);
+  readingTimer=undefined;
+  stop();
+  audio('');
+ }
+ function readBookPage(){
+  renderReader();
+  const phrase=pageNarration(pages[reading],config);
+  const position=`Página ${reading+1} de ${pages.length}`;
+  function advance(delay){
+   readingTimer=setTimeout(()=>{
+    readingTimer=undefined;
+    if(reading+1<pages.length){reading++;readBookPage();return;}
+    audio(skippedAudio
+     ? `Fim da história. O áudio ficou indisponível em ${skippedAudio} página(s).`
+     : 'Fim da história.');
+   },delay);
+  }
+  if(!phrase){audio(position+'. Página ilustrada.');advance(2000);return;}
+  speak(phrase.text,settings().volume,message=>audio(position+'. '+message),phrase.source,
+   ()=>advance(1200),
+   ()=>{skippedAudio++;advance(2000);}
+  );
+ }
  function renderReader(){
   el('story-reader').hidden=!pages.length;if(!pages.length){el('story-page-text').textContent='';el('story-reader-title').textContent='Minha história';image('story-reader-character',config.characters[0],'Personagem ou elemento: ');image('story-reader-scene',config.scenes[0],'Cenário de referência: ');return;}
   reading=Math.max(0,Math.min(reading,pages.length-1));const page=pages[reading];
@@ -45,7 +70,9 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
   const phrase=pageNarration(page,config);
   el('story-page-text').textContent=phrase?display(phrase.text):'';
   el('story-listen').hidden=!phrase;
-  el('story-stop').hidden=!phrase;
+  const hasNarration=pages.some(item=>pageNarration(item,config));
+  el('story-listen-all').disabled=!hasNarration;
+  el('story-stop').hidden=!hasNarration;
   el('story-previous').disabled=reading===0;el('story-next').disabled=reading===pages.length-1;
  }
  function loadStory(story){
@@ -69,7 +96,7 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
    number++;
   } while(library.some(item=>item.title===name));
 
-  busy=true;render();
+  stopReading();busy=true;render();
   let opened=false;
   try{
    const id=crypto.randomUUID();
@@ -301,7 +328,7 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
   const draft=normalizeStory({version:1,pages,coverPage},config);if(!draft?.pages.length)return;
   const id=activeId||crypto.randomUUID();
   const name=title.value.trim()||'História sem título';
-  busy=true;render();
+  stopReading();busy=true;render();
   try{
    const saved=await saveDraft(draft,id,name);
    if(saved){
@@ -313,10 +340,19 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
   finally{busy=false;for(const node of el('historias').querySelectorAll('button,select,input'))node.disabled=false;render();}
  });
  for(const [id,delta] of [['story-previous',-1],['story-next',1]])el(id).addEventListener('click',()=>{stopReading();reading+=delta;renderReader();el('story-reader-title').focus();});
- el('story-listen').addEventListener('click',()=>{const phrase=pageNarration(pages[reading],config);if(phrase)speak(phrase.text,settings().volume,audio,phrase.source);});
- el('story-stop').addEventListener('click',()=>{stop();audio('Leitura interrompida.');});
+ el('story-listen').addEventListener('click',()=>{const phrase=pageNarration(pages[reading],config);if(phrase){stopReading();speak(phrase.text,settings().volume,audio,phrase.source);}});
+ el('story-listen-all').addEventListener('click',()=>{
+  stopReading();
+  if(!Number(settings().volume)){
+   audio('O volume da leitura está em zero. Aumente-o em Apoios e preferências.');
+   return;
+  }
+  skippedAudio=0;reading=0;readBookPage();
+ });
+ el('story-stop').addEventListener('click',()=>{stopReading();audio('Leitura interrompida.');});
+ el('story-editor').addEventListener('toggle',()=>{if(!el('story-editor').open)stopReading();});
  if(initial&&!initialDraft)announce('A última história salva não pôde ser aberta.');
- return {refresh:render,preparePhrase(text){
+ return {refresh:render,stopReading,preparePhrase(text){
   if(busy||isBusy())return 'Aguarde a operação em andamento.';
   if(editing!==null)return 'Conclua ou cancele a edição da página antes de enviar outra frase.';
   if(pages.length>=MAX_PAGES)return 'A história já tem seis páginas. Abra uma história com espaço para adicionar uma página.';

@@ -1175,3 +1175,51 @@ test('free phrase crosses into stories as a draft and persists only on save', as
     assert.deepEqual(failures,[]);
   } finally {await browser.close();}
 });
+
+test('whole story reads reordered pages, displays silent pages and stops when leaving', async () => {
+  const {browser,context,page,failures} = await setup({viewport:{width:320,height:800}});
+  try {
+    await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+    await context.setOffline(true);
+    await page.reload();
+    await page.locator('#experience').waitFor({state:'visible'});
+    await page.evaluate(() => {
+      window.storyAudio = [];
+      window.Audio = class {
+        constructor(source) { this.source = source; }
+        play() {
+          window.storyAudio.push(this.source);
+          this.onplaying?.();
+          queueMicrotask(()=>this.onended?.());
+          return Promise.resolve();
+        }
+        pause() {}
+      };
+    });
+    await page.locator('#nav-historias').click();
+    await page.locator('#story-add-page').click();
+    await page.locator('#story-phrase').selectOption('');
+    await page.locator('#story-add-page').click();
+    await page.locator('#story-theme').selectOption('astronomia');
+    await page.locator('#story-phrase').selectOption('frase-lua');
+    await page.locator('#story-add-page').click();
+    await page.getByRole('button',{name:'Subir página 3',exact:true}).click();
+    await page.getByRole('button',{name:'Subir página 2',exact:true}).click();
+    const listen = page.locator('#story-listen-all');
+    await listen.click();
+    await page.waitForFunction(()=>document.querySelector('#story-audio-status').textContent.includes('Página ilustrada'));
+    assert.deepEqual(await page.evaluate(()=>window.storyAudio),['/assets/audio/frase-lua.mp3','/assets/audio/frase-peixe.mp3']);
+    assert.match(await page.locator('#story-reader-title').textContent(),/Página 3 de 3/);
+    await page.waitForFunction(()=>document.querySelector('#story-audio-status').textContent==='Fim da história.');
+    await listen.click();
+    await page.locator('#story-stop').click();
+    assert.equal(await page.locator('#story-audio-status').textContent(),'Leitura interrompida.');
+    await listen.click();
+    await page.locator('#nav-apoios').click();
+    await page.waitForTimeout(1350);
+    assert.equal(await page.evaluate(()=>window.storyAudio.length),4);
+    await page.locator('#nav-historias').click();
+    assert.match(await page.locator('#story-reader-title').textContent(),/Página 1 de 3/);
+    assert.deepEqual(failures,[]);
+  } finally {await browser.close();}
+});

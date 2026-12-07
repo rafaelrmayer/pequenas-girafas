@@ -19,3 +19,11 @@ A regra atual coincidiu com o critério em 9 dos 13 cenários. Nos quatro restan
 A regra de referência coincidiu nos 13 cenários escolhidos para descrever seu comportamento. Isso verifica sua implementação nos exemplos. Os cenários não medem se a sugestão melhora o reconhecimento de palavras. Para avaliar essa questão, o próximo marco é revisar o critério com um profissional de alfabetização inclusiva e testar novos cenários com imagens fictícias ou licenciadas e contrastes relevantes, como um peixe ilustrado dentro do mar e outro fora desse cenário. Qualquer conclusão sobre aprendizagem exige evidência própria.
 
 O ensaio roda fora do aplicativo e usa somente registros fictícios. Dados de crianças e familiares ficam fora do treinamento.
+
+## Segunda rodada
+
+Seis novos históricos exercitam registros antigos, imagens fora do catálogo, imagens misturadas e competição por espaço entre sugestões. A regra atual coincidiu com o critério em dois. Em outros dois, sugeriu uma imagem quando o histórico só identificava uma ilustração fora do catálogo ou quando a única imagem sem conclusão já estava aberta. Nos últimos dois, revisão por intervalo ou mudança de atividade ocuparam o espaço disponível para sugestões. O critério de referência coincidiu com os seis cenários definidos para esta rodada.
+
+O botão **Outra imagem** responde a uma escolha direta. O teste de navegador confirma que ele continua disponível offline com a personalização desligada e o histórico vazio. A troca mantém a palavra atual e não registra uma conclusão.
+
+A revisão pedagógica deve decidir quando vale dar espaço a uma nova ilustração entre as sugestões e quando manter a prioridade atual de revisão ou variação. Os resultados com históricos fictícios medem o comportamento das regras. O reconhecimento de palavras em outros contextos continua em aberto.

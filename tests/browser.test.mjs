@@ -1424,3 +1424,26 @@ test('download this book exports only the selected editable story and can be imp
     await source.browser.close();
   }
 });
+
+test('direct image changes work offline with personalization off and no learning history', async () => {
+  const {browser,context,page,failures} = await setup({viewport:{width:320,height:800}});
+  try {
+    await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+    await context.setOffline(true);
+    await page.reload();
+    await page.locator('#experience').waitFor({state:'visible'});
+    await page.locator('#nav-responsaveis').click();
+    await page.locator('#adapt').uncheck();
+    await page.waitForFunction(async()=>(await (await import('/storage/store.mjs')).load()).settings.adapt===false);
+    await page.locator('#nav-atividades').click();
+    const presentation = page.locator('#presentation-select');
+    const before = await presentation.inputValue();
+    await page.locator('#next-image').press('Enter');
+    assert.notEqual(await presentation.inputValue(),before);
+    assert.equal(await page.locator('#word').inputValue(),'peixe');
+    assert.equal(await page.locator('#picture').evaluate(async img=>{await img.decode();return img.naturalWidth>0;}),true);
+    const state = await page.evaluate(async()=>(await import('/storage/store.mjs')).load());
+    assert.deepEqual(state.events,[]);
+    assert.deepEqual(failures,[]);
+  } finally {await browser.close();}
+});

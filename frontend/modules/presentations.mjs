@@ -42,7 +42,7 @@ export function clearIllustrationRotation() {
 }
 export function recordedVisualIds(event) {
   if(Array.isArray(event.visualIds) && event.visualIds.length) return [...new Set(event.visualIds.filter(id=>typeof id==='string' && /^image-v[1-9]\d?$/.test(id)))];
-  const match=event.contextId?.match(/(?:^|:)(image-v[1-9]\d?)(?=:|$)/);
+  const match=typeof event.contextId === 'string' && event.contextId.match(/(?:^|:)(image-v[1-9]\d?)(?=:|$)/);
   return match?[match[1]]:[];
 }
 export function visualEvidence(events, word, activity) {
@@ -53,7 +53,7 @@ export function visualEvidence(events, word, activity) {
   for(const event of events.filter(e=>e.wordId===word.id && e.outcome==='completed' && (!activity || (e.activity || 'build')===activity))) {
     const recorded=recordedVisualIds(event);
     const ids=recorded.filter(id=>valid.has(id));
-    if(recorded.length>1) {mixed++;continue;}
+    if(recorded.length>1 || (typeof event.contextId === 'string' && event.contextId.includes(':image-mixed'))) {mixed++;continue;}
     if(!ids.length) {unknown++;continue;}
     const row=rows.find(p=>p.id===ids[0]);row.completions++;
     if(event.support==='independent') row.independent++;
@@ -61,9 +61,14 @@ export function visualEvidence(events, word, activity) {
   }
   return {rows,mixed,unknown};
 }
-export function nextPresentation(word,currentId,events=[],activity) {
-  const {rows}=visualEvidence(events,word,activity);
-  const alternatives=rows.filter(row=>row.id!==currentId);
-  return alternatives.find(row=>!row.completions) || alternatives[0] || null;
+export function nextContrastPresentation(word, currentId, events) {
+  const {rows} = visualEvidence(events, word, 'match');
+  const current = rows.find(row => row.id === currentId);
+  if (!current?.contextGroup) return null;
+  const knownGroups = new Set(rows.filter(row => row.independent > 0 && row.contextGroup)
+    .map(row => row.contextGroup));
+  if (!knownGroups.size) return null;
+  return rows.find(row => row.id !== currentId && row.contextGroup &&
+    row.contextGroup !== current.contextGroup && !knownGroups.has(row.contextGroup) && !row.completions) ?? null;
 }
 export function changeRoundVisual(ids,id,started) {return started?[...new Set([...ids,id])]:[id];}

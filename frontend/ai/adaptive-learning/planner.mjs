@@ -1,5 +1,5 @@
 import {reviewOverview} from './reviews.mjs';
-import {nextPresentation,presentationsFor} from '../../modules/presentations.mjs';
+import {nextContrastPresentation} from '../../modules/presentations.mjs';
 import {evidenceFor,recommendSupport} from './engine.mjs';
 import {relatedWords} from '../semantic-expansion/graph.mjs';
 const labels={build:'Montar a palavra',missing:'Completar uma letra',match:'Associar imagem e palavra'};
@@ -28,7 +28,7 @@ export function recommendActivities({catalog,events,wordId,activity='build',sett
       :`Você escolheu revisitar ${labels[item.activity]}, com último registro datado em ${item.lastDay}. O intervalo de ${overview.interval} dias ainda não foi atingido; revisitar continua sendo uma escolha livre.`,{mode:'model'});
   }
   const related=relatedWords(catalog,wordId,events,{...settings,today});
-  const candidate=related[0];
+  const candidate=related.find(item=>item.direct);
   const offerWord=()=>{
     if(candidate) add('new_word',candidate.id,preferred || 'match',`Explorar ${candidate.text}`,candidate.reason+' A relação é temática, não uma avaliação de capacidade.',{mode:'model'});
   };
@@ -47,16 +47,28 @@ export function recommendActivities({catalog,events,wordId,activity='build',sett
   const repeats=events.filter(e=>e.wordId===wordId && (e.activity || 'build')===activity && e.sessionId===sessionId && e.outcome==='completed').length;
   const alternative=activity==='match'?'missing':activity==='missing'?'build':'match';
   if(repeats>=3) add('alternative',wordId,preferred || alternative,`Variar: ${labels[preferred || alternative]}`,`Há ${repeats} conclusões desta atividade nesta sessão. Variar é opcional; esse número não indica cansaço ou dificuldade.`,{mode:'model'});
-  const visual=nextPresentation(current,imageId || presentationsFor(current)[0].id,events,activity);
-  const offerVisual=()=>{if(facts.completions && visual) add('new_image',wordId,preferred || activity,`Explorar outra imagem de ${current.text}`,'Há uma conclusão registrada desta palavra. Outra ilustração é uma escolha opcional; a conclusão não comprova reconhecimento ou generalização.',{mode:'model',imageId:visual.id});};
   if(!facts.completions) add('maintain',wordId,activity,'Explorar a atividade atual','Ainda não há conclusão registrada desta palavra nesta atividade. Falta de registro não é dificuldade.',{mode:'model'});
-  else if(!facts.independent) {add(facts.withHints?'reinforce':'offer_support',wordId,activity,facts.withHints?'Retomar com pistas disponíveis':'Explorar novamente com apoio',`Há ${facts.assisted} conclusões com apoio nesta atividade. O modelo e as pistas podem continuar disponíveis, sem limitar novas escolhas.`,{mode:'model'});offerVisual();}
-  else if(activity!=='build') {add('introduce_activity',wordId,preferred || alternative,`Experimentar: ${labels[preferred || alternative]}`,'Há uma conclusão sem pistas nesta atividade. Você pode experimentar outra; isso não comprova domínio da palavra.',{mode:'model'});offerVisual();}
+  else if(!facts.independent) {add(facts.withHints?'reinforce':'offer_support',wordId,activity,facts.withHints?'Retomar com pistas disponíveis':'Explorar novamente com apoio',`Há ${facts.assisted} conclusões com apoio nesta atividade. O modelo e as pistas podem continuar disponíveis, sem limitar novas escolhas.`,{mode:'model'});}
+  else if(activity!=='build') {add('introduce_activity',wordId,preferred || alternative,`Experimentar: ${labels[preferred || alternative]}`,'Há uma conclusão sem pistas nesta atividade. Você pode experimentar outra; isso não comprova domínio da palavra.',{mode:'model'});}
   else {
-    offerWord();offerVisual();
+    offerWord();
     add('new_presentation',wordId,'build',settings.lowercase?'Explorar letras maiúsculas':'Explorar letras minúsculas','Há construção sem pistas registrada. Outra apresentação é opcional; mudar a grafia não comprova generalização.',{mode:'model',lowercase:!settings.lowercase});
   }
   if(activity==='build') offerWord();
   add('alternative',wordId,preferred || alternative,`Experimentar: ${labels[preferred || alternative]}`,'Outra forma de explorar a mesma palavra. Todas as atividades permanecem livres.',{mode:'model'});
-  return next.slice(0,Math.max(1,Math.min(2,Number(rules.maxSuggestions) || 2)));
+  const limit = Math.max(1, Math.min(2, Number(rules.maxSuggestions) || 2));
+  const balanced = !settings.exploration || settings.exploration === 'balanced';
+  if (limit === 2 && activity === 'match' && balanced && (!preferred || preferred === activity) &&
+      (!next[1] || next[1].action === 'alternative')) {
+    const contrast = nextContrastPresentation(current, imageId, events);
+    if (contrast) {
+      next.splice(1, 1, {
+        id: `new_image:${wordId}:match`,
+        action: 'new_image', wordId, activity, mode: 'model', imageId: contrast.id,
+        label: `Explorar outra imagem de ${current.text}`,
+        reason: `A palavra é a mesma. Nesta imagem, o contexto muda: ${contrast.label}. Você pode experimentar ou continuar por aqui.`,
+      });
+    }
+  }
+  return next.slice(0, limit);
 }

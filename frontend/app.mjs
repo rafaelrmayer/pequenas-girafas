@@ -227,6 +227,11 @@ function changeVisual(id) {
 }
 function acceptSuggestion(suggestion) {
   if(saving) return;
+  if (suggestion.action === 'new_image') {
+    changeVisual(suggestion.imageId);
+    $('task-title').focus();
+    return;
+  }
   if (suggestion.action === 'try_memory') {
     mode = 'memory';
     document.querySelector('input[name="mode"][value="memory"]').checked = true;

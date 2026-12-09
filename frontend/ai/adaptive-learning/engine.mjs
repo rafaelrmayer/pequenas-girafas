@@ -1,12 +1,28 @@
-export function recommendSupport(events, wordId, rules, enabled = true) {
+export function recommendSupport(events, wordId, rules, enabled = true, today = localDay()) {
   if (!enabled) return {mode: 'model', reason: 'Adaptação desligada. Você escolhe o apoio.'};
-  const completed = events.filter(e => e.wordId === wordId && e.outcome === 'completed' && (e.activity || 'build') === 'build');
-  const independent = new Set(completed.filter(e => e.support === 'independent').map(e => e.sessionId));
-  if (independent.size >= rules.minIndependentSessions)
-    return {mode: 'memory', reason: `Há construções sem pistas em ${independent.size} sessões. Você pode experimentar sem o modelo e pedir apoio a qualquer momento. Sessões podem ser recargas do mesmo dia; isso não comprova retenção.`};
-  if (completed.some(e => e.support === 'assisted'))
-    return {mode: 'model', reason: 'Você usou apoio nesta palavra. O modelo continua disponível para explorar novamente.'};
-  return {mode: 'model', reason: 'Vamos explorar com o modelo disponível. Ainda não há evidências em sessões diferentes para sugerir outro apoio.'};
+  const currentDay = dayIndex(today);
+  const observations = events.flatMap(event => {
+    if (event.wordId !== wordId || event.outcome !== 'completed' || (event.activity ?? 'build') !== 'build') return [];
+    const day = dayIndex(event.day);
+    return day === null || currentDay === null || day > currentDay ? [] : [{event, day}];
+  });
+  const lastSupportedDay = Math.max(-Infinity, ...observations
+    .filter(({event}) => event.support === 'assisted')
+    .map(({day}) => day));
+  // Day-level evidence cannot order independent and supported rounds on the same day.
+  const independent = observations.filter(({event, day}) =>
+    day > lastSupportedDay && event.support === 'independent' &&
+    typeof event.sessionId === 'string' && event.sessionId.length > 0);
+  const sessions = new Set(independent.map(({event}) => event.sessionId));
+  const days = new Set(independent.map(({day}) => day));
+  const threshold = rules.minIndependentSessions ?? 2;
+  if (sessions.size >= threshold && days.size >= 2) {
+    return {mode: 'memory', reason: `Você montou esta palavra sem apoio em ${days.size} dias diferentes. Se quiser, experimente sem o modelo. A ajuda continua disponível.`};
+  }
+  if (lastSupportedDay !== -Infinity) {
+    return {mode: 'model', reasonCode: 'OFFER_MODEL', reason: 'Você usou apoio nesta palavra. O modelo e as pistas continuam disponíveis.'};
+  }
+  return {mode: 'model', reason: 'Ainda não há evidências suficientes em sessões distintas e pelo menos dois dias para sugerir outro apoio. O modelo continua disponível.'};
 }
 export function completion(wordId, sessionId, usedSupport, activity = 'build', details) {
   const event={wordId, sessionId, support: usedSupport ? 'assisted' : 'independent', outcome: 'completed', activity};

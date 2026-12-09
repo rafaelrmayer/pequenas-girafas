@@ -127,7 +127,7 @@ test('keyboard and hint are sufficient; settings, accent and mobile layout', asy
     assert.deepEqual(failures,[]);
   } finally {await browser.close();}
 });
-test('independent evidence across sessions recommends optional memory mode, never blocks words', async () => {
+test('distinct local days offer optional memory mode without changing the word or image', async () => {
   const {browser,page,failures} = await setup();
   try {
     for(let round=0;round<2;round++) {
@@ -135,8 +135,27 @@ test('independent evidence across sessions recommends optional memory mode, neve
       await inArea(page,'atividades',()=>page.locator('input[value="memory"]').check()); await construct(page,'PEIXE');
       await page.reload(); await page.locator('#experience').waitFor({state:'visible'});
     }
+    const offer = page.locator('#adaptive-suggestions button[data-action="try_memory"]');
+    assert.equal(await offer.count(),0);
+    await page.evaluate(async () => {
+      const store = await import('/storage/store.mjs');
+      const {localDay} = await import('/ai/adaptive-learning/engine.mjs');
+      const yesterday = new Date();
+      yesterday.setDate(yesterday.getDate()-1);
+      await store.mutate(state => ({
+        ...state,
+        events: state.events.map((event,index) => index === 0 ? {...event,day:localDay(yesterday)} : event),
+      }));
+    });
+    await page.reload();
+    await page.locator('#experience').waitFor({state:'visible'});
+    assert.equal(await page.locator('input[value="model"]').isChecked(),true);
+    assert.match(await page.locator('#adapt-reason').textContent(),/2 dias diferentes/);
+    const image = await page.locator('#picture').getAttribute('src');
+    await offer.click();
     assert.equal(await page.locator('input[value="memory"]').isChecked(),true);
-    assert.match(await page.locator('#adapt-reason').textContent(),/2 sessões/);
+    assert.equal(await page.locator('#word').inputValue(),'peixe');
+    assert.equal(await page.locator('#picture').getAttribute('src'),image);
     assert.equal(await page.locator('#word option').count(),7);
     assert.equal(await page.locator('#recommendations .related-choice').count(),6);
     await inArea(page,'responsaveis',()=>page.locator('#adult-title').click()); await inArea(page,'responsaveis',()=>page.locator('#adapt').uncheck());
@@ -411,7 +430,7 @@ test('completed evidence records only day and presentation; revisits preserve le
     await page.locator('input[value="memory"]').evaluate(n=>n.closest('details').open=true);
     await inArea(page,'atividades',()=>page.locator('input[value="memory"]').check());await construct(page,'PEIXE');
     assert.match(await page.locator('#skill-evidence [data-activity="build"]').textContent(),/2 sessões, 1 dia local/);
-    assert.match(await page.locator('#adapt-reason').textContent(),/não comprova retenção/);
+    assert.match(await page.locator('#adapt-reason').textContent(),/pelo menos dois dias/);
     await page.evaluate(async()=>{
       const store=await import('/storage/store.mjs');
       await store.record({wordId:'mar',sessionId:'legacy',support:'assisted',outcome:'completed'});

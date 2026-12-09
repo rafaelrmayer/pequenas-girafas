@@ -47,6 +47,47 @@ test('PEIXE with duplicate letters, hint, persistence, backup and explicit delet
     assert.deepEqual(failures,[]);
   } finally {await browser.close();}
 });
+test('PEIXE preserves the chosen support and records rounds with and without a hint offline', async () => {
+  const {browser,context,page,failures,network} = await setup({viewport:{width:390,height:844}});
+  try {
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+    await context.setOffline(true);
+    const memory = page.locator('input[value="memory"]');
+    await memory.evaluate(input => { input.closest('details').open = true; });
+    await memory.check();
+
+    await page.getByRole('button',{name:'Adicionar P',exact:true}).click();
+    await page.locator('#ignore-advice').click();
+    assert.equal(await page.locator('#slots [data-slot="0"]').textContent(),'P');
+    assert.equal(await memory.isChecked(),true);
+    await construct(page,'EIXE');
+
+    await page.locator('#repeat').click();
+    assert.equal(await memory.isChecked(),true);
+    await page.locator('#hint').click();
+    assert.match(await page.locator('#feedback').textContent(),/letra P/);
+    await construct(page,'EIXE');
+
+    await page.waitForFunction(() => document.querySelector('#progress').textContent.includes('PEIXE: 2 construções; 1 com apoio'));
+    await page.reload();
+    await page.locator('#experience').waitFor({state:'visible'});
+    assert.match(await page.locator('#progress').textContent(),/PEIXE: 2 construções; 1 com apoio/);
+    const rounds = await page.evaluate(async () => {
+      const {load} = await import('/storage/store.mjs');
+      const {events} = await load();
+      return events.map(({wordId,modelUsed,hintUsed}) => ({wordId,modelUsed,hintUsed}));
+    });
+    assert.deepEqual(rounds,[
+      {wordId:'peixe',modelUsed:false,hintUsed:false},
+      {wordId:'peixe',modelUsed:false,hintUsed:true},
+    ]);
+    assert.ok(network.every(request => request.method === 'GET' && new globalThis.URL(request.url).origin === URL));
+    assert.deepEqual(failures,[]);
+  } finally {
+    await browser.close();
+  }
+});
+
 test('keyboard and hint are sufficient; settings, accent and mobile layout', async () => {
   const {browser,page,failures} = await setup({viewport:{width:390,height:844}});
   try {

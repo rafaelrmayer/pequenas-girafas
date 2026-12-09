@@ -1,5 +1,5 @@
 const NAME = 'pequenas-girafas-v1';
-const defaults = () => ({events: [], phraseEvents: [], storyDraft: null, storyLibrary: [], activeStoryId: null, settings: {adapt: true, reduced: false, dark: false, lowercase: false, volume: 0.7, onSuccessAudio: true, minIndependentSessions: 2, categoryInterest: 'all', exploration: 'balanced', preferredActivity: 'any', reviewAfterDays: 7}});
+const defaults = () => ({learningGeneration: 0, events: [], phraseEvents: [], storyDraft: null, storyLibrary: [], activeStoryId: null, settings: {adapt: true, reduced: false, dark: false, lowercase: false, volume: 0.7, onSuccessAudio: true, minIndependentSessions: 2, categoryInterest: 'all', exploration: 'balanced', preferredActivity: 'any', reviewAfterDays: 7}});
 function withStoryLibrary(state) {
   if (Array.isArray(state.storyLibrary)) return state;
   const story = state.storyDraft;
@@ -33,14 +33,56 @@ export async function mutate(update) {
     const store = tx.objectStore('local');
     const req = store.get('state');
     let next;
-    req.onsuccess = () => { next = update({...defaults(), ...withStoryLibrary(req.result || defaults())}); next.events = next.events.slice(-200); next.phraseEvents = (next.phraseEvents || []).slice(-200); store.put(next, 'state'); };
+    let updateError;
+    req.onsuccess = () => {
+      const current = {...defaults(), ...withStoryLibrary(req.result || defaults())};
+      try {
+        next = update(current);
+        if (next === current) return;
+        next = {
+          ...next,
+          events: next.events.slice(-200),
+          phraseEvents: (next.phraseEvents || []).slice(-200),
+        };
+        store.put(next, 'state');
+      } catch (error) {
+        updateError = error;
+        tx.abort();
+      }
+    };
     tx.oncomplete = () => resolve(next);
     tx.onerror = () => reject(tx.error);
-    tx.onabort = () => reject(tx.error || new Error('Registro não salvo'));
+    tx.onabort = () => reject(updateError || tx.error || new Error('Registro não salvo'));
   });
 }
 export function record(event) { return mutate(state => ({...state, events: [...state.events, event]})); }
 export function recordPhrase(event) { return mutate(state => ({...state, phraseEvents: [...(state.phraseEvents || []), event]})); }
+export async function append({kind, roundId, event, expectedGeneration}) {
+  const field = {word: 'events', phrase: 'phraseEvents'}[kind];
+  if (!['events', 'phraseEvents'].includes(field) || typeof roundId !== 'string' || !roundId ||
+      !Number.isSafeInteger(expectedGeneration) || expectedGeneration < 0 ||
+      event?.outcome !== 'completed' || typeof event[kind === 'word' ? 'wordId' : 'phraseId'] !== 'string') {
+    throw new TypeError('Registro de conclusão inválido');
+  }
+
+  let status = 'saved';
+  try {
+    const state = await mutate(current => {
+      if (current.learningGeneration !== expectedGeneration) {
+        status = 'stale_generation';
+        return current;
+      }
+      if (current[field].some(entry => entry.roundId === roundId)) {
+        status = 'duplicate';
+        return current;
+      }
+      return {...current, [field]: [...current[field], {...event, roundId}]};
+    });
+    return {status, state};
+  } catch {
+    return {status: 'unavailable'};
+  }
+}
 export function saveStory(draft, id = 'legacy', title = 'Minha primeira história') {
   const saved = structuredClone(draft);
   return mutate(state => ({
@@ -66,4 +108,4 @@ export async function importStories(books) {
   return {state,added};
 }
 export function settings(patch) { return mutate(state => ({...state, settings: {...state.settings, ...patch}})); }
-export function erase() { return mutate(() => defaults()); }
+export function erase() { return mutate(state => ({...defaults(), learningGeneration: state.learningGeneration + 1})); }

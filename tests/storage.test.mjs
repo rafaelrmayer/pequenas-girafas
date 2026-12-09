@@ -58,3 +58,55 @@ test('story library migrates a legacy draft, saves multiple stories and updates 
  ]);
  assert.deepEqual((await store.erase()).storyLibrary,[]);
 });
+
+test('learning completion retries deduplicate across tabs and preserve separate histories', async () => {
+  const initial = await store.erase();
+  const anotherTab = await import('../frontend/storage/store.mjs?concurrent-learning');
+  const word = {
+    kind: 'word',
+    roundId: 'word-round',
+    expectedGeneration: initial.learningGeneration,
+    event: {wordId: 'peixe', outcome: 'completed'},
+  };
+  const results = await Promise.all([store.append(word), anotherTab.append(word)]);
+  assert.deepEqual(results.map(result => result.status).sort(), ['duplicate', 'saved']);
+  const phrase = await anotherTab.append({
+    ...word,
+    kind: 'phrase',
+    event: {phraseId: 'frase-peixe', outcome: 'completed'},
+  });
+  assert.equal(phrase.status, 'saved');
+  assert.equal(phrase.state.events.length, 1);
+  assert.equal(phrase.state.phraseEvents.length, 1);
+
+  const erased = await anotherTab.erase();
+  assert.equal((await store.append(word)).status, 'stale_generation');
+  assert.deepEqual((await store.load()).events, []);
+  const next = await store.append({...word, expectedGeneration: erased.learningGeneration});
+  assert.equal(next.status, 'saved');
+  assert.equal(next.state.events.length, 1);
+});
+
+test('learning records are acknowledged only after commit and may retry after an abort', async () => {
+  const initial = await store.erase();
+  const word = {
+    kind: 'word',
+    roundId: 'aborted-round',
+    expectedGeneration: initial.learningGeneration,
+    event: {wordId: 'peixe', outcome: 'completed'},
+  };
+  const original = IDBObjectStore.prototype.put;
+  IDBObjectStore.prototype.put = function (...args) {
+    const request = original.apply(this, args);
+    request.addEventListener('success', () => this.transaction.abort(), {once:true});
+    return request;
+  };
+  try {
+    assert.deepEqual(await store.append(word), {status:'unavailable'});
+  } finally {
+    IDBObjectStore.prototype.put = original;
+  }
+  assert.deepEqual((await store.load()).events, []);
+  assert.equal((await store.append(word)).status, 'saved');
+  assert.equal((await store.load()).events.length, 1);
+});

@@ -5,8 +5,8 @@ import {phraseEntries,phraseCompletion} from './records.mjs';
 import {continuationGroup,continuationChoice,continuationPhrase} from './continuations.mjs';
 import {phraseRound,addToken,removeToken,isComplete,nextHint} from './model.mjs';
 import {speak,stop} from '../accessibility/speech.mjs';
-export function setupPhrases({catalog,phrases,continuations,settings,events,recordCompletion,isBusy,useInStory}){
- const el=id=>document.getElementById(id);let phrase,basePhrase,group,round,completed=false,busy=false,recorded=false,modelUsed=false,hintUsed=false,audioRequested=false,dismissed=false,preferenceKey;
+export function setupPhrases({catalog,phrases,continuations,settings,events,recordCompletion,isBusy,newLearningRound,useInStory}){
+ const el=id=>document.getElementById(id);let phrase,basePhrase,group,round,learningRound,recordStatus,completed=false,busy=false,recorded=false,modelUsed=false,hintUsed=false,audioRequested=false,dismissed=false,preferenceKey;
  const entries=phraseEntries(phrases,continuations);
  const freePhrase=setupFreePhrase({catalog,entries,settings,useInStory});
  const display=value=>settings().lowercase?value.toLocaleLowerCase('pt-BR'):value;
@@ -19,7 +19,7 @@ export function setupPhrases({catalog,phrases,continuations,settings,events,reco
   for(const [index,key] of round.selected.entries()){const token=round.tokens.find(item=>item.key===key);const node=button(display(token.value),()=>{round=removeToken(round,key);completed=false;announce('Palavra removida. Escolha outra no banco.');draw();el('phrase-bank').querySelector(`[data-token-key="${key}"]`).focus();});node.setAttribute('aria-label',`Remover palavra ${display(token.value)}, posição ${index+1}`);el('phrase-slots').append(node);}
   el('phrase-empty').hidden=round.selected.length>0;el('phrase-model').textContent=display(phrase.text)+'.';el('phrase-check').disabled=completed;previewContinuation();renderAdvice();if(busy)lock();
  }
- function restart(){stop();audioStatus('');dismissed=false;el('phrase-advice-details').open=false;recorded=false;modelUsed=false;hintUsed=false;audioRequested=false;round=phraseRound(phrase);completed=false;el('phrase-show-model').checked=false;el('phrase-model').hidden=true;announce('Escolha as palavras na ordem da frase de exemplo. Você pode pedir uma pista ou ver o modelo.');draw();}
+ function restart(){stop();audioStatus('');dismissed=false;el('phrase-advice-details').open=false;recorded=false;recordStatus=undefined;learningRound=newLearningRound();modelUsed=false;hintUsed=false;audioRequested=false;round=phraseRound(phrase);completed=false;el('phrase-show-model').checked=false;el('phrase-model').hidden=true;announce('Escolha as palavras na ordem da frase de exemplo. Você pode pedir uma pista ou ver o modelo.');draw();}
  function previewContinuation(){
   const choice=continuationChoice(group,el('phrase-action').value,el('phrase-complement').value);
   if(!recorded&&el('phrase-continuations').open&&choice?.audioId===phrase.id)modelUsed=true;
@@ -77,6 +77,11 @@ export function setupPhrases({catalog,phrases,continuations,settings,events,reco
  el('phrase-ignore-advice').addEventListener('click',()=>{dismissed=true;renderAdvice();el('phrase-advice-details').querySelector('summary').focus();});
  el('phrase-show-model').addEventListener('change',()=>{el('phrase-model').hidden=!el('phrase-show-model').checked;if(!recorded&&el('phrase-show-model').checked)modelUsed=true;});
  el('phrase-hint').addEventListener('click',()=>{if(!recorded)hintUsed=true;const hint=nextHint(round);announce(hint?`Pista: na posição ${hint.position}, use ${display(hint.value)}. Você escolhe quando mudar os cartões.`:'As palavras estão na ordem do exemplo. Você pode conferir a frase.');});
+ function recordFeedback(){
+  if(recordStatus==='unavailable')return ' O registro ficou apenas na memória desta sessão; não foi salvo.';
+  if(recordStatus==='stale_generation')return ' Os registros foram apagados em outra aba. Recomece para iniciar uma nova rodada.';
+  return ' Registro salvo neste navegador.';
+ }
  function lock(){for(const node of el('frases').querySelectorAll('button,select,input'))node.disabled=true;}
  el('phrase-continuations').addEventListener('toggle',()=>{if(!recorded)previewContinuation();});
  el('phrase-check').addEventListener('click',async()=>{
@@ -85,9 +90,10 @@ export function setupPhrases({catalog,phrases,continuations,settings,events,reco
   completed=true;announce('Você organizou a frase do exemplo! Preparando o registro local…');const event=!recorded?phraseCompletion(entries,phrase.id,{day:localDay(),modelUsed,hintUsed,audioRequested}):null;
   if(settings().onSuccessAudio!==false)playPhrase();
   if(event){recorded=true;busy=true;draw();try{
-    const saved=await recordCompletion(event);announce('Você organizou a frase do exemplo! Pode ouvir, repetir ou escolher outra.'+(saved?' Registro salvo neste navegador.':' O registro ficou apenas na memória desta sessão; não foi salvo.'));
+    recordStatus=await recordCompletion(event,learningRound);
+    announce('Você organizou a frase do exemplo! Pode ouvir, repetir ou escolher outra.'+recordFeedback());
    }finally{busy=false;for(const node of el('frases').querySelectorAll('button,select,input'))node.disabled=false;draw();freePhrase.refresh();}
-  }else{announce('Você organizou a frase do exemplo! Esta rodada já foi registrada. Recomece para uma nova exploração.');draw();}
+  }else{announce('Você organizou a frase do exemplo!'+recordFeedback());draw();}
  });
  el('phrase-listen').addEventListener('click',()=>{if(!recorded)audioRequested=true;playPhrase();});el('phrase-stop').addEventListener('click',()=>{stop();audioStatus('Leitura interrompida.');});
  return {refresh(){draw();freePhrase.refresh();},reset(){choose();freePhrase.reset();}};

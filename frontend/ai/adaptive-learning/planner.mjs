@@ -1,6 +1,6 @@
 import {reviewOverview} from './reviews.mjs';
 import {nextPresentation,presentationsFor} from '../../modules/presentations.mjs';
-import {evidenceFor} from './engine.mjs';
+import {evidenceFor,recommendSupport} from './engine.mjs';
 import {relatedWords} from '../semantic-expansion/graph.mjs';
 const labels={build:'Montar a palavra',missing:'Completar uma letra',match:'Associar imagem e palavra'};
 export function recommendActivities({catalog,events,wordId,activity='build',settings={},rules={},today,sessionId,imageId}) {
@@ -12,7 +12,7 @@ export function recommendActivities({catalog,events,wordId,activity='build',sett
   const next=[];
   function add(action,id,type,label,reason,extra={}) {
     if(!catalog.words.some(word=>word.id===id) || !labels[type]) return;
-    if(next.some(item=>item.wordId===id && item.activity===type && item.lowercase===extra.lowercase && item.imageId===extra.imageId)) return;
+    if(next.some(item=>item.wordId===id && item.activity===type && item.lowercase===extra.lowercase && item.imageId===extra.imageId && item.mode===extra.mode)) return;
     next.push({id:`${action}:${id}:${type}`,action,wordId:id,activity:type,label,reason,...extra});
   }
   const preferred=labels[settings.preferredActivity]?settings.preferredActivity:null;
@@ -33,6 +33,16 @@ export function recommendActivities({catalog,events,wordId,activity='build',sett
     if(candidate) add('new_word',candidate.id,preferred || 'match',`Explorar ${candidate.text}`,candidate.reason+' A relação é temática, não uma avaliação de capacidade.',{mode:'model'});
   };
   if(settings.exploration==='new') offerWord();
+  if (activity === 'build') {
+    const support = recommendSupport(events, wordId, {
+      minIndependentSessions: settings.minIndependentSessions ?? rules.minIndependentSessions,
+    }, true, today);
+    if (support.mode === 'memory') {
+      add('try_memory',wordId,activity,'Experimentar sem o modelo',support.reason,{mode:'memory'});
+    } else if (facts.independent && support.reasonCode === 'OFFER_MODEL') {
+      add('offer_support',wordId,activity,'Explorar novamente com apoio',support.reason,{mode:'model'});
+    }
+  }
   if(preferred && preferred!==activity) add('alternative',wordId,preferred,`Experimentar: ${labels[preferred]}`,'Esta atividade foi escolhida nas preferências. Você pode aceitar ou continuar na atual.',{mode:'model'});
   const repeats=events.filter(e=>e.wordId===wordId && (e.activity || 'build')===activity && e.sessionId===sessionId && e.outcome==='completed').length;
   const alternative=activity==='match'?'missing':activity==='missing'?'build':'match';

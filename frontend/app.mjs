@@ -72,7 +72,7 @@ function changeSettings(patch) {
   applySettings();
   if ('lowercase' in patch) { if(!completed) roundPresentation='mixed';renderLetters(); renderModel(); }
   if ('adapt' in patch || 'minIndependentSessions' in patch) recommendation();
-  const affectsAdvice=['adapt','minIndependentSessions','categoryInterest','exploration','preferredActivity','reviewAfterDays','lowercase'].some(key=>key in patch);
+  const affectsAdvice=['adapt','minIndependentSessions','categoryInterest','exploration','preferredActivity','reviewAfterDays','minIndependentSessions','lowercase'].some(key=>key in patch);
   if(word && affectsAdvice) {renderRelated();renderAdvice();}
   settingsQueue = settingsQueue.then(async () => {
     try {await store.settings(patch);}
@@ -83,9 +83,13 @@ function changeSettings(patch) {
 }
 
 function recommendation() {
+  if (!storageOK) {
+    $('adapt-reason').textContent = 'Histórico indisponível. Você pode escolher o apoio.';
+    return;
+  }
   const suggestion = recommendSupport(state.events, word.id, {...rules, minIndependentSessions: state.settings.minIndependentSessions || rules.minIndependentSessions}, state.settings.adapt);
   $('adapt-reason').textContent = suggestion.reason;
-  return suggestion;
+
 }
 function chooseTheme(id, persist=false) {
   if(saving) {$('theme').value=catalog.theme.id;return;}
@@ -104,7 +108,7 @@ function chooseWord(id, options={}) {
   $('picture-comparison').open=false;
   $('picture-comparison-grid').replaceChildren();
   currentImage=illustrationOnVisit(word, options.imageId);renderPicture();
-  const support=recommendation();mode = options.mode || support.mode;
+  recommendation();mode = options.mode || 'model';
   document.querySelector(`input[name="mode"][value="${mode}"]`).checked = true;
   reset();
   renderRelated();renderEvidence();
@@ -223,6 +227,13 @@ function changeVisual(id) {
 }
 function acceptSuggestion(suggestion) {
   if(saving) return;
+  if (suggestion.action === 'try_memory') {
+    mode = 'memory';
+    document.querySelector('input[name="mode"][value="memory"]').checked = true;
+    reset();
+    $('task-title').focus();
+    return;
+  }
   if(typeof suggestion.lowercase==='boolean') changeSettings({lowercase:suggestion.lowercase});
   activity=suggestion.activity;document.querySelector(`input[name="activity"][value="${activity}"]`).checked=true;
   navigation?.activity();chooseWord(suggestion.wordId,{mode:suggestion.mode,imageId:suggestion.imageId});$('task-title').focus();
@@ -275,9 +286,9 @@ function renderAdvice() {
   renderReviews();
   $('adaptive-suggestions').replaceChildren();
   const disabled=state.settings.adapt===false;
-  $('ignore-advice').hidden=disabled || adviceDismissed;
-  $('adaptive-status').textContent=disabled?'Personalização desligada. Todas as atividades continuam disponíveis.':adviceDismissed?'Tudo bem. Continue por aqui; nenhuma escolha foi bloqueada.':'Você pode aceitar uma sugestão ou continuar na atividade atual.';
-  if(disabled || adviceDismissed) return;
+  $('ignore-advice').hidden=disabled || !storageOK || adviceDismissed;
+  $('adaptive-status').textContent=disabled?'Personalização desligada. Todas as atividades continuam disponíveis.':!storageOK?'Histórico indisponível. Escolha a atividade e o apoio que preferir.':adviceDismissed?'Tudo bem. Continue por aqui; nenhuma escolha foi bloqueada.':'Você pode aceitar uma sugestão ou continuar na atividade atual.';
+  if(disabled || !storageOK || adviceDismissed) return;
   const suggestions=recommendActivities({catalog,events:state.events,wordId:word.id,activity,settings:state.settings,rules,today:localDay(),sessionId,imageId:currentImage.id});
   for(const suggestion of suggestions) {
     const card=document.createElement('article');card.className='advice-card';

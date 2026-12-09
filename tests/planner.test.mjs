@@ -16,9 +16,16 @@ test('missing evidence and support lead to optional support, never difficulty la
 test('sessions, local dates and presentations are distinct facts; no retention is inferred',()=>{
   const events=[make('peixe','a'),make('peixe','b'),make('peixe','b')];
   const facts=evidenceFor(events,'peixe');assert.equal(facts.independentSessions,2);assert.equal(facts.independentDays.length,1);assert.equal(facts.presentations.length,1);
-  const support=recommendSupport(events,'peixe',{minIndependentSessions:2});assert.match(support.reason,/não comprova retenção/);
+  const support=recommendSupport(events,'peixe',{minIndependentSessions:2});assert.equal(support.mode,'model');
   events.push(make('peixe','c',false,'build','2026-11-27','build:lower:image-v1'));
   const next=evidenceFor(events,'peixe');assert.equal(next.independentDays.length,2);assert.equal(next.presentations.length,2);
+});
+test('the planner offers a same-word support change only after two days',()=>{
+  const first=make('peixe','a',false,'build','2026-11-25');
+  assert.ok(!plan([first,make('peixe','b',false,'build','2026-11-25')]).some(item=>item.action==='try_memory'));
+  const suggestion=plan([first,make('peixe','b')])[0];
+  assert.deepEqual([suggestion.action,suggestion.wordId,suggestion.activity,suggestion.mode],['try_memory','peixe','build','memory']);
+  assert.match(suggestion.reason,/2 dias diferentes/);
 });
 test('legacy events stay undated and isolated by activity',()=>{
   const events=[{wordId:'peixe',sessionId:'old',support:'independent',outcome:'completed'},make('peixe','new',false,'match')];

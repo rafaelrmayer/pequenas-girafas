@@ -23,6 +23,7 @@ $('environment').textContent = `${environment === 'testes' ? 'AMBIENTE DE TESTES
 let storyView, storyImport, navigation, phraseCatalog=[], phraseView, report, catalog, fullCatalog, rules, state = {events: [], phraseEvents: [], storyDraft: null, settings: {}}, word, bank = [], selected = [], mode = 'model', usedSupport = true, completed = false, saving = false, storageOK = true, letter = 'P';
 let activity='build', round=0, locked=[], activeSlot=null, matchChoice=null, showAnswer=false, drag;
 let hintUsed=false, audioRequested=false, roundPresentation='upper', adviceDismissed=false;
+let wordRound;
 let currentImage, roundVisualIds=[], roundStarted=false;
 const text = value => state.settings.lowercase ? value.toLocaleLowerCase('pt-BR') : value;
 const announce = message => {$('feedback').textContent = message;};
@@ -291,7 +292,29 @@ function renderAdvice() {
     card.append(title,why,accept);$('adaptive-suggestions').append(card);
   }
 }
+function newLearningRound() {
+  return {roundId: crypto.randomUUID(), expectedGeneration: state.learningGeneration ?? 0};
+}
+async function saveLearningRound(kind, event, round) {
+  const field = kind === 'word' ? 'events' : 'phraseEvents';
+  await settingsQueue;
+  const result = await store.append({kind, event, ...round});
+  if (result.status === 'unavailable') {
+    storageOK = false;
+    state[field] = [...state[field], {...event, roundId: round.roundId}].slice(-200);
+  } else {
+    const saved = result.state;
+    Object.assign(state, {
+      learningGeneration: saved.learningGeneration,
+      events: saved.events,
+      phraseEvents: saved.phraseEvents,
+    });
+    storageOK = true;
+  }
+  return result.status;
+}
 function reset() {
+  wordRound = newLearningRound();
   stop(); drag?.cancel(); completed=false; matchChoice=null; showAnswer=false; activeSlot=null;
   usedSupport=activity==='build' && mode==='model';
   hintUsed=false;audioRequested=false;roundStarted=false;roundVisualIds=[currentImage.id];roundPresentation=state.settings.lowercase?'lower':'upper';adviceDismissed=false;
@@ -378,11 +401,14 @@ async function check() {
   // Start within the confirmation click, before asynchronous storage work.
   if (state.settings.onSuccessAudio !== false && Number($('volume').value) > 0) readWord();
   const event = completion(word.id, sessionId, usedSupport, activity, {day:localDay(),contextId:`${activity}:${roundPresentation}:${roundVisualIds.length>1?'image-mixed':currentImage.id}${activity==='missing'?':gap-'+locked.findIndex(value=>!value):''}`,visualIds:roundVisualIds,hintUsed,modelUsed:activity==='build' && mode==='model',audioRequested});
-  let saved = false;
-  try {await settingsQueue; const stored = await store.record(event); state.events = stored.events; saved = true;}
-  catch {storageOK = false; state.events = [...state.events, event].slice(-200);}
+  let status;
+  try {status = await saveLearningRound('word', event, wordRound);}
   finally {saving = false;}
-  announce(`Você ${activity==='match'?'associou':activity==='missing'?'completou':'construiu'} ${word.text}! Pode repetir ou explorar outra palavra.${saved ? '' : ' O registro não pôde ser salvo neste dispositivo.'}`);
+  const feedback = {
+    unavailable: ' O registro não pôde ser salvo neste dispositivo.',
+    stale_generation: ' Os registros foram apagados em outra aba. Repita para iniciar uma nova rodada.',
+  };
+  announce(`Você ${activity==='match'?'associou':activity==='missing'?'completou':'construiu'} ${word.text}! Pode repetir ou explorar outra palavra.${feedback[status] ?? ' Registro salvo neste navegador.'}`);
   $('repeat').hidden = false; summary(); recommendation();renderRelated();renderAdvice();
 }
 function hint() {
@@ -484,15 +510,15 @@ async function boot() {
       $('data-feedback').textContent = 'Cópia solicitada. O arquivo contém registros locais. Guarde-o com cuidado. Você pode usar o arquivo para importar livros na área de responsáveis.';
     });
     phraseCatalog=phraseEntries(loaded[2],loaded[3]);
-    phraseView=setupPhrases({catalog:fullCatalog,phrases:loaded[2],continuations:loaded[3],events:()=>state.phraseEvents||[],isBusy:()=>saving,useInStory:text=>{
+    phraseView=setupPhrases({catalog:fullCatalog,phrases:loaded[2],continuations:loaded[3],events:()=>state.phraseEvents||[],isBusy:()=>saving,newLearningRound,useInStory:text=>{
       const feedback=storyView.preparePhrase(text);
       if(feedback)return feedback;
       $('nav-historias').click();
       $('story-scene').focus();
-    },recordCompletion:async event=>{
-      saving=true;let saved=false;try{await settingsQueue;const stored=await store.recordPhrase(event);state.phraseEvents=stored.phraseEvents;saved=true;}
-      catch{storageOK=false;state.phraseEvents=[...(state.phraseEvents||[]),event].slice(-200);}
-      finally{saving=false;}summary();return saved;
+    },recordCompletion:async (event, round)=>{
+      saving = true;
+      try {return await saveLearningRound('phrase', event, round);}
+      finally {saving = false; summary();}
     },settings:()=>({...state.settings,volume:state.settings.volume??0.7})});
     storyView=setupStories({catalog:fullCatalog,entries:phraseCatalog,initialLibrary:state.storyLibrary,initialId:state.activeStoryId,settings:()=>({...state.settings,volume:state.settings.volume??0.7}),isBusy:()=>saving,saveDraft:async (draft,id,title)=>{
       saving=true;

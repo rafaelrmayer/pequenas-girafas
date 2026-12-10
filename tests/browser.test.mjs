@@ -1024,7 +1024,7 @@ test('phrase suggestions keep unknown dates and future dates distinct and remain
 });
 
 test('a guided phrase can prepare a story page offline without adding it automatically',async()=>{
-  const {browser,context,page,failures}=await setup({viewport:{width:390,height:844}});
+  const {browser,context,page,failures,network}=await setup({viewport:{width:390,height:844}});
   try {
     await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
     await context.setOffline(true);
@@ -1056,6 +1056,8 @@ test('a guided phrase can prepare a story page offline without adding it automat
     await page.locator('#story-scene').selectOption('mar');
     await page.locator('#story-add-page').press('Enter');
     assert.equal(await page.locator('#story-pages li').count(),1);
+    const title='Teste fictício 4d91f2';
+    await page.locator('#story-title').fill(title);
     await page.locator('#story-save').click();
     await page.waitForFunction(()=>document.querySelector('#story-status').textContent.includes('História salva'));
     await page.reload();
@@ -1065,6 +1067,33 @@ test('a guided phrase can prepare a story page offline without adding it automat
     assert.equal(state.phraseEvents.length,1);
     assert.equal(state.phraseEvents[0].hintUsed,true);
     assert.deepEqual(state.events,[]);
+    assert.equal(state.storyLibrary[0].title,title);
+
+    await context.setOffline(false);
+    await page.reload();
+    await page.locator('#experience').waitFor({state:'visible'});
+    assert.ok(network.length>0);
+    for(const request of network) {
+      const url=new globalThis.URL(request.url);
+      assert.equal(url.origin,new globalThis.URL(URL).origin);
+      assert.equal(url.search,'');
+      assert.equal(request.method,'GET');
+      assert.equal(request.body,null);
+      assert.ok(!decodeURIComponent(url.pathname).includes(title));
+    }
+    const cacheContainsTitle=await page.evaluate(async marker=>{
+      for(const name of await caches.keys()) {
+        const cache=await caches.open(name);
+        for(const request of await cache.keys()) {
+          if(decodeURIComponent(request.url).includes(marker))return true;
+          const response=await cache.match(request);
+          if(/text|json|javascript|svg/i.test(response.headers.get('content-type') ?? '') &&
+              (await response.text()).includes(marker))return true;
+        }
+      }
+      return false;
+    },title);
+    assert.equal(cacheContainsTitle,false);
     assert.deepEqual(failures,[]);
   }finally{await browser.close();}
 });

@@ -1044,6 +1044,13 @@ test('a guided phrase can prepare a story page offline without adding it automat
     assert.equal(await page.locator('#story-character').inputValue(),'peixe');
     assert.equal(await page.locator('#story-phrase').inputValue(),'frase-peixe');
     assert.equal(await page.locator('#story-candidate-text').textContent(),'O PEIXE NADA.');
+    const scene=page.getByRole('combobox',{name:'Cenário',exact:true});
+    assert.equal(await scene.evaluate(node=>node===document.activeElement),true);
+    const description=await scene.getAttribute('aria-describedby');
+    assert.equal(description,'story-candidate-text');
+    const preview=page.locator('#'+description);
+    assert.equal(await preview.isVisible(),true);
+    assert.equal(await preview.textContent(),'O PEIXE NADA.');
     assert.equal(await page.locator('#story-pages li').count(),0);
 
     await page.locator('#story-scene').selectOption('mar');

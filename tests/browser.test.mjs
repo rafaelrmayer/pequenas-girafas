@@ -508,7 +508,45 @@ test('mobile illustrations stay with the letters and rotate between visits', asy
   } finally {await browser.close();}
 });
 
-test('visual choice preserves the word and in-progress letters, records mixed rounds and accepts optional image revisits', async () => {
+test('PEIXE changes visual context offline and CARANGUEJO has its own history',async()=>{
+  const {browser,context,page,failures}=await setup();
+  try {
+    await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+    await context.setOffline(true);
+    await go(page,'atividades');
+    await page.locator('input[name="activity"][value="match"]').check();
+    const offer=page.locator('#adaptive-suggestions button[data-action="new_image"]');
+    assert.equal(await offer.count(),0);
+    const finish=async word=>{
+      await page.locator('#match-options button').filter({hasText:word}).click();
+      await page.locator('#check').click();
+      await page.locator('#repeat').waitFor({state:'visible'});
+    };
+    await finish('PEIXE');
+    assert.equal(await offer.getAttribute('data-image-id'),'image-v3');
+    await offer.click();
+    assert.equal(await page.locator('#word').inputValue(),'peixe');
+    assert.equal(await page.locator('#presentation-select').inputValue(),'image-v3');
+    const records=()=>page.evaluate(async()=>{
+      const {load}=await import('/storage/store.mjs');
+      return (await load()).events.map(({wordId,visualIds})=>[wordId,visualIds]);
+    });
+    assert.deepEqual(await records(),[['peixe',['image-v1']]]);
+    await finish('PEIXE');
+    const crab=page.locator('#recommendations .related-choice').filter({hasText:'CARANGUEJO'});
+    assert.match(await crab.textContent(),/compartilha tema com/);
+    const panel=crab.locator('xpath=ancestor::details[1]');
+    if(await panel.count() && !await panel.getAttribute('open') && await crab.isHidden()) await panel.locator('summary').click();
+    await crab.click();
+    assert.equal(await page.locator('#word').inputValue(),'caranguejo');
+    assert.equal((await records()).length,2);
+    await finish('CARANGUEJO');
+    assert.deepEqual(await records(),[['peixe',['image-v1']],['peixe',['image-v3']],['caranguejo',['image-v1']]]);
+    assert.deepEqual(failures,[]);
+  }finally{await browser.close();}
+});
+
+test('visual choice preserves the word and in-progress letters, records mixed rounds and allows manual image changes', async () => {
   const {browser,page,failures} = await setup();
   try {
     await page.evaluate(()=>{
@@ -523,12 +561,7 @@ test('visual choice preserves the word and in-progress letters, records mixed ro
     await construct(page,'PEIXE');
     let record=await page.evaluate(async()=>{const store=await import('/storage/store.mjs');return (await store.load()).events.at(-1);});
     assert.deepEqual(record.visualIds,['image-v2']);assert.equal(record.contextId,'build:upper:image-v2');
-    const suggestion=page.locator('#adaptive-suggestions button[data-action="new_image"]');
-    const image=await suggestion.getAttribute('data-image-id');assert.notEqual(image,'image-v2');
-    await inArea(page,'atividades',()=>suggestion.focus());await page.keyboard.press('Enter');
-    assert.equal(await page.locator('#word').inputValue(),'peixe');
-    assert.equal(await page.locator('#presentation-select').inputValue(),image);
-    assert.equal(await page.evaluate(()=>window.visualPlayCount),1);
+    assert.equal(await page.locator('#adaptive-suggestions button[data-action="new_image"]').count(),0);
     await selectImage(page, 'image-v3');
     await inArea(page,'atividades',()=>page.getByRole('button',{name:'Adicionar P',exact:true}).click());
     await selectImage(page, 'image-v1');

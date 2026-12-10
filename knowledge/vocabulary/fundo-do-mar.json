@@ -26,6 +26,7 @@
             "id": "image-v1",
             "kind": "illustration",
             "asset": "/assets/peixe.svg",
+            "contextGroup": "fundo-neutro",
             "label": "Imagem original",
             "alt": "um peixe"
           },
@@ -33,6 +34,7 @@
             "id": "image-v2",
             "kind": "illustration",
             "asset": "/assets/peixe-azul.svg",
+            "contextGroup": "fundo-neutro",
             "label": "Peixe azul",
             "alt": "Um peixe azul de corpo alongado, voltado para a direita"
           },
@@ -40,6 +42,7 @@
             "id": "image-v3",
             "kind": "illustration",
             "asset": "/assets/peixe-mar.svg",
+            "contextGroup": "ambiente-marinho",
             "label": "Peixe no mar",
             "alt": "Um peixe laranja nadando entre plantas no mar"
           }

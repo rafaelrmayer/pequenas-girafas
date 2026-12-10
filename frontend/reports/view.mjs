@@ -4,7 +4,7 @@ import {localDay} from '../ai/adaptive-learning/engine.mjs';
 export function setupReport({catalog,phraseEntries,readSnapshot,stopAudio}){
  const el=id=>document.getElementById(id);let epoch=0,previewSnapshot=null;
  const text=(tag,value,className='')=>{const node=document.createElement(tag);node.textContent=value;if(className)node.className=className;return node;};
- const fingerprint=snapshot=>JSON.stringify({events:snapshot.events,phraseEvents:snapshot.phraseEvents||[],persisted:snapshot.persisted});
+ const fingerprint=snapshot=>JSON.stringify({events:snapshot.events,phraseEvents:snapshot.phraseEvents||[],generation:snapshot.generation,persisted:snapshot.persisted});
  const status=message=>{if(el('report-status').textContent!==message)el('report-status').textContent=message;};
  function cleanPrint(){document.getElementById('report-print-root')?.remove();document.body.classList.remove('printing-report');}
  function invalidate(message){

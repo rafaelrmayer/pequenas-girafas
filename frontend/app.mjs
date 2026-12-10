@@ -512,11 +512,18 @@ async function boot() {
       if (!$('threshold').checkValidity()) {$('threshold').reportValidity(); return;}
       changeSettings({minIndependentSessions:Number($('threshold').value)});
     });
+    const deletions = typeof BroadcastChannel === 'function' ? new BroadcastChannel('pequenas-girafas-deletions') : null;
+    let latestDeletion = state.learningGeneration ?? 0;
+    deletions?.addEventListener('message', ({data}) => {
+      if (!Number.isSafeInteger(data) || data <= latestDeletion) return;
+      latestDeletion = data;
+      report?.invalidate('Os registros foram apagados em outra aba. Gere uma nova prévia antes de imprimir.');
+    });
     $('delete').addEventListener('click', () => {$('delete-confirm').hidden = false; $('confirm-delete').focus();});
     $('cancel-delete').addEventListener('click', () => {$('delete-confirm').hidden = true; $('delete').focus();});
     $('confirm-delete').addEventListener('click', async () => {
       if (saving) return; saving = true; stop();
-      try {await settingsQueue; state = await store.erase(); clearIllustrationRotation(); phraseView?.reset();storyView?.reset();storyImport?.reset(); saving = false; storageOK = true; applySettings(); chooseTheme('fundo-do-mar'); summary(); $('data-feedback').textContent = 'Registros, histórias e preferências apagados deste navegador.'; $('delete-confirm').hidden = true; $('delete').focus();}
+      try {await settingsQueue; state = await store.erase(); latestDeletion = state.learningGeneration; deletions?.postMessage(latestDeletion); clearIllustrationRotation(); phraseView?.reset();storyView?.reset();storyImport?.reset(); saving = false; storageOK = true; applySettings(); chooseTheme('fundo-do-mar'); summary(); $('data-feedback').textContent = 'Registros, histórias e preferências apagados deste navegador.'; $('delete-confirm').hidden = true; $('delete').focus();}
       catch {$('data-feedback').textContent = 'Não foi possível apagar os registros. Tente novamente ou limpe os dados deste site nas configurações do navegador.';}
       finally {saving = false;}
     });
@@ -565,11 +572,12 @@ async function boot() {
     report=setupReport({catalog:fullCatalog,phraseEntries:phraseCatalog,stopAudio:stop,readSnapshot:async()=>{
       await settingsQueue;
       if(saving) throw new Error('Aguarde a conclusão da atividade ou da exclusão antes de gerar o relatório.');
-      if(storageOK){
-        try {const saved=await store.load();if(saving)throw new Error('Aguarde a conclusão da atividade.');return {events:saved.events,phraseEvents:saved.phraseEvents,persisted:true};}
-        catch(error){if(saving)throw error;}
+      const previousGeneration = (state.learningGeneration ?? 0) < latestDeletion;
+      if(storageOK || previousGeneration){
+        try {const saved=await store.load();if(saving)throw new Error('Aguarde a conclusão da atividade.');return {events:saved.events,phraseEvents:saved.phraseEvents,generation:saved.learningGeneration,persisted:true};}
+        catch(error){if(saving || previousGeneration)throw error;}
       }
-      return {events:structuredClone(state.events),phraseEvents:structuredClone(state.phraseEvents||[]),persisted:false};
+      return {events:structuredClone(state.events),phraseEvents:structuredClone(state.phraseEvents||[]),generation:state.learningGeneration??0,persisted:false};
     }});
     applySettings(); alphabet(); chooseTheme(state.settings.themeId || 'fundo-do-mar'); summary(); $('experience').hidden = false; $('boot').hidden = true; navigation=setupAreas({stopAudio:storyView.stopReading});
     if ('serviceWorker' in navigator) {

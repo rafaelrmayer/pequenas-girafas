@@ -796,6 +796,41 @@ test('optional review list preserves original activities, separates dates and up
  }finally{await browser.close();}
 });
 
+test('deleting records in another tab removes the open report and prevents printing offline',async()=>{
+  const {browser,context,page,failures}=await setup();
+  try {
+    await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+    const other=await context.newPage();
+    await other.goto(URL);
+    await other.locator('#experience').waitFor({state:'visible'});
+    await context.setOffline(true);
+    await construct(page,'PEIXE');
+    await go(page,'responsaveis');
+    await page.locator('#generate-report').click();
+    const preview=page.locator('#report-preview');
+    await preview.waitFor({state:'visible'});
+    assert.equal(await preview.locator('[data-word-id="peixe"]').count(),1);
+
+    const print=page.locator('#print-report');
+    assert.equal(await print.isEnabled(),true);
+    await page.evaluate(()=>{window.reportPrintCalls=0;window.print=()=>{window.reportPrintCalls++;};});
+    await go(other,'responsaveis');
+    await other.locator('#delete').click();
+    await other.locator('#confirm-delete').click();
+    await preview.waitFor({state:'hidden'});
+    assert.equal(await print.isDisabled(),true);
+    assert.equal(await preview.locator('[data-word-id]').count(),0);
+    assert.match(await page.locator('#report-status').textContent(),/apagados em outra aba/);
+    await print.evaluate(button=>button.click());
+    assert.equal(await page.evaluate(()=>window.reportPrintCalls),0);
+
+    await page.locator('#generate-report').click();
+    await preview.waitFor({state:'visible'});
+    assert.equal(await preview.locator('[data-word-id]').count(),0);
+    assert.deepEqual(failures,[]);
+  }finally{await browser.close();}
+});
+
 test('local report filters offline records, prints a checked snapshot and blocks erased data',async()=>{
  const {browser,context,page,failures,network}=await setup({viewport:{width:390,height:844}});
  try{

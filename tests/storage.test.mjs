@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import 'fake-indexeddb/auto';
+import {serializeBackup} from '../frontend/storage/backup.mjs';
 import * as store from '../frontend/storage/store.mjs';
 
 test('transactional local records survive module re-open, cap at 200 and erase completely', async () => {
@@ -109,4 +110,20 @@ test('learning records are acknowledged only after commit and may retry after an
   assert.deepEqual((await store.load()).events, []);
   assert.equal((await store.append(word)).status, 'saved');
   assert.equal((await store.load()).events.length, 1);
+});
+
+test('backup keeps learning evidence and books while omitting transaction metadata', () => {
+  const word = {wordId:'peixe', sessionId:'session-a', roundId:'word-round', support:'independent'};
+  const phrase = {phraseId:'frase-peixe', roundId:'phrase-round', hintUsed:true};
+  const state = {learningGeneration:2, events:[word], phraseEvents:[phrase], storyLibrary:[]};
+  assert.deepEqual(JSON.parse(serializeBackup(state)), {
+    schemaVersion:7,
+    events:[{wordId:'peixe', sessionId:'session-a', support:'independent'}],
+    phraseEvents:[{phraseId:'frase-peixe', hintUsed:true}],
+    storyLibrary:[],
+  });
+  assert.equal(word.roundId,'word-round');
+  assert.equal(phrase.roundId,'phrase-round');
+  assert.equal(state.learningGeneration,2);
+  assert.deepEqual(JSON.parse(serializeBackup({storyLibrary:[]})), {schemaVersion:7, storyLibrary:[]});
 });

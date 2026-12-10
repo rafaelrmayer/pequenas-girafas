@@ -401,15 +401,26 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
  el('story-stop').addEventListener('click',()=>{stopReading();audio('Leitura interrompida.');});
  el('story-editor').addEventListener('toggle',()=>{if(!el('story-editor').open)stopReading();});
  if(initial&&!initialDraft)announce('A última história salva não pôde ser aberta.');
- return {refresh:render,stopReading,replaceLibrary(books){library=books;renderLibrary();},preparePhrase(text){
+ return {refresh:render,stopReading,replaceLibrary(books){library=books;renderLibrary();},preparePhrase(text,phraseId){
   if(busy||isBusy())return 'Aguarde a operação em andamento.';
   if(editing!==null)return 'Conclua ou cancele a edição da página antes de enviar outra frase.';
   if(pages.length>=MAX_PAGES)return 'A história já tem seis páginas. Abra uma história com espaço para adicionar uma página.';
-  if(text.length>MAX_STORY_PHRASE_LENGTH)return 'Encurte a frase antes de usar na história.';
-  if(freePhrase&&freePhrase!==text&&!window.confirm('Trocar a frase que está no editor?'))return 'A frase anterior continua no editor da história.';
+  const entry=phraseId===undefined?null:config.phrases.find(item=>item.id===phraseId);
+  const character=entry&&config.characters.find(item=>item.id===entry.wordId);
+  if(phraseId!==undefined&&!character)return 'Essa frase não está disponível para a história.';
+  if(!entry&&text.length>MAX_STORY_PHRASE_LENGTH)return 'Encurte a frase antes de usar na história.';
+  if(freePhrase&&(entry||freePhrase!==text)&&!window.confirm('Trocar a frase que está no editor?'))return 'A frase anterior continua no editor da história.';
   stopReading();setMode('editor');editor.open=true;
-  freePhrase=text;
-  el('story-phrase').value='';
+  clearIdeaUndo();
+  if(entry){
+   freePhrase=undefined;
+   el('story-theme').value=character.themeId;
+   characters(character.id);
+   el('story-phrase').value=entry.id;
+  }else{
+   freePhrase=text;
+   el('story-phrase').value='';
+  }
   preview();
   announce('Sua frase está no editor. Escolha a cena e adicione a página quando quiser.');
  },reset(){

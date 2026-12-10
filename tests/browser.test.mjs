@@ -988,6 +988,45 @@ test('phrase suggestions keep unknown dates and future dates distinct and remain
  }finally{await browser.close();}
 });
 
+test('a guided phrase can prepare a story page offline without adding it automatically',async()=>{
+  const {browser,context,page,failures}=await setup({viewport:{width:390,height:844}});
+  try {
+    await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+    await context.setOffline(true);
+    await inArea(page,'apoios',()=>page.locator('#on-success-audio').uncheck());
+    await go(page,'atividades');
+    const use=page.locator('#phrase-story');
+    assert.equal(await use.isHidden(),true);
+    await page.locator('#phrase-hint').press('Enter');
+    assert.match(await page.locator('#phrase-feedback').textContent(),/posição 1, use O/);
+    for(const key of ['0','1','2']) {
+      await page.locator(`#phrase-bank button[data-token-key="${key}"]`).press('Enter');
+    }
+    await page.locator('#phrase-check').press('Enter');
+    await use.waitFor({state:'visible'});
+    await use.press('Enter');
+    assert.equal(await page.locator('#historias').isVisible(),true);
+    assert.equal(await page.locator('#story-character').inputValue(),'peixe');
+    assert.equal(await page.locator('#story-phrase').inputValue(),'frase-peixe');
+    assert.equal(await page.locator('#story-candidate-text').textContent(),'O PEIXE NADA.');
+    assert.equal(await page.locator('#story-pages li').count(),0);
+
+    await page.locator('#story-scene').selectOption('mar');
+    await page.locator('#story-add-page').press('Enter');
+    assert.equal(await page.locator('#story-pages li').count(),1);
+    await page.locator('#story-save').click();
+    await page.waitForFunction(()=>document.querySelector('#story-status').textContent.includes('História salva'));
+    await page.reload();
+    await page.locator('#experience').waitFor({state:'visible'});
+    const state=await page.evaluate(async()=>await (await import('/storage/store.mjs')).load());
+    assert.deepEqual(state.storyDraft.pages,[{characterId:'peixe',sceneId:'mar',phraseId:'frase-peixe'}]);
+    assert.equal(state.phraseEvents.length,1);
+    assert.equal(state.phraseEvents[0].hintUsed,true);
+    assert.deepEqual(state.events,[]);
+    assert.deepEqual(failures,[]);
+  }finally{await browser.close();}
+});
+
 test('first stories create, edit, order, read and save pages offline without learning events',async()=>{
  const {browser,context,page,failures,network}=await setup({viewport:{width:390,height:844}});
  try{

@@ -17,7 +17,7 @@ export function setupPhrases({catalog,phrases,continuations,settings,events,reco
   el('phrase-bank').replaceChildren();el('phrase-slots').replaceChildren();
   for(const token of round.bank){const node=button(display(token.value),()=>{round=addToken(round,token.key);completed=false;announce('Palavra adicionada. Você pode removê-la para mudar a ordem.');draw();el('phrase-slots').lastElementChild?.focus();});node.dataset.tokenKey=token.key;node.setAttribute('aria-label','Adicionar palavra '+display(token.value));node.disabled=round.selected.includes(token.key);el('phrase-bank').append(node);}
   for(const [index,key] of round.selected.entries()){const token=round.tokens.find(item=>item.key===key);const node=button(display(token.value),()=>{round=removeToken(round,key);completed=false;announce('Palavra removida. Escolha outra no banco.');draw();el('phrase-bank').querySelector(`[data-token-key="${key}"]`).focus();});node.setAttribute('aria-label',`Remover palavra ${display(token.value)}, posição ${index+1}`);el('phrase-slots').append(node);}
-  el('phrase-empty').hidden=round.selected.length>0;el('phrase-model').textContent=display(phrase.text)+'.';el('phrase-check').disabled=completed;previewContinuation();renderAdvice();if(busy)lock();
+  el('phrase-empty').hidden=round.selected.length>0;el('phrase-model').textContent=display(phrase.text)+'.';el('phrase-check').disabled=completed;el('phrase-story').hidden=!completed||busy;previewContinuation();renderAdvice();if(busy)lock();
  }
  function restart(){stop();audioStatus('');dismissed=false;el('phrase-advice-details').open=false;recorded=false;recordStatus=undefined;learningRound=newLearningRound();modelUsed=false;hintUsed=false;audioRequested=false;round=phraseRound(phrase);completed=false;el('phrase-show-model').checked=false;el('phrase-model').hidden=true;announce('Escolha as palavras na ordem da frase de exemplo. Você pode pedir uma pista ou ver o modelo.');draw();}
  function previewContinuation(){
@@ -94,6 +94,11 @@ export function setupPhrases({catalog,phrases,continuations,settings,events,reco
     announce('Você organizou a frase do exemplo! Pode ouvir, repetir ou escolher outra.'+recordFeedback());
    }finally{busy=false;for(const node of el('frases').querySelectorAll('button,select,input'))node.disabled=false;draw();freePhrase.refresh();}
   }else{announce('Você organizou a frase do exemplo!'+recordFeedback());draw();}
+ });
+ el('phrase-story').addEventListener('click',()=>{
+  if(!completed||busy||isBusy())return;
+  const feedback=useInStory(phrase.text,phrase.id);
+  if(feedback)announce(feedback);
  });
  el('phrase-listen').addEventListener('click',()=>{if(!recorded)audioRequested=true;playPhrase();});el('phrase-stop').addEventListener('click',()=>{stop();audioStatus('Leitura interrompida.');});
  return {refresh(){draw();freePhrase.refresh();},reset(){choose();freePhrase.reset();}};

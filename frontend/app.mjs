@@ -526,8 +526,8 @@ async function boot() {
       $('data-feedback').textContent = 'Cópia solicitada. O arquivo contém registros locais. Guarde-o com cuidado. Você pode usar o arquivo para importar livros na área de responsáveis.';
     });
     phraseCatalog=phraseEntries(loaded[2],loaded[3]);
-    phraseView=setupPhrases({catalog:fullCatalog,phrases:loaded[2],continuations:loaded[3],events:()=>state.phraseEvents||[],isBusy:()=>saving,newLearningRound,useInStory:text=>{
-      const feedback=storyView.preparePhrase(text);
+    phraseView=setupPhrases({catalog:fullCatalog,phrases:loaded[2],continuations:loaded[3],events:()=>state.phraseEvents||[],isBusy:()=>saving,newLearningRound,useInStory:(text,phraseId)=>{
+      const feedback=storyView.preparePhrase(text,phraseId);
       if(feedback)return feedback;
       $('nav-historias').click();
       $('story-scene').focus();

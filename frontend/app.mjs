@@ -467,6 +467,9 @@ async function boot() {
     const responses = await Promise.all(['/api/v1/catalog','/api/v1/rules','/phrases/catalog.json','/phrases/continuations.json'].map(url => fetch(url, {signal: AbortSignal.timeout(15000)})));
     if (responses.some(response => !response.ok)) throw new Error('Catálogo indisponível');
     const loaded = await Promise.all(responses.map(response => response.json()));
+    if (loaded[0]?.version !== 5 || loaded[1]?.version !== 1) {
+      throw new Error('Catálogo incompatível');
+    }
     [fullCatalog, rules] = loaded;
     catalog=fullCatalog;
     try {state = await store.load();} catch {storageOK = false; state.settings = {adapt:true};}

@@ -181,3 +181,32 @@ O v6 é sintético, foi escrito nesta rodada e concentra casos ligados à
 heurística. O resultado não estima a frequência desses padrões no uso real.
 A regra continua experimental. Um próximo ensaio pode distinguir complementos
 descritivos de nomes de outros objetos e testar negações e verbos alternativos.
+
+## Complementos descritivos e nomes compostos
+
+```sh
+python experiments/ia-local/avaliar_pedidos.py --lote 7
+```
+
+A variante libera um complemento introduzido por “de”, “da”, “do”, “das” ou
+“dos” se a palavra imediatamente após a preposição aparece na descrição
+editorial, no texto alternativo ou em alguma apresentação do cartão. A
+abstenção diante de hífen continua igual. No lote v6, a variante recupera
+“praia de areia branca” pela palavra “areia” e ainda se abstém diante de
+“estrela do mar” e “estrela-do-mar”.
+
+| Lote | Método | Acertos no top 3 | Sugestões indevidas |
+| --- | --- | ---: | ---: |
+| v6 | Bloqueio de complementos | 10/12 | 0/12 |
+| v6 | Evidência na descrição | 11/12 | 0/12 |
+| v7 | Busca lexical | 8/8 | 8/8 |
+| v7 | Bloqueio de complementos | 0/8 | 0/8 |
+| v7 | Evidência na descrição | 8/8 | 4/8 |
+
+O v7 reúne 16 pedidos sintéticos escritos nesta rodada. Dos oito pedidos de
+objetos ausentes, quatro começam o complemento com uma palavra que descreve
+o cartão, mas indicam uma imitação mais adiante. Os quatro passaram pelo
+filtro. Por exemplo, “flor de pétalas de papel crepom” recupera FLOR pela
+palavra “pétalas”, sem considerar o material. Esse resultado limita a regra
+ao experimento. Um próximo teste deve considerar o complemento inteiro e
+distinguir qualidades, materiais e imitações.

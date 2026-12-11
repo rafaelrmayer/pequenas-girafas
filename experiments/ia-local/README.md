@@ -34,3 +34,18 @@ O conjunto versionado tem 40 consultas com alvo e 20 sobre itens ausentes, distr
 | Vetorial | 12,5% (5/40) | 0,125 | 50% (10/20) |
 
 O resultado vetorial ficou 27,5 pontos percentuais abaixo da referência em Recall@3 e acima do limite de 10% de falsos positivos. Na consulta “bicho da praia com garras”, ambos devolveram PRAIA e perderam o alvo CARANGUEJO. A hipótese seguinte é enriquecer as descrições editoriais com atributos e paráfrases; para avaliar a revisão, use novas consultas além deste conjunto. As consultas são sintéticas e os alvos refletem a intenção editorial do teste.
+
+## Efeito da ampliação editorial
+
+```sh
+python experiments/ia-local/avaliar_busca.py --comparar-descricoes
+```
+
+A comparação mantém os algoritmos, o limiar e o catálogo publicado. Acrescenta descrições experimentais para as 24 palavras e compara os dois corpora no mesmo lote v2, com 40 consultas com alvo e 20 fora do catálogo. O lote é inédito em relação ao v1 e foi escrito nesta mesma etapa, sem revisão independente.
+
+| Método | Recall@3 original | Recall@3 ampliado | Falsos positivos original | Falsos positivos ampliado |
+| --- | ---: | ---: | ---: | ---: |
+| Lexical | 35% (14/40) | 82,5% (33/40) | 70% (14/20) | 85% (17/20) |
+| Vetorial | 7,5% (3/40) | 37,5% (15/40) | 60% (12/20) | 65% (13/20) |
+
+As descrições trouxeram mais acertos e mais sugestões indevidas. A busca vetorial segue abaixo da lexical e acima do limite de 10% para consultas sem alvo. O caso de regressão mais frequente é um objeto ausente descrito junto de uma palavra conhecida, como “espremedor usado para tirar suco da laranja”. A próxima hipótese é verificar se a evidência cobre o objeto principal antes de sugerir algo, usando um conjunto de validação separado para escolher o limiar.

@@ -11,16 +11,16 @@ sys.path.insert(0, str(HERE.parent / "busca-vocabulario"))
 from busca import CATALOG, EDITORIAL, search  # noqa: E402
 
 
-def load_inputs():
+def load_inputs(cases_file="consultas-v1.tsv"):
     editorial = json.loads(EDITORIAL.read_text(encoding="utf-8"))
     themes = {}
     for path in sorted(CATALOG.glob("*.json")):
         catalog = json.loads(path.read_text(encoding="utf-8"))
         themes[catalog["theme"]["id"]] = catalog["words"]
-    with (HERE / "consultas-v1.tsv").open(encoding="utf-8", newline="") as file:
+    with (HERE / cases_file).open(encoding="utf-8", newline="") as file:
         cases = list(csv.DictReader(file, delimiter="\t"))
     if len(cases) != 60 or len({case["consulta"] for case in cases}) != 60:
-        raise ValueError("O conjunto v1 exige 60 consultas distintas")
+        raise ValueError("O conjunto exige 60 consultas distintas")
     for theme, words in themes.items():
         scoped = [case for case in cases if case["tema"] == theme]
         ids = {word["id"] for word in words}
@@ -65,8 +65,15 @@ def metrics(rows, method):
     }
 
 
-def evaluate():
-    themes, editorial, cases = load_inputs()
+def evaluate(cases_file="consultas-v1.tsv", extension=None):
+    themes, editorial, cases = load_inputs(cases_file)
+    if extension is not None:
+        ids = {word["id"] for words in themes.values() for word in words}
+        if set(extension) != ids or any(not isinstance(value, str) or not value.strip()
+                                        for value in extension.values()):
+            raise ValueError("A ampliação deve descrever todas as palavras do catálogo")
+        editorial = {key: " ".join(filter(None, (editorial.get(key), value)))
+                     for key, value in extension.items()}
     indices = {theme: vector_index(words, editorial) for theme, words in themes.items()}
     rows = []
     for case in cases:
@@ -80,7 +87,7 @@ def evaluate():
     additional_hits = vector["acertos_top_3"] - lexical["acertos_top_3"]
     gain = 100 * additional_hits / vector["consultas_com_alvo"]
     return {
-        "conjunto": "consultas-v1",
+        "conjunto": Path(cases_file).stem,
         "modelo": MODEL_VERSION,
         "limiar_vetorial": THRESHOLD,
         "geral": totals,
@@ -93,4 +100,15 @@ def evaluate():
 
 
 if __name__ == "__main__":
-    print(json.dumps(evaluate(), indent=2, ensure_ascii=False))
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--comparar-descricoes", action="store_true")
+    args = parser.parse_args()
+    if args.comparar_descricoes:
+        extension = json.loads((HERE / "descricoes-v2.json").read_text(encoding="utf-8"))
+        result = {name: evaluate("consultas-v2.tsv", extra)
+                  for name, extra in (("original", None), ("ampliado", extension))}
+    else:
+        result = evaluate()
+    print(json.dumps(result, indent=2, ensure_ascii=False))

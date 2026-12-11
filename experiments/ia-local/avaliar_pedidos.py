@@ -140,11 +140,16 @@ def retrieve(words, query, editorial, *, structured=False):
     return [word["id"] for word in search(words, query, descriptions=True, editorial=editorial)[:3]]
 
 
-def run(version=5):
+def load_catalog():
     themes, editorial, _ = load_inputs()
     extension = json.loads((HERE / "descricoes-v2.json").read_text(encoding="utf-8"))
     editorial = {key: " ".join(filter(None, (editorial.get(key), extra)))
                  for key, extra in extension.items()}
+    return themes, editorial
+
+
+def run(version=5):
+    themes, editorial = load_catalog()
     with (HERE / f"consultas-v{version}.tsv").open(encoding="utf-8", newline="") as file:
         cases = list(csv.DictReader(file, delimiter="\t"))
     previous = {case["consulta"] for version in (1, 2, 3)

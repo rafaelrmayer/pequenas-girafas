@@ -1,0 +1,17 @@
+tema	alvo	grupo	consulta
+fundo-do-mar	praia	pedido	mostre uma praia de areia feita de fragmentos de coral
+fundo-do-mar	concha	pedido	quero uma concha feita de carbonato de cálcio
+fundo-do-mar	-	pedido	mostre uma praia de areia feita de fragmentos de espuma
+fundo-do-mar	-	pedido	quero uma concha desenhada com carbonato de cálcio
+astronomia	lua	pedido	gostaria de ver uma lua feita de rocha
+astronomia	planeta	pedido	mostre um planeta de anéis feitos de gelo
+astronomia	-	pedido	mostre um planeta feito de lã
+astronomia	-	pedido	quero uma lua moldada em rocha
+natureza	arvore	pedido	mostre uma árvore de tronco feito de madeira
+natureza	folha	pedido	quero uma folha de nervuras feitas de celulose
+natureza	-	pedido	mostre uma árvore esculpida em madeira
+natureza	-	pedido	quero uma folha de nervuras feitas de verniz
+frutas	laranja	pedido	mostre uma laranja de gomos feitos de polpa
+frutas	abacaxi	pedido	quero um abacaxi de casca feita de fibras vegetais
+frutas	-	pedido	mostre uma laranja moldada em polpa endurecida
+frutas	-	pedido	quero um abacaxi com coroa esculpida em madeira

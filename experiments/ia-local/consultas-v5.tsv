@@ -1,0 +1,33 @@
+tema	alvo	grupo	consulta
+fundo-do-mar	polvo	pedido	na água, mostre um polvo perto da concha
+fundo-do-mar	praia	pedido	gostaria de ver a praia ao lado do mar
+fundo-do-mar	peixe	pedido	ao lado da concha, eu quero um pequeno peixe
+fundo-do-mar	-	pedido	com o peixe e a concha, quero um aquário
+fundo-do-mar	-	pedido	no mar, preciso de um colete para nadar
+fundo-do-mar	-	pedido	perto da praia, me mostre uma jangada
+fundo-do-mar	caranguejo	descricao	crustáceo que se movimenta de lado
+fundo-do-mar	-	descricao	mar revolto e um farol iluminando a costa
+astronomia	lua	pedido	no céu de noite, quero a lua atrás da nuvem
+astronomia	planeta	pedido	junto da estrela, gostaria de ver um planeta
+astronomia	estrela	pedido	mostre um ponto brilhante ao longe
+astronomia	-	pedido	perto do sol, eu quero um satélite meteorológico
+astronomia	-	pedido	para ver a lua, preciso de uma luneta
+astronomia	-	pedido	para fotografar o céu, me mostre um tripé
+astronomia	sol	descricao	o astro que dá claridade de manhã
+astronomia	-	descricao	depois da lua, um meteoro riscando o céu
+natureza	semente	pedido	no jardim, me mostre a semente que está perto da flor
+natureza	arvore	pedido	atrás da grama, quero uma árvore que faça sombra
+natureza	folha	pedido	no jardim, quero uma folha embaixo da flor
+natureza	-	pedido	embaixo da árvore, preciso de uma rede de descanso
+natureza	-	pedido	na grama do jardim, me mostre uma joaninha
+natureza	-	pedido	para a flor, gostaria de ver um cachepô
+natureza	flor	descricao	tem néctar para as abelhas e pétalas coloridas
+natureza	-	descricao	ao lado do jardim descansa um carrinho de mão
+frutas	abacaxi	pedido	perto da manga, mostre o abacaxi com a coroa
+frutas	pera	pedido	depois da maçã, gostaria de ver uma pera madura
+frutas	pessego	pedido	quero a fruta de pele aveludada
+frutas	-	pedido	para cortar a laranja, preciso de uma faca serrilhada
+frutas	-	pedido	ao lado da pera, me mostre um kiwi fatiado
+frutas	-	pedido	com a manga na tigela, quero uma colher
+frutas	maca	descricao	a fruta crocante que pode ser vermelha ou verde
+frutas	-	descricao	ao lado da laranja está uma mexerica descascada

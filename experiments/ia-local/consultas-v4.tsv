@@ -1,0 +1,65 @@
+tema	alvo	grupo	consulta
+fundo-do-mar	peixe	parafrase	bicho que abre e fecha a boca dentro do aquário
+fundo-do-mar	agua	parafrase	o que sai da torneira quando a gente abre
+fundo-do-mar	mar	parafrase	imensidão azul que o navio atravessa
+fundo-do-mar	polvo	parafrase	bicho do oceano que se esconde soltando uma nuvem escura
+fundo-do-mar	concha	parafrase	casinha vazia que dá para encostar no ouvido
+fundo-do-mar	praia	parafrase	lugar do litoral onde a gente estende a toalha
+fundo-do-mar	caranguejo	parafrase	bicho que anda de banda e agarra com duas tenazes
+astronomia	lua	parafrase	acompanha a Terra e parece mudar de formato
+astronomia	sol	parafrase	o que nasce no horizonte de manhã e aquece a pele
+astronomia	estrela	parafrase	um pontinho que parece piscar no escuro lá em cima
+astronomia	ceu	parafrase	o azul todo que fica por cima da nossa cabeça
+astronomia	planeta	parafrase	mundo redondo que gira ao redor do Sol
+natureza	flor	parafrase	o que a abelha visita para buscar alimento
+natureza	grama	parafrase	tapete verde macio onde dá para deitar
+natureza	folha	parafrase	o que cai dos galhos no outono
+natureza	arvore	parafrase	ser vivo alto onde dá para amarrar um balanço
+natureza	semente	parafrase	o grão que a gente enterra para nascer uma plantinha
+natureza	jardim	parafrase	cantinho de casa onde a gente cultiva flores
+frutas	maca	parafrase	fruta que a Branca de Neve recebeu
+frutas	pera	parafrase	fruta que parece um sino de cabeça para baixo
+frutas	laranja	parafrase	fruta que dá a cor de um suco comum no café da manhã
+frutas	abacaxi	parafrase	fruta que lembra a casa do Bob Esponja
+frutas	manga	parafrase	fruta amarela que deixa fiapos nos dentes
+frutas	pessego	parafrase	fruta com pelinhos por fora
+fundo-do-mar	-	inicio	garrafa para levar água à praia
+fundo-do-mar	-	contexto	na praia quero uma garrafa para levar água
+fundo-do-mar	-	inicio	anzol para pegar peixe no mar
+fundo-do-mar	-	contexto	no mar quero um anzol para pegar peixe
+fundo-do-mar	-	inicio	remo para atravessar a água
+fundo-do-mar	-	contexto	para atravessar a água quero um remo
+fundo-do-mar	-	inicio	boia para brincar no mar
+fundo-do-mar	-	contexto	no mar quero uma boia para brincar
+fundo-do-mar	-	inicio	colar para fazer com uma concha
+fundo-do-mar	-	contexto	com uma concha quero fazer um colar
+astronomia	-	inicio	binóculo para ver a lua de perto
+astronomia	-	contexto	a lua está longe e quero um binóculo para ver de perto
+astronomia	-	inicio	câmera para fotografar uma estrela
+astronomia	-	contexto	para fotografar uma estrela quero uma câmera
+astronomia	-	inicio	antena para captar sinais vindos do céu
+astronomia	-	contexto	do céu vêm sinais que quero captar com uma antena
+astronomia	-	inicio	protetor para ficar no sol
+astronomia	-	contexto	para ficar no sol quero um protetor
+astronomia	-	inicio	robô para explorar outro planeta
+astronomia	-	contexto	em outro planeta quero explorar com um robô
+natureza	-	inicio	mangueira para molhar a grama
+natureza	-	contexto	a grama está seca e quero uma mangueira para molhar
+natureza	-	inicio	balanço para pendurar na árvore
+natureza	-	contexto	na árvore quero pendurar um balanço
+natureza	-	inicio	rastelo para juntar folha seca
+natureza	-	contexto	para juntar folha seca quero um rastelo
+natureza	-	inicio	cerca para proteger o jardim
+natureza	-	contexto	no jardim quero pôr uma cerca para proteger
+natureza	-	inicio	envelope para guardar uma semente
+natureza	-	contexto	para guardar uma semente quero um envelope
+frutas	-	inicio	liquidificador para bater manga
+frutas	-	contexto	a manga quero bater no liquidificador
+frutas	-	inicio	descascador para tirar a casca da maçã
+frutas	-	contexto	para tirar a casca da maçã quero um descascador
+frutas	-	inicio	geladeira para conservar pera madura
+frutas	-	contexto	a pera madura quero conservar na geladeira
+frutas	-	inicio	tábua para cortar abacaxi em pedaços
+frutas	-	contexto	o abacaxi quero cortar em pedaços numa tábua
+frutas	-	inicio	canudo para beber suco de laranja
+frutas	-	contexto	para beber suco de laranja quero um canudo

@@ -236,3 +236,30 @@ referências a materiais em objetos do contexto. Os três erros restantes
 envolvem “giz”, “LED” e “espuma”, ausentes da lista. As fronteiras também
 são heurísticas e podem encerrar a análise cedo em frases mais variadas.
 O resultado descreve este lote dirigido e a regra segue no experimento.
+
+## Expressões de fabricação com materiais inéditos
+
+```sh
+python experiments/ia-local/avaliar_pedidos.py --lote 9
+```
+
+A variante mantém a lista de materiais e procura expressões de fabricação no
+mesmo trecho descritivo. Reconhece “feito”, “desenhado”, “esculpido” e “moldado”,
+com flexões e ligação por preposição, além de “de brinquedo”. A busca encerra
+essa verificação nos mesmos limites de contexto do ensaio anterior.
+
+| Lote | Acertos no top 3, lista → construções | Sugestões indevidas, lista → construções |
+| --- | ---: | ---: |
+| v5, v6 e v7 somados | 31/32 → 31/32 | 0/32 → 0/32 |
+| v8 | 12/12 → 12/12 | 3/12 → 2/12 |
+| v9 | 8/8 → 7/8 | 7/8 → 1/8 |
+
+No v9, a regra filtrou pedidos como “peixe de escamas feito de celofane” e
+preservou “polvo de braços longos perto da âncora feita de gesso”. Perdeu
+“praia de areia feita de conchas moídas”, em que a construção descreve a
+composição natural. Também sugeriu MAÇÃ em “maçã de casca lisa de mármore”,
+porque o material é desconhecido e não há verbo de fabricação.
+
+O v9 reúne 16 pedidos sintéticos inéditos, com dois alvos e dois objetos
+ausentes por tema. Foi escrito junto com a regra e inclui deliberadamente
+expressões cobertas e casos de confusão. A regra segue no experimento.

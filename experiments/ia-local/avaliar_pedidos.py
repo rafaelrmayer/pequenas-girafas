@@ -14,7 +14,8 @@ DESCRIPTIVE_HEADS = {"animal", "astro", "bicho", "coisa", "fruta", "lugar", "pla
 
 ADJECTIVES = {"bela", "belo", "bonita", "bonito", "enorme", "grande", "pequena", "pequeno"}
 ARTICLES = {"a", "as", "o", "os", "um", "uma", "uns", "umas"}
-COMPOUND_LINKS = {"de", "da", "do", "das", "dos", "-", "‐", "‑"}
+PREPOSITIONS = {"de", "da", "do", "das", "dos"}
+COMPOUND_LINKS = PREPOSITIONS | {"-", "‐", "‑"}
 
 
 def requested_phrase(query):
@@ -30,19 +31,31 @@ def requested_terms(query):
     return None if phrase is None else tokens(phrase)
 
 
-def retrieve_with_modifiers(words, phrase, editorial):
+def supports_complement(word, remainder, editorial):
+    if len(remainder) < 2 or remainder[0] not in PREPOSITIONS:
+        return False
+    fields = [word["alt"], editorial.get(word["id"], "")]
+    fields.extend(item["alt"] for item in word.get("pedagogy", {}).get("presentations", [])
+                  if item.get("alt"))
+    return remainder[1] in tokens(" ".join(fields))
+
+
+def retrieve_with_modifiers(words, phrase, editorial, *, descriptive=False):
     parts = re.findall(r"[a-z0-9]+|[-‐‑]|[^\w\s]", phrase)
     start = next((index for index, part in enumerate(parts)
                   if part not in ARTICLES | ADJECTIVES), len(parts))
     terms = parts[start:]
     if not terms:
         return []
-    names = sorted(((tokens(word["text"]), word["id"]) for word in words),
+    names = sorted(((tokens(word["text"]), word) for word in words),
                    key=lambda item: -len(item[0]))
-    for name, word_id in names:
+    for name, word in names:
         if terms[:len(name)] == name:
-            following = terms[len(name):len(name) + 1]
-            return [] if following and following[0] in COMPOUND_LINKS else [word_id]
+            remainder = terms[len(name):]
+            if remainder and remainder[0] in COMPOUND_LINKS:
+                if not descriptive or not supports_complement(word, remainder, editorial):
+                    return []
+            return [word["id"]]
     if terms[0] in DESCRIPTIVE_HEADS:
         return retrieve(words, " ".join(terms), editorial)
     return []
@@ -75,10 +88,10 @@ def run(version=5):
     with (HERE / "consultas-v4.tsv").open(encoding="utf-8", newline="") as file:
         previous.update(case["consulta"] for case in csv.DictReader(file, delimiter="\t"))
     queries = {case["consulta"] for case in cases}
-    if version == 6:
-        with (HERE / "consultas-v5.tsv").open(encoding="utf-8", newline="") as file:
+    for earlier in range(5, version):
+        with (HERE / f"consultas-v{earlier}.tsv").open(encoding="utf-8", newline="") as file:
             previous.update(case["consulta"] for case in csv.DictReader(file, delimiter="\t"))
-    expected_count = {5: 32, 6: 24}[version]
+    expected_count = {5: 32, 6: 24, 7: 16}[version]
     if len(cases) != expected_count or len(queries) != expected_count or queries & previous:
         raise ValueError(f"O conjunto exige {expected_count} consultas inéditas e distintas")
 
@@ -97,10 +110,13 @@ def run(version=5):
             **case, "referencia": baseline,
             "estrutura": retrieve(words, query, editorial, structured=True),
             "modificadores": baseline if phrase is None else retrieve_with_modifiers(words, phrase, editorial),
+            "complemento": baseline if phrase is None else retrieve_with_modifiers(
+                words, phrase, editorial, descriptive=True,
+            ),
         })
     return {
         "grupos": {group: {method: metrics([row for row in rows if row["grupo"] == group], method)
-                           for method in ("referencia", "estrutura", "modificadores")}
+                           for method in ("referencia", "estrutura", "modificadores", "complemento")}
                    for group in dict.fromkeys(row["grupo"] for row in rows)},
         "consultas": rows,
     }
@@ -108,6 +124,6 @@ def run(version=5):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--lote", type=int, choices=(5, 6), default=5)
+    parser.add_argument("--lote", type=int, choices=(5, 6, 7), default=5)
     args = parser.parse_args()
     print(json.dumps(run(args.lote), ensure_ascii=False, indent=2))

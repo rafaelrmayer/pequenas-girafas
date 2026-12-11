@@ -28,4 +28,4 @@ No benchmark do [PR #96](https://github.com/rafaelrmayer/pequenas-girafas/pull/9
 
 ## Decisão de publicação
 
-**Homologação em andamento.** A publicação estável em `main` depende do fechamento dos critérios parciais e do registro da medição no Android. O plano Hobby e a ausência de um destino padrão de logs foram confirmados em capturas do painel enviadas pelo mantenedor em 10 de dezembro de 2026.
+**Os 12 critérios da matriz foram verificados.** A promoção da versão para `main` está pendente. O plano Hobby e a ausência de um destino padrão de logs foram confirmados em capturas do painel enviadas pelo mantenedor em 10 de dezembro de 2026.

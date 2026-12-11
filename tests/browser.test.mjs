@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
 import {chromium, firefox} from 'playwright';
 const browserEngine = process.env.TEST_BROWSER === 'firefox' ? firefox : chromium;
 const URL = process.env.TEST_URL || 'http://127.0.0.1:8000';
@@ -170,6 +171,73 @@ test('distinct local days offer optional memory mode without changing the word o
     await page.screenshot({path:'test-results/girafas-desktop.png',fullPage:true});
   } finally {await browser.close();}
 });
+test('an incompatible service worker update leaves the previous app usable offline',async()=>{
+  const originalWorker=await (await fetch(URL+'/sw.js')).text();
+  const candidateWorker=originalWorker.replace(/(pequenas-girafas-static-v\d+)/,'$1-incompatible-test');
+  assert.notEqual(candidateWorker,originalWorker);
+  let candidate=false;
+  const proxy=createServer(async (request,response)=>{
+    try{
+      const path=request.url;
+      if(path==='/sw.js'){
+        response.writeHead(200,{'Content-Type':'text/javascript','Cache-Control':'no-store'});
+        response.end(candidate?candidateWorker:originalWorker);
+        return;
+      }
+      if(candidate&&path==='/api/v1/catalog'){
+        response.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
+        response.end(JSON.stringify({version:999}));
+        return;
+      }
+      const upstream=await fetch(new globalThis.URL(path,URL));
+      response.writeHead(upstream.status,{'Content-Type':upstream.headers.get('content-type')||'application/octet-stream'});
+      response.end(Buffer.from(await upstream.arrayBuffer()));
+    }catch{
+      response.writeHead(502);
+      response.end();
+    }
+  });
+  await new Promise(resolve=>proxy.listen(0,'127.0.0.1',resolve));
+  let browser;
+  try{
+    browser=await browserEngine.launch();
+    const context=await browser.newContext({serviceWorkers:'allow'});
+    const page=await context.newPage();
+    await page.goto('http://127.0.0.1:'+proxy.address().port);
+    await page.locator('#experience').waitFor({state:'visible'});
+    await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+    const previousCaches=await page.evaluate(()=>caches.keys());
+    assert.equal(previousCaches.length,1);
+
+    candidate=true;
+    const result=await page.evaluate(async()=>{
+      const registration=await navigator.serviceWorker.ready;
+      const previous=registration.active;
+      const rejected=new Promise(resolve=>{
+        registration.addEventListener('updatefound',()=>{
+          const worker=registration.installing;
+          worker.addEventListener('statechange',()=>{
+            if(worker.state==='redundant'||worker.state==='activated')resolve(worker.state);
+          });
+        },{once:true});
+      });
+      await registration.update();
+      return {state:await rejected,sameWorker:navigator.serviceWorker.controller===previous};
+    });
+    assert.deepEqual(result,{state:'redundant',sameWorker:true});
+    assert.deepEqual(await page.evaluate(()=>caches.keys()),previousCaches);
+
+    await context.setOffline(true);
+    await page.reload();
+    await page.locator('#experience').waitFor({state:'visible'});
+    await construct(page,'PEIXE');
+    assert.match(await page.locator('#progress').textContent(),/PEIXE: 1 construções/);
+  }finally{
+    await browser?.close();
+    await new Promise(resolve=>proxy.close(resolve));
+  }
+});
+
 test('offline reload still supports word activity after caching', async () => {
   const {browser,context,page,failures} = await setup();
   try {

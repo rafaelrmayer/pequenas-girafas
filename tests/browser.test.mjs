@@ -864,7 +864,7 @@ test('optional review list preserves original activities, separates dates and up
  }finally{await browser.close();}
 });
 
-test('deleting records in another tab removes the open report and prevents printing offline',async()=>{
+test('deleting records in another tab refreshes history, preferences, library and report offline',async()=>{
   const {browser,context,page,failures}=await setup();
   try {
     await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
@@ -873,6 +873,13 @@ test('deleting records in another tab removes the open report and prevents print
     await other.locator('#experience').waitFor({state:'visible'});
     await context.setOffline(true);
     await construct(page,'PEIXE');
+    await go(page,'apoios');
+    await page.locator('#dark').check();
+    await page.locator('#nav-historias').click();
+    await page.locator('#story-title').fill('História fictícia');
+    await page.locator('#story-add-page').click();
+    await page.locator('#story-save').click();
+    await page.waitForFunction(()=>document.querySelector('#story-status').textContent.includes('História salva'));
     await go(page,'responsaveis');
     await page.locator('#generate-report').click();
     const preview=page.locator('#report-preview');
@@ -886,6 +893,11 @@ test('deleting records in another tab removes the open report and prevents print
     await other.locator('#delete').click();
     await other.locator('#confirm-delete').click();
     await preview.waitFor({state:'hidden'});
+    await page.waitForFunction(()=>document.querySelector('#data-feedback').textContent.includes('apagados em outra aba'));
+    assert.match(await page.locator('#progress').textContent(),/Ainda não há/);
+    assert.equal(await page.locator('#dark').isChecked(),false);
+    assert.equal(await page.locator('#story-pages li').count(),0);
+    assert.equal(await page.getByText('História fictícia',{exact:true}).count(),0);
     assert.equal(await print.isDisabled(),true);
     assert.equal(await preview.locator('[data-word-id]').count(),0);
     assert.match(await page.locator('#report-status').textContent(),/apagados em outra aba/);

@@ -317,3 +317,42 @@ bloqueia “fragmentos de coral de espuma”, mas perde uma praia descrita com
 consultas sintéticas do v11 foram escritas nesta rodada para testar essas
 construções. A regra continua experimental, com cobertura limitada aos
 qualificadores cadastrados e a preposições consecutivas na expressão.
+
+## Validação com um lote independente
+
+Peça a uma pessoa adulta, que não tenha visto as regras nem os lotes
+anteriores, para escrever frases fictícias em português. Compartilhe com
+ela apenas os quatro temas e a lista de cartões de cada tema em
+[`knowledge/vocabulary`](../../knowledge/vocabulary). Os campos `text` e
+`id` ajudam a escolher e anotar o cartão esperado. A pessoa pode usar a
+seguinte instrução:
+
+> Escreva pedidos e descrições como você diria no dia a dia. Para cada frase,
+> registre o tema e qual cartão deveria aparecer. Se o objeto pedido não
+> tiver cartão naquele tema, registre um hífen. Varie as formas de pedir,
+> a posição do objeto e a linguagem usada para descrevê-lo. Inclua casos
+> em que a frase menciona também outro objeto. Use frases inventadas, sem
+> nomes de pessoas nem dados pessoais.
+
+Para uma primeira avaliação, sugere-se um lote de 60 frases, com 10 alvos
+e 5 objetos ausentes por tema. Registre uma linha por consulta em um TSV
+UTF-8, com cabeçalho `tema`, `alvo` e `consulta`, nessa ordem. Use os IDs do
+catálogo e forneça um único alvo esperado por consulta. Revise ambiguidades
+antes de rodar a busca. O avaliador aceita lotes menores para verificar o
+formato, desde que incluam consultas com e sem alvo.
+
+Mantenha o lote fora do repositório e avalie a partir do mesmo commit para
+os três métodos. Anote o commit e o SHA-256 que sai no relatório. Rode o
+comando antes de ajustar qualquer regra com base nas frases recebidas.
+
+```sh
+python experiments/ia-local/avaliar_lote_externo.py /caminho/lote.tsv
+```
+
+O relatório compara busca lexical, filtro de materiais e composição
+qualificada. Mostra acertos entre os três primeiros resultados, MRR@3 e
+quantas consultas fora do catálogo receberam alguma sugestão. A saída
+contém métricas agregadas e o identificador do lote. Compare a composição
+qualificada com os dois métodos e considere, em conjunto, a redução de
+sugestões indevidas e os acertos perdidos. Se o lote for usado para ajustar
+a regra, reserve outro lote para a próxima avaliação independente.

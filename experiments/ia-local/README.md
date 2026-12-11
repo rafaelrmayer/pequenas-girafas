@@ -292,3 +292,28 @@ os cartões cobertos pela lista. Os números medem os casos escolhidos, sem
 estimar a cobertura em outros cartões ou frases reais. A experiência
 sugere avaliar também o complemento que vem depois de termos genéricos,
 como “fragmentos”.
+
+## Qualificação de componentes naturais
+
+```sh
+python experiments/ia-local/avaliar_pedidos.py --lote 11
+```
+
+A variante exige o qualificador editorial nos componentes genéricos
+cobertos pelo ensaio. PRAIA aceita “fragmentos de coral”, e CONCHA aceita
+“carbonato de cálcio”. Uma segunda preposição de composição imediatamente
+após o componente ou seu qualificador leva à abstenção. A verificação de
+materiais e o limite de contexto continuam sendo aplicados.
+
+| Lote | Acertos no top 3, composição → qualificada | Sugestões indevidas, composição → qualificada |
+| --- | ---: | ---: |
+| v5 a v9 | 51/52 → 51/52 | 3/52 → 3/52 |
+| v10 | 8/8 → 8/8 | 1/8 → 0/8 |
+| v11 | 8/8 → 7/8 | 6/8 → 0/8 |
+
+No v10, “fragmentos de espuma” deixa de ser aceito. No v11, a regra também
+bloqueia “fragmentos de coral de espuma”, mas perde uma praia descrita com
+“fragmentos de quartzo”, que a lista editorial ainda não cobre. As 16
+consultas sintéticas do v11 foram escritas nesta rodada para testar essas
+construções. A regra continua experimental, com cobertura limitada aos
+qualificadores cadastrados e a preposições consecutivas na expressão.

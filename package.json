@@ -1,14 +1,15 @@
 {
   "name": "pequenas-girafas",
-  "version": "0.1.0",
+  "version": "0.1.16",
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/engine.test.mjs tests/storage.test.mjs tests/speech.test.mjs",
+    "test": "node --test tests/engine.test.mjs tests/storage.test.mjs tests/speech.test.mjs tests/activities.test.mjs tests/planner.test.mjs tests/presentations.test.mjs tests/report.test.mjs tests/phrases.test.mjs tests/continuations.test.mjs tests/phrase-records.test.mjs tests/phrase-report.test.mjs tests/phrase-planner.test.mjs tests/stories.test.mjs tests/offline-publication.test.mjs",
     "test:browser": "node --test tests/browser.test.mjs"
   },
   "devDependencies": {
     "fake-indexeddb": "6.2.8",
     "playwright": "1.62.1"
-  }
+  },
+  "license": "PolyForm-Noncommercial-1.0.0"
 }

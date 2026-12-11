@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 3,
   "language": "pt-BR",
   "theme": {
     "id": "fundo-do-mar",
@@ -15,8 +15,40 @@
       "image": "/assets/peixe.svg",
       "skills": [
         "associar-imagem-palavra",
+        "completar-letra",
         "ordenar-letras"
-      ]
+      ],
+      "pedagogy": {
+        "reviewed": false,
+        "optionalPrerequisites": [],
+        "presentations": [
+          {
+            "id": "image-v1",
+            "kind": "illustration",
+            "asset": "/assets/peixe.svg",
+            "contextGroup": "fundo-neutro",
+            "label": "Imagem original",
+            "alt": "um peixe"
+          },
+          {
+            "id": "image-v2",
+            "kind": "illustration",
+            "asset": "/assets/peixe-azul.svg",
+            "contextGroup": "fundo-neutro",
+            "label": "Peixe azul",
+            "alt": "Um peixe azul de corpo alongado, voltado para a direita"
+          },
+          {
+            "id": "image-v3",
+            "kind": "illustration",
+            "asset": "/assets/peixe-mar.svg",
+            "contextGroup": "ambiente-marinho",
+            "label": "Peixe no mar",
+            "alt": "Um peixe laranja nadando entre plantas no mar"
+          }
+        ],
+        "note": "Complexidade editorial provisória; sem pré-requisitos obrigatórios."
+      }
     },
     {
       "id": "mar",
@@ -27,8 +59,30 @@
       "image": "/assets/mar.svg",
       "skills": [
         "associar-imagem-palavra",
+        "completar-letra",
         "ordenar-letras"
-      ]
+      ],
+      "pedagogy": {
+        "reviewed": false,
+        "optionalPrerequisites": [],
+        "presentations": [
+          {
+            "id": "image-v1",
+            "kind": "illustration",
+            "asset": "/assets/mar.svg",
+            "label": "Imagem original",
+            "alt": "o mar"
+          },
+          {
+            "id": "image-v2",
+            "kind": "illustration",
+            "asset": "/assets/mar-visto-de-cima.webp",
+            "label": "Mar visto de cima",
+            "alt": "O mar azul visto de cima, com ondas brancas"
+          }
+        ],
+        "note": "Complexidade editorial provisória; sem pré-requisitos obrigatórios."
+      }
     },
     {
       "id": "agua",
@@ -39,8 +93,37 @@
       "image": "/assets/agua.svg",
       "skills": [
         "associar-imagem-palavra",
+        "completar-letra",
         "ordenar-letras"
-      ]
+      ],
+      "pedagogy": {
+        "reviewed": false,
+        "optionalPrerequisites": [],
+        "presentations": [
+          {
+            "id": "image-v1",
+            "kind": "illustration",
+            "asset": "/assets/agua.svg",
+            "label": "Imagem original",
+            "alt": "água"
+          },
+          {
+            "id": "image-v2",
+            "kind": "illustration",
+            "asset": "/assets/agua-copo.svg",
+            "label": "Água no copo",
+            "alt": "Água em um copo transparente"
+          },
+          {
+            "id": "image-v3",
+            "kind": "illustration",
+            "asset": "/assets/agua-jarra.svg",
+            "label": "Água na jarra",
+            "alt": "Água em uma jarra com alça"
+          }
+        ],
+        "note": "Complexidade editorial provisória; sem pré-requisitos obrigatórios."
+      }
     },
     {
       "id": "polvo",
@@ -51,8 +134,37 @@
       "image": "/assets/polvo.svg",
       "skills": [
         "associar-imagem-palavra",
+        "completar-letra",
         "ordenar-letras"
-      ]
+      ],
+      "pedagogy": {
+        "reviewed": false,
+        "optionalPrerequisites": [],
+        "presentations": [
+          {
+            "id": "image-v1",
+            "kind": "illustration",
+            "asset": "/assets/polvo.svg",
+            "label": "Imagem original",
+            "alt": "um polvo"
+          },
+          {
+            "id": "image-v2",
+            "kind": "illustration",
+            "asset": "/assets/polvo-rosa.svg",
+            "label": "Polvo rosado",
+            "alt": "Um polvo rosado com os oito braços abertos"
+          },
+          {
+            "id": "image-v3",
+            "kind": "illustration",
+            "asset": "/assets/polvo-pedras.svg",
+            "label": "Polvo entre pedras",
+            "alt": "Um polvo lilás entre pedras no fundo do mar"
+          }
+        ],
+        "note": "Complexidade editorial provisória; sem pré-requisitos obrigatórios."
+      }
     },
     {
       "id": "concha",
@@ -63,8 +175,30 @@
       "image": "/assets/concha.svg",
       "skills": [
         "associar-imagem-palavra",
+        "completar-letra",
         "ordenar-letras"
-      ]
+      ],
+      "pedagogy": {
+        "reviewed": false,
+        "optionalPrerequisites": [],
+        "presentations": [
+          {
+            "id": "image-v1",
+            "kind": "illustration",
+            "asset": "/assets/concha.svg",
+            "label": "Imagem original",
+            "alt": "uma concha"
+          },
+          {
+            "id": "image-v2",
+            "kind": "illustration",
+            "asset": "/assets/concha-espiral.webp",
+            "label": "Concha em espiral",
+            "alt": "uma concha creme em espiral"
+          }
+        ],
+        "note": "Complexidade editorial provisória; sem pré-requisitos obrigatórios."
+      }
     },
     {
       "id": "praia",
@@ -75,8 +209,30 @@
       "image": "/assets/praia.svg",
       "skills": [
         "associar-imagem-palavra",
+        "completar-letra",
         "ordenar-letras"
-      ]
+      ],
+      "pedagogy": {
+        "reviewed": false,
+        "optionalPrerequisites": [],
+        "presentations": [
+          {
+            "id": "image-v1",
+            "kind": "illustration",
+            "asset": "/assets/praia.svg",
+            "label": "Imagem original",
+            "alt": "uma praia"
+          },
+          {
+            "id": "image-v2",
+            "kind": "illustration",
+            "asset": "/assets/praia-com-pedras.webp",
+            "label": "Praia com pedras",
+            "alt": "Uma praia de areia com pedras na beira da água"
+          }
+        ],
+        "note": "Complexidade editorial provisória; sem pré-requisitos obrigatórios."
+      }
     },
     {
       "id": "caranguejo",
@@ -87,8 +243,30 @@
       "image": "/assets/caranguejo.svg",
       "skills": [
         "associar-imagem-palavra",
+        "completar-letra",
         "ordenar-letras"
-      ]
+      ],
+      "pedagogy": {
+        "reviewed": false,
+        "optionalPrerequisites": [],
+        "presentations": [
+          {
+            "id": "image-v1",
+            "kind": "illustration",
+            "asset": "/assets/caranguejo.svg",
+            "label": "Imagem original",
+            "alt": "um caranguejo"
+          },
+          {
+            "id": "image-v2",
+            "kind": "illustration",
+            "asset": "/assets/caranguejo-areia.webp",
+            "label": "Caranguejo na areia",
+            "alt": "um caranguejo laranja na areia"
+          }
+        ],
+        "note": "Complexidade editorial provisória; sem pré-requisitos obrigatórios."
+      }
     }
   ],
   "relations": [
@@ -136,6 +314,32 @@
       "from": "praia",
       "to": "caranguejo",
       "label": "relacionado a"
+    },
+    {
+      "from": "peixe",
+      "to": "nadar",
+      "label": "realiza a ação"
+    },
+    {
+      "from": "polvo",
+      "to": "fundo-do-mar",
+      "label": "pertence ao tema"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "nadar",
+      "label": "NADAR",
+      "kind": "action",
+      "playable": false,
+      "reviewed": false
+    },
+    {
+      "id": "fundo-do-mar",
+      "label": "FUNDO DO MAR",
+      "kind": "theme",
+      "playable": false,
+      "reviewed": false
     }
   ]
 }

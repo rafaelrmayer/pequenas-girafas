@@ -1,0 +1,454 @@
+{
+  "provider": "edge-tts",
+  "packageVersion": "7.3.1",
+  "voice": "pt-BR-FranciscaNeural",
+  "rate": "-15%",
+  "language": "pt-BR",
+  "personalData": false,
+  "entries": [
+    {
+      "id": "peixe",
+      "text": "peixe",
+      "file": "peixe.mp3",
+      "sha256": "ad761f94009afe4cbb729d5c4ffa310a2381beb86795eed2d78b8e9db0431bb8"
+    },
+    {
+      "id": "mar",
+      "text": "mar",
+      "file": "mar.mp3",
+      "sha256": "b70709676d996ca5b8fc8c4f6f2b9b89d258a6b5c4e666d9c05186872aaf8031"
+    },
+    {
+      "id": "agua",
+      "text": "água",
+      "file": "agua.mp3",
+      "sha256": "b9b9fa342d44089d51000a2b48d9ce535c106771246a7656c450fdd76c9b95d6"
+    },
+    {
+      "id": "polvo",
+      "text": "polvo",
+      "file": "polvo.mp3",
+      "sha256": "1b82423ea6ac368d003dc8bcf02b6e52778b375d48a07f5b39bc41dbe4a204a0"
+    },
+    {
+      "id": "concha",
+      "text": "concha",
+      "file": "concha.mp3",
+      "sha256": "d993003c84c921d8e32d59e81de3a949396b97e0123b6cf63cea029c65871e72"
+    },
+    {
+      "id": "praia",
+      "text": "praia",
+      "file": "praia.mp3",
+      "sha256": "a21cea0f34e32656fcc0027cbfe04808091eb2798b35fd8265f0ca1828d4a10a"
+    },
+    {
+      "id": "caranguejo",
+      "text": "caranguejo",
+      "file": "caranguejo.mp3",
+      "sha256": "240f152d5bbcfe402361ad9d0969eeb86721d633bfee79ec8b3d16d2b284ddb3"
+    },
+    {
+      "id": "letra-a",
+      "text": "á",
+      "file": "letra-a.mp3",
+      "sha256": "ef2a70e2daf7d3615ff74de93cb4d46e329c7ac43a9e1e57aeac1b95e65f5e5b"
+    },
+    {
+      "id": "letra-b",
+      "text": "bê",
+      "file": "letra-b.mp3",
+      "sha256": "cbf04d8a20246d2bbe14137c273110472bac687c2089a6621264df1090a89f60"
+    },
+    {
+      "id": "letra-c",
+      "text": "cê",
+      "file": "letra-c.mp3",
+      "sha256": "aaa123d8c8170f8fade8246f79203b5a955bc9469e0eee95b6a2b27af228a587"
+    },
+    {
+      "id": "letra-d",
+      "text": "dê",
+      "file": "letra-d.mp3",
+      "sha256": "ec5302a1248681373b4ad18ce1d20aeed34b8342b041eca5e42eb14bf589f216"
+    },
+    {
+      "id": "letra-e",
+      "text": "é",
+      "file": "letra-e.mp3",
+      "sha256": "fd87407a909bb1c2e65a979e062a1410ea8007b4367a023408b9b4c42175cf8b"
+    },
+    {
+      "id": "letra-f",
+      "text": "éfe",
+      "file": "letra-f.mp3",
+      "sha256": "5cf0b2c6232c939e0593e50bdd5e7f5b388adee3008ed960a8365a66d21660af"
+    },
+    {
+      "id": "letra-g",
+      "text": "gê",
+      "file": "letra-g.mp3",
+      "sha256": "92f189a6da800d8529685fe6113c2b62064e46137afc7a3fe623c748607bacc2"
+    },
+    {
+      "id": "letra-h",
+      "text": "agá",
+      "file": "letra-h.mp3",
+      "sha256": "de17cb1addceff13f05426b83566ad398670fdfed922fe95b4c1094abf8ef401"
+    },
+    {
+      "id": "letra-i",
+      "text": "i",
+      "file": "letra-i.mp3",
+      "sha256": "c6384976a66ae0b3e0e3c1c3a5542297454e205a86136daeb3b60ba981f9433b"
+    },
+    {
+      "id": "letra-j",
+      "text": "jóta",
+      "file": "letra-j.mp3",
+      "sha256": "cd1a66a863029c1bf6cf5d6a05cf22bd160e9846575252d1a0ec16344032e852"
+    },
+    {
+      "id": "letra-k",
+      "text": "cá",
+      "file": "letra-k.mp3",
+      "sha256": "0f380382a96b376403f6709afce6d95df927765fbad419c3d46c261cd775ea92"
+    },
+    {
+      "id": "letra-l",
+      "text": "éle",
+      "file": "letra-l.mp3",
+      "sha256": "2296d54d18ebc28c087bd8dadac04c209cd6da38b7252afd2a496fa6a4a99b83"
+    },
+    {
+      "id": "letra-m",
+      "text": "ême",
+      "file": "letra-m.mp3",
+      "sha256": "34da51e08640497b58c7c302429e2fc5d0865f659ec9942b6cdd3415b34e9f7a"
+    },
+    {
+      "id": "letra-n",
+      "text": "êne",
+      "file": "letra-n.mp3",
+      "sha256": "4facad073107d0f8fcbf08234e38f4344b6234d4f5c4d60657a61117937c0493"
+    },
+    {
+      "id": "letra-o",
+      "text": "ó",
+      "file": "letra-o.mp3",
+      "sha256": "2a71091e0a0ceb48f026b50b74e41e1f6784c3b07eca58d21a773f22abc1926b"
+    },
+    {
+      "id": "letra-p",
+      "text": "pê",
+      "file": "letra-p.mp3",
+      "sha256": "a25c71a40a7e2ad1466614de255ad5d51e4735a5fda7216b41f13f82e6cfbd14"
+    },
+    {
+      "id": "letra-q",
+      "text": "quê",
+      "file": "letra-q.mp3",
+      "sha256": "490bf8facaaf2a4a8179ed3a9fcec38fc7e4a880ff43c3ba27308b1734765f2a"
+    },
+    {
+      "id": "letra-r",
+      "text": "érre",
+      "file": "letra-r.mp3",
+      "sha256": "ab2150902a45405a85885af4793da5cb4171554e6645ca3cf2081e2f188a47ab"
+    },
+    {
+      "id": "letra-s",
+      "text": "ésse",
+      "file": "letra-s.mp3",
+      "sha256": "11314c3800b7a0bdafe50351a3918991f5a52eaf801309f58a37268ca42b4e5a"
+    },
+    {
+      "id": "letra-t",
+      "text": "tê",
+      "file": "letra-t.mp3",
+      "sha256": "dbaa092dd51dde3e77a4992d07220fb9c7b2e7cf37537b138503769f12ee6d30"
+    },
+    {
+      "id": "letra-u",
+      "text": "u",
+      "file": "letra-u.mp3",
+      "sha256": "a41a90c95fd880231bd955e10f3ff2fdeb99ec244751f836960d12b847617c8c"
+    },
+    {
+      "id": "letra-v",
+      "text": "vê",
+      "file": "letra-v.mp3",
+      "sha256": "76609528b34108ee91c4657d3a68b1da14902559b8dda80309182696947d58f5"
+    },
+    {
+      "id": "letra-w",
+      "text": "dáblio",
+      "file": "letra-w.mp3",
+      "sha256": "49d41709f9ba75577ad543d21f212e5db39fecc67d1648dd91737a78d382b50d"
+    },
+    {
+      "id": "letra-x",
+      "text": "xis",
+      "file": "letra-x.mp3",
+      "sha256": "ff45b7e7ce74b31a710f1f738a2ca524380a70c04625fe0b16753e1643c0283c"
+    },
+    {
+      "id": "letra-y",
+      "text": "ípsilon",
+      "file": "letra-y.mp3",
+      "sha256": "8672ac2ebe7989174f4bd5b65f44c944ec402a37f95f3cd1425d15b3236d2fc2"
+    },
+    {
+      "id": "letra-z",
+      "text": "zê",
+      "file": "letra-z.mp3",
+      "sha256": "5f8a43367633ab683a63e776c912053e88f3ba5009b09c2945a070ab01de3c44"
+    },
+    {
+      "id": "lua",
+      "text": "lua",
+      "file": "lua.mp3",
+      "sha256": "d863e10fa487420ca0aa7394a3657627afa018e27abe43748e3c1977339d266f"
+    },
+    {
+      "id": "sol",
+      "text": "sol",
+      "file": "sol.mp3",
+      "sha256": "dfa85882ececef82c95673838584e99ceefa941fdeb3bfe640c0874722303fa8"
+    },
+    {
+      "id": "estrela",
+      "text": "estrela",
+      "file": "estrela.mp3",
+      "sha256": "08d98a3888b90708d44db88e73331abf9d30e55a7616885b9c2050d9c011755f"
+    },
+    {
+      "id": "ceu",
+      "text": "céu",
+      "file": "ceu.mp3",
+      "sha256": "6e05ee619f8cc8e18c3d994ec489f8cfe8d6eb7b55a11ca9ebfc5b85635b02db"
+    },
+    {
+      "id": "planeta",
+      "text": "planeta",
+      "file": "planeta.mp3",
+      "sha256": "f536c677fbb6c85a11fd6a494068e5850ced0937ea9d67e177e90d33d9abe365"
+    },
+    {
+      "id": "flor",
+      "text": "flor",
+      "file": "flor.mp3",
+      "sha256": "94228227b8c9febb77fff60d4ddfb9b279957447353d258f46caea3dfe6d749f"
+    },
+    {
+      "id": "grama",
+      "text": "grama",
+      "file": "grama.mp3",
+      "sha256": "54f3cd83080d8aa0966c16064794048b86a2a3647c0a25050feaafa13d16d5ce"
+    },
+    {
+      "id": "folha",
+      "text": "folha",
+      "file": "folha.mp3",
+      "sha256": "bc32c87d5f95faa1493ec10a91f7094003a60f6803a4e79bcf55e432b9b74bd3"
+    },
+    {
+      "id": "arvore",
+      "text": "árvore",
+      "file": "arvore.mp3",
+      "sha256": "9414baf4bc72f2dfb6cd86836075d3562bf93c18389db8115e76129e55927acc"
+    },
+    {
+      "id": "semente",
+      "text": "semente",
+      "file": "semente.mp3",
+      "sha256": "2225def8f35cce0f5ccd0f10322e9ae27d508fb09d84cf5bcf420d82161bc292"
+    },
+    {
+      "id": "jardim",
+      "text": "jardim",
+      "file": "jardim.mp3",
+      "sha256": "e96280e228b9f4d062acd38e137a99b3ac21c6fcb68cc01c53c35913531507ba"
+    },
+    {
+      "id": "maca",
+      "text": "maçã",
+      "file": "maca.mp3",
+      "sha256": "8a84fa72abe4dbf6a1f373adf9c8c706e9de8e50fc96a4a5432408aaf664c19b"
+    },
+    {
+      "id": "pera",
+      "text": "pera",
+      "file": "pera.mp3",
+      "sha256": "bb07619248cf1eb54c5a565c45e81f0a75c46eb34ec4d7d132f14640778d11df"
+    },
+    {
+      "id": "laranja",
+      "text": "laranja",
+      "file": "laranja.mp3",
+      "sha256": "312125618234aa43f90422e1a06b5e360fd079350cb0c4d76be832cb168cd3d8"
+    },
+    {
+      "id": "abacaxi",
+      "text": "abacaxi",
+      "file": "abacaxi.mp3",
+      "sha256": "75e1c4d53996b4056d024d2cfe2a48bb5b0c48e1660c9dc63d803f2104710dbc"
+    },
+    {
+      "id": "manga",
+      "text": "manga",
+      "file": "manga.mp3",
+      "sha256": "e45dd759e3e124c4d00d5f570ed8871e8c9d10f0c8932176249265ccdec8ed08"
+    },
+    {
+      "id": "pessego",
+      "text": "pêssego",
+      "file": "pessego.mp3",
+      "sha256": "d0a1a6e155b3a0fe7d9c692f9dba44e8864a35fa1fedaa083b6657fe6bf10b2a"
+    },
+    {
+      "id": "frase-peixe",
+      "text": "o peixe nada.",
+      "file": "frase-peixe.mp3",
+      "sha256": "e4c7074f835dd0631ad3582965b21c39629523e58b31cbd8802fb479349e7837"
+    },
+    {
+      "id": "frase-polvo",
+      "text": "o polvo vive no mar.",
+      "file": "frase-polvo.mp3",
+      "sha256": "e0c95d7f9b64ac79c984ddb2351d6ff66f7d8bacd230e4629f3b2644be4bd09c"
+    },
+    {
+      "id": "frase-lua",
+      "text": "a lua está no céu.",
+      "file": "frase-lua.mp3",
+      "sha256": "03fd5f870419d2de06152a3c55a9515ef48acbb8dab8eeb9b370c05134c2172c"
+    },
+    {
+      "id": "frase-sol",
+      "text": "o sol brilha.",
+      "file": "frase-sol.mp3",
+      "sha256": "e4131c38b03e20ca52f04abb556da4e1efa78b282db7e5624bf59dc4075b272e"
+    },
+    {
+      "id": "frase-flor",
+      "text": "a flor está no jardim.",
+      "file": "frase-flor.mp3",
+      "sha256": "2adba95d3f126737f220cc2241ae381f68dad35229871546826d75f748052e13"
+    },
+    {
+      "id": "frase-arvore",
+      "text": "a árvore tem folhas.",
+      "file": "frase-arvore.mp3",
+      "sha256": "d931389838fc1f41f3a354488ddc8e16d8bee55c52f868425940b16c0b211cfe"
+    },
+    {
+      "id": "frase-maca",
+      "text": "a maçã é uma fruta.",
+      "file": "frase-maca.mp3",
+      "sha256": "0310f1f4b3c160df6d7a965ce976ed6051715b329ee0ab42f083e2dba9c6d4ee"
+    },
+    {
+      "id": "frase-pera",
+      "text": "a pera é uma fruta.",
+      "file": "frase-pera.mp3",
+      "sha256": "5abcadbc05d59c3eadf841664317612ac2666c67fadf9a0b3821f04302a11d47"
+    },
+    {
+      "id": "frase-peixe-1",
+      "text": "o peixe nada no mar.",
+      "file": "frase-peixe-1.mp3",
+      "sha256": "011b051000d7efa07bb22b5fb7629e21de859225fd1c22e65e584900b897080f"
+    },
+    {
+      "id": "frase-peixe-2",
+      "text": "o peixe vive na água.",
+      "file": "frase-peixe-2.mp3",
+      "sha256": "ef186112e66238ac66ca7135c3c272f773d4a380a75a8ab250f0589deda6c3a1"
+    },
+    {
+      "id": "frase-polvo-1",
+      "text": "o polvo vive na água.",
+      "file": "frase-polvo-1.mp3",
+      "sha256": "2928b9c40d79a53b854f9e7d968a71b0c708adb95735b46b168d8b98a867334c"
+    },
+    {
+      "id": "frase-polvo-2",
+      "text": "o polvo nada no mar.",
+      "file": "frase-polvo-2.mp3",
+      "sha256": "679b7d2f6c7d92c878b05a3727e59bb2596e4cfd8f35d5fa38ae914bc35d59cf"
+    },
+    {
+      "id": "frase-lua-1",
+      "text": "a lua está sobre o mar.",
+      "file": "frase-lua-1.mp3",
+      "sha256": "7652670cc894dce1477b9bab695f5237bd4eff90ca7943936d300dddce4a3961"
+    },
+    {
+      "id": "frase-lua-2",
+      "text": "a lua brilha no céu.",
+      "file": "frase-lua-2.mp3",
+      "sha256": "deb916e01697cb93e037653f5c4d66a9d6451f0db39d9e8be815f431e34a4939"
+    },
+    {
+      "id": "frase-sol-1",
+      "text": "o sol brilha no céu.",
+      "file": "frase-sol-1.mp3",
+      "sha256": "36b8534fd9671d74107d2c0b82f41becac0f89160289b247a28f8ffecf51760f"
+    },
+    {
+      "id": "frase-sol-2",
+      "text": "o sol ilumina o jardim.",
+      "file": "frase-sol-2.mp3",
+      "sha256": "e8655694481969e68c8dfc55eb1ca13aa710771276752278c48bcbdd956b5434"
+    },
+    {
+      "id": "frase-flor-1",
+      "text": "a flor está perto da árvore.",
+      "file": "frase-flor-1.mp3",
+      "sha256": "27cd6a290b104f8484cd8b0acd19ab4fcedc445875372bc7224c9824fbb853d1"
+    },
+    {
+      "id": "frase-flor-2",
+      "text": "a flor cresce no jardim.",
+      "file": "frase-flor-2.mp3",
+      "sha256": "1b4dbdc28491dc83e46420dbe67f9f99d9b8bbaf37a12d926cc2e19bc85677ef"
+    },
+    {
+      "id": "frase-arvore-1",
+      "text": "a árvore tem flores.",
+      "file": "frase-arvore-1.mp3",
+      "sha256": "a6d067015d97ce8bedfbbd16806d7945cc6b2234338964d96a2eef9b38f9f13b"
+    },
+    {
+      "id": "frase-arvore-2",
+      "text": "a árvore cresce no jardim.",
+      "file": "frase-arvore-2.mp3",
+      "sha256": "6463854d5fc2b02cf628b12a05700170609c2abe841e56733bff09cd42b6ce31"
+    },
+    {
+      "id": "frase-maca-1",
+      "text": "a maçã é um alimento.",
+      "file": "frase-maca-1.mp3",
+      "sha256": "b58ec1cc84acfa0699b5c696fa5415a4c3a10584acf57d298b439470b683bd79"
+    },
+    {
+      "id": "frase-maca-2",
+      "text": "a maçã tem sementes.",
+      "file": "frase-maca-2.mp3",
+      "sha256": "474b796d786e24368dc78efedcd2029482086d65323e947696d9dd88d1babaa8"
+    },
+    {
+      "id": "frase-pera-1",
+      "text": "a pera é um alimento.",
+      "file": "frase-pera-1.mp3",
+      "sha256": "69d89207e48b592735aea28e2d0a9e5ca5c3cad1a86fedab778c0ecd77f91855"
+    },
+    {
+      "id": "frase-pera-2",
+      "text": "a pera tem sementes.",
+      "file": "frase-pera-2.mp3",
+      "sha256": "296f5bcd9ad0e81e8afec19c92992bf047e74595cbf62e2dc11cf2247adcb442"
+    }
+  ]
+}

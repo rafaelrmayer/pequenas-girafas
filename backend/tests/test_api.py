@@ -11,9 +11,11 @@ def test_catalog_graph_and_resources_are_consistent():
     assert response.status_code == 200
     data = response.json()
     ids = {w['id'] for w in data['words']}
-    assert len(ids) == 7 and 'peixe' in ids
+    assert len(ids) == 24 and 'peixe' in ids
+    graph_ids=ids | {node['id'] for node in data['concepts']}
+    assert all(not node['playable'] for node in data['concepts'])
     for edge in data['relations']:
-        assert edge['from'] in ids and edge['to'] in ids
+        assert edge['from'] in graph_ids and edge['to'] in graph_ids
     for word in data['words']:
         assert client.get(word['image']).status_code == 200
         resource = client.get(f"/api/v1/resources/{word['id']}").json()
@@ -61,3 +63,24 @@ def test_absolute_paths_from_another_working_directory(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     assert client.get('/').status_code == 200
     assert client.get('/assets/peixe.svg').status_code == 200
+
+def test_visual_presentations_are_local_unique_and_have_accessible_assets():
+    import xml.etree.ElementTree as ET
+    catalog=client.get('/api/v1/catalog').json()
+    counts = {'peixe': 3, 'polvo': 3, 'agua': 3, 'concha': 2, 'caranguejo': 2, 'mar': 2, 'praia': 2, 'lua': 2, 'sol': 2, 'estrela': 2, 'ceu': 2, 'planeta': 2, 'flor': 2, 'arvore': 2, 'grama': 2, 'folha': 2, 'semente': 2, 'jardim': 2, 'maca': 2, 'pera': 2, 'laranja': 2, 'abacaxi': 2, 'manga': 2, 'pessego': 2}
+    for word in catalog['words']:
+        values=word['pedagogy']['presentations']
+        assert len(values) == counts.get(word['id'], 1)
+        assert len({p['id'] for p in values})==len(values)
+        for presentation in values:
+            assert presentation['alt'] and presentation['label']
+            assert presentation['asset'].startswith('/assets/')
+            response=client.get(presentation['asset'])
+            assert response.status_code==200
+            if presentation['asset'].endswith('.webp'):
+                assert response.headers['content-type'] == 'image/webp'
+                assert response.content[:4] == b'RIFF' and response.content[8:12] == b'WEBP'
+            else:
+                svg=ET.fromstring(response.text)
+                assert svg.attrib['viewBox']=='0 0 300 300'
+                assert svg.find('{http://www.w3.org/2000/svg}title') is not None

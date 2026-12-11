@@ -210,3 +210,29 @@ filtro. Por exemplo, “flor de pétalas de papel crepom” recupera FLOR pela
 palavra “pétalas”, sem considerar o material. Esse resultado limita a regra
 ao experimento. Um próximo teste deve considerar o complemento inteiro e
 distinguir qualidades, materiais e imitações.
+
+## Materiais no complemento
+
+```sh
+python experiments/ia-local/avaliar_pedidos.py --lote 8
+```
+
+A variante mantém a evidência editorial inicial e percorre o restante do
+trecho descritivo. Uma preposição seguida de um material da lista, como
+“de papel” ou “de tecido”, impede a sugestão. Preposições de lugar, expressões
+de proximidade e sinais de pontuação delimitam o contexto. Assim, em
+“polvo de braços compridos ao lado do barco de papel”, o material se refere
+ao barco e o cartão POLVO continua elegível.
+
+| Lote | Acertos no top 3, antes → depois | Sugestões indevidas, antes → depois |
+| --- | ---: | ---: |
+| v6 | 11/12 → 11/12 | 0/12 → 0/12 |
+| v7 | 8/8 → 8/8 | 4/8 → 0/8 |
+| v8 | 12/12 → 12/12 | 12/12 → 3/12 |
+
+O v8 contém 24 pedidos sintéticos inéditos, com três alvos e três objetos
+ausentes por tema. Inclui materiais conhecidos, termos fora da lista e
+referências a materiais em objetos do contexto. Os três erros restantes
+envolvem “giz”, “LED” e “espuma”, ausentes da lista. As fronteiras também
+são heurísticas e podem encerrar a análise cedo em frases mais variadas.
+O resultado descreve este lote dirigido e a regra segue no experimento.

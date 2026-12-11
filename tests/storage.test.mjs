@@ -127,3 +127,13 @@ test('backup keeps learning evidence and books while omitting transaction metada
   assert.equal(state.learningGeneration,2);
   assert.deepEqual(JSON.parse(serializeBackup({storyLibrary:[]})), {schemaVersion:7, storyLibrary:[]});
 });
+
+test('stale tabs cannot restore erased preferences or books', async () => {
+  const old = await store.load();
+  const erased = await store.erase();
+  const draft = {version:1,pages:[{characterId:'peixe',sceneId:'mar',phraseId:null}]};
+  await assert.rejects(store.settings({dark:true},old.learningGeneration), /apagados em outra aba/);
+  await assert.rejects(store.saveStory(draft,'old','História antiga',old.learningGeneration), /apagados em outra aba/);
+  await assert.rejects(store.importStories([{title:'História antiga',draft}],old.learningGeneration), /apagados em outra aba/);
+  assert.deepEqual(await store.load(),erased);
+});

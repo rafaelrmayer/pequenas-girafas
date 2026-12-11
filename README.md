@@ -23,6 +23,17 @@ Um motor de regras no navegador usa as conclusões registradas neste dispositivo
 
 Cada sugestão explica seu motivo. A criança decide se quer aceitá-la, e o responsável pode desligar a personalização. Os registros descrevem atividades realizadas. A adaptação fica no navegador, sem chamadas a modelos remotos.
 
+## Pesquisa experimental em IA
+
+Na branch `develop`, o projeto também tem um [laboratório de IA local](https://github.com/rafaelrmayer/pequenas-girafas/tree/develop/experiments/ia-local) que avalia quatro técnicas:
+
+- **Embeddings** para buscar vocabulário por similaridade.
+- **RAG editorial** para recuperar referências e propor cartões com fonte para revisão.
+- **Knowledge Tracing** para testar estimativas por habilidade a partir de respostas sintéticas.
+- **Rede neural leve** para ordenar sugestões previamente elegíveis.
+
+Os experimentos usam exemplos editoriais e dados sintéticos, sem ler o histórico de crianças. A demonstração pública continua usando regras locais para suas sugestões.
+
 ## Acessibilidade, privacidade e uso offline
 
 - **Controles e apoios.** As atividades principais podem ser feitas por toque, clique ou teclado, sem arraste obrigatório ou exigência de fala. Há modelos opcionais, pistas, áudios do catálogo em português, controle de volume e preferências visuais.

@@ -24,7 +24,7 @@ Critérios AC-01 a AC-12 da especificação técnica de IA, versão 1.0. **Verif
 
 ## Desempenho
 
-No benchmark do [PR #96](https://github.com/rafaelrmayer/pequenas-girafas/pull/96), três execuções em Node.js com 200 registros fictícios de palavras e 200 de frases ficaram abaixo do p95 de 0,65 ms e 0,36 ms, respectivamente. As medições isolam o cálculo. Registrar separadamente no Chrome do Android a latência entre toque e atualização da interface, com modelo do aparelho, versão do Chrome, cenário e p95. Meta de homologação: até 100 ms.
+No benchmark do [PR #96](https://github.com/rafaelrmayer/pequenas-girafas/pull/96), três execuções em Node.js com 200 registros fictícios de palavras e 200 de frases ficaram abaixo do p95 de 0,65 ms e 0,36 ms, respectivamente. As medições isolam o cálculo. O mantenedor informou p95 de 97 ms no Chrome do Android, dentro da meta de até 100 ms. Modelo do aparelho, versão do Chrome e detalhes do cenário não foram informados.
 
 ## Decisão de publicação
 

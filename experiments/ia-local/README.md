@@ -19,3 +19,18 @@ O ensaio usa a biblioteca padrão e exemplos editoriais fictícios definidos no 
 O lote de desenvolvimento tem quatro buscas com alvo, uma busca fora do catálogo, oito observações sintéticas de BKT e um conjunto de ordenação à parte do treino. Embeddings e busca lexical empataram nesse lote. O Brier do BKT foi 0,2344 frente a 0,2500 da referência constante. A MLP reproduziu a ordem de referência. Esses resultados validam a execução e não sustentam promoção para o produto.
 
 A avaliação de promoção requer o corpus editorial revisado do projeto, o conjunto independente de pelo menos 60 consultas previsto na especificação, sequências por habilidade separadas por cenário e avaliação do ranking por família de situação. O código web continua usando o motor de regras.
+
+## Avaliação de busca v1
+
+```sh
+python experiments/ia-local/avaliar_busca.py
+```
+
+O conjunto versionado tem 40 consultas com alvo e 20 sobre itens ausentes, distribuídas em quatro temas. Ambas as buscas recebem o tema e usam os mesmos nomes, descrições alternativas e descrições editoriais. A referência lexical usa a configuração padrão do experimento anterior. A busca vetorial usa o limiar 0,22 do protótipo, sem ajuste neste conjunto. O JSON lista resultados e métricas por tema e por consulta.
+
+| Método | Recall@3 | MRR@3 | Falsos positivos fora do catálogo |
+| --- | ---: | ---: | ---: |
+| Lexical | 40% (16/40) | 0,350 | 65% (13/20) |
+| Vetorial | 12,5% (5/40) | 0,125 | 50% (10/20) |
+
+O resultado vetorial ficou 27,5 pontos percentuais abaixo da referência em Recall@3 e acima do limite de 10% de falsos positivos. Na consulta “bicho da praia com garras”, ambos devolveram PRAIA e perderam o alvo CARANGUEJO. A hipótese seguinte é enriquecer as descrições editoriais com atributos e paráfrases; para avaliar a revisão, use novas consultas além deste conjunto. As consultas são sintéticas e os alvos refletem a intenção editorial do teste.

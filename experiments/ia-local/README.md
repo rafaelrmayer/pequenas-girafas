@@ -49,3 +49,38 @@ A comparação mantém os algoritmos, o limiar e o catálogo publicado. Acrescen
 | Vetorial | 7,5% (3/40) | 37,5% (15/40) | 60% (12/20) | 65% (13/20) |
 
 As descrições trouxeram mais acertos e mais sugestões indevidas. A busca vetorial segue abaixo da lexical e acima do limite de 10% para consultas sem alvo. O caso de regressão mais frequente é um objeto ausente descrito junto de uma palavra conhecida, como “espremedor usado para tirar suco da laranja”. A próxima hipótese é verificar se a evidência cobre o objeto principal antes de sugerir algo, usando um conjunto de validação separado para escolher o limiar.
+
+## Abstenção na busca lexical
+
+```sh
+python experiments/ia-local/avaliar_abstencao.py
+```
+
+A referência usa as descrições ampliadas. No lote v2, comparamos limiares de 5% a
+100% em passos de 5 pontos, com cobertura simples ou ponderada pela raridade dos
+termos. A seleção minimiza falsos positivos preservando pelo menos 80% dos
+acertos da referência no v2. Em caso de empate, prioriza acertos, MRR, menor
+limiar e cobertura simples. A cobertura ponderada de 15% foi aplicada ao v3 sem
+recalibração.
+
+A segunda regra é exploratória. Após remover palavras de pedido como “quero” e
+“mostre”, exige que o primeiro termo restante apareça em algum documento do
+tema. A regra foi avaliada após a comparação inicial de cobertura no v3. O
+primeiro termo serve como aproximação do objeto procurado.
+
+| Método | Acertos no top 3 (v2) | Falsos positivos (v2) | Acertos no top 3 (v3) | Falsos positivos (v3) |
+| --- | ---: | ---: | ---: | ---: |
+| Referência | 33/40 | 17/20 | 40/40 | 19/20 |
+| Cobertura ponderada de 15% | 27/40 | 16/20 | 40/40 | 19/20 |
+| Primeiro termo presente no tema | 23/40 | 1/20 | 37/40 | 0/20 |
+
+A cobertura teve o mesmo resultado da referência no lote reservado. A regra
+do primeiro termo filtrou exemplos como “garrafa de água potável”, mas também
+perdeu descrições válidas, como “lugar cultivado com plantas ornamentais”
+(jardim). No v2, reteve 23 dos 33 acertos de referência, abaixo da meta de 80%.
+
+O v3 contém 60 consultas sintéticas escritas com acesso ao corpus. Os exemplos
+negativos tendem a começar pelo objeto ausente, o que favorece a segunda regra,
+e as descrições positivas frequentemente reutilizam termos do corpus. Uma nova
+avaliação deve incluir objeto ausente em posições variadas, paráfrases com
+vocabulário diferente e revisão independente. Os resultados ficam no experimento.

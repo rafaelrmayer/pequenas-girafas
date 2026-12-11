@@ -463,6 +463,38 @@ function renderAlphabet() {
   $('letter-example').textContent = found.length ? `${letter} aparece em ${found.map(w => w.text).join(', ')}.` : `A letra ${letter} ainda não aparece nas palavras deste tema. Você pode explorá-la livremente.`;
   for (const node of $('letters').children) node.setAttribute('aria-pressed', String(node.dataset.letter === letter));
 }
+function prepareOffline() {
+  const status = $('offline-status');
+  const retry = $('offline-retry');
+  const worker = navigator.serviceWorker;
+  const ready = () => {
+    retry.hidden = true;
+    status.textContent = 'Atividades essenciais disponíveis offline neste navegador. Os áudios do catálogo estão incluídos.';
+  };
+  const failed = () => {
+    if (worker?.controller) return;
+    status.textContent = 'Não foi possível preparar o uso offline. Você pode continuar online.';
+    retry.hidden = !worker;
+  };
+  if (!worker) {failed(); return;}
+  if (worker.controller) ready();
+  else status.textContent = 'Preparando as atividades para uso offline…';
+  worker.addEventListener('controllerchange', () => {if (worker.controller) ready();});
+  worker.register('/sw.js').then(registration => {
+    const watch = () => {
+      const installing = registration.installing;
+      if (!installing) {
+        if (!registration.active && !registration.waiting) failed();
+        return;
+      }
+      const check = () => {if (installing.state === 'redundant') failed();};
+      installing.addEventListener('statechange', check);
+      check();
+    };
+    registration.addEventListener('updatefound', watch);
+    watch();
+  }).catch(failed);
+}
 async function boot() {
   try {
     const responses = await Promise.all(['/api/v1/catalog','/api/v1/rules','/phrases/catalog.json','/phrases/continuations.json'].map(url => fetch(url, {signal: AbortSignal.timeout(15000)})));
@@ -613,12 +645,8 @@ async function boot() {
       return {events:structuredClone(state.events),phraseEvents:structuredClone(state.phraseEvents||[]),generation:state.learningGeneration??0,persisted:false};
     }});
     applySettings(); alphabet(); chooseTheme(state.settings.themeId || 'fundo-do-mar'); summary(); $('experience').hidden = false; $('boot').hidden = true; navigation=setupAreas({stopAudio:storyView.stopReading});
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').then(() => {
-        const ready = () => {$('offline-status').textContent = 'Atividades essenciais disponíveis offline neste navegador. Os áudios do catálogo estão incluídos.';};
-        navigator.serviceWorker.ready.then(() => {if (navigator.serviceWorker.controller) ready(); else navigator.serviceWorker.addEventListener('controllerchange', ready, {once:true});});
-      }).catch(() => {$('offline-status').textContent = 'Modo offline indisponível neste navegador. Você pode continuar online.';});
-    }
+    $('offline-retry').addEventListener('click', () => location.reload());
+    prepareOffline();
   } catch {
     $('boot').textContent = 'Não foi possível preparar as atividades. Confira a conexão e tente novamente.';
     $('boot').append(button('Tentar novamente', () => location.reload(), 'soft'));

@@ -32,6 +32,10 @@ NATURAL_COMPONENTS = {
     "planeta": {"gelo", "rocha", "rochas"},
     "praia": {"areia", "concha", "conchas", "fragmentos", "pedras"},
 }
+QUALIFIED_COMPONENTS = {
+    "concha": {"carbonato": "calcio"},
+    "praia": {"fragmentos": "coral"},
+}
 CONTEXT_BOUNDARIES = {"ao", "perto", "em", "na", "nas", "no", "nos", ",", ";", ".", "!", "?"}
 
 
@@ -57,7 +61,21 @@ def supports_complement(word, remainder, editorial):
     return remainder[1] in tokens(" ".join(fields))
 
 
-def mentions_material(remainder, *, constructions=False, natural_components=frozenset()):
+def supports_composition(component, card, *, qualified=False):
+    if not component or component[0] not in NATURAL_COMPONENTS.get(card, ()):
+        return False
+    if not qualified:
+        return True
+    expected = QUALIFIED_COMPONENTS.get(card, {}).get(component[0])
+    tail = component[1:]
+    if expected is not None:
+        if tail[:2] != ["de", expected]:
+            return False
+        tail = tail[2:]
+    return not (tail and tail[0] in PREPOSITIONS)
+
+
+def mentions_material(remainder, *, constructions=False, card=None, qualified=False):
     for index, (current, following) in enumerate(zip(remainder, remainder[1:])):
         if current in CONTEXT_BOUNDARIES:
             break
@@ -67,9 +85,9 @@ def mentions_material(remainder, *, constructions=False, natural_components=froz
             if verb.endswith("a"):
                 verb = verb[:-1] + "o"
             if verb in IMITATION_VERBS and following in IMITATION_LINKS:
-                component = remainder[index + 2:index + 3]
-                if (verb == "feito" and following in PREPOSITIONS
-                        and component and component[0] in natural_components):
+                if (verb == "feito" and following in PREPOSITIONS and supports_composition(
+                    remainder[index + 2:], card, qualified=qualified,
+                )):
                     continue
                 return True
             if current in PREPOSITIONS and following == "brinquedo":
@@ -80,7 +98,7 @@ def mentions_material(remainder, *, constructions=False, natural_components=froz
 
 
 def retrieve_with_modifiers(
-    words, phrase, editorial, *, descriptive=False, materials=False, constructions=False, composition=False,
+    words, phrase, editorial, *, descriptive=False, materials=False, constructions=False, composition=False, qualified=False,
 ):
     parts = re.findall(r"[a-z0-9]+|[-‐‑]|[^\w\s]", phrase)
     start = next((index for index, part in enumerate(parts)
@@ -96,9 +114,9 @@ def retrieve_with_modifiers(
             if remainder and remainder[0] in COMPOUND_LINKS:
                 if not descriptive or not supports_complement(word, remainder, editorial):
                     return []
-            natural = NATURAL_COMPONENTS.get(word["id"], frozenset()) if composition else frozenset()
             if materials and mentions_material(
-                remainder, constructions=constructions, natural_components=natural,
+                remainder, constructions=constructions, card=word["id"] if composition else None,
+                qualified=qualified,
             ):
                 return []
             return [word["id"]]
@@ -137,7 +155,7 @@ def run(version=5):
     for earlier in range(5, version):
         with (HERE / f"consultas-v{earlier}.tsv").open(encoding="utf-8", newline="") as file:
             previous.update(case["consulta"] for case in csv.DictReader(file, delimiter="\t"))
-    expected_count = {5: 32, 6: 24, 7: 16, 8: 24, 9: 16, 10: 16}[version]
+    expected_count = {5: 32, 6: 24, 7: 16, 8: 24, 9: 16, 10: 16, 11: 16}[version]
     if len(cases) != expected_count or len(queries) != expected_count or queries & previous:
         raise ValueError(f"O conjunto exige {expected_count} consultas inéditas e distintas")
 
@@ -168,10 +186,14 @@ def run(version=5):
             "composicao": baseline if phrase is None else retrieve_with_modifiers(
                 words, phrase, editorial, descriptive=True, materials=True, constructions=True, composition=True,
             ),
+            "composicao_qualificada": baseline if phrase is None else retrieve_with_modifiers(
+                words, phrase, editorial, descriptive=True, materials=True, constructions=True,
+                composition=True, qualified=True,
+            ),
         })
     return {
         "grupos": {group: {method: metrics([row for row in rows if row["grupo"] == group], method)
-                           for method in ("referencia", "estrutura", "modificadores", "complemento", "material", "construcao", "composicao")}
+                           for method in ("referencia", "estrutura", "modificadores", "complemento", "material", "construcao", "composicao", "composicao_qualificada")}
                    for group in dict.fromkeys(row["grupo"] for row in rows)},
         "consultas": rows,
     }
@@ -179,6 +201,6 @@ def run(version=5):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--lote", type=int, choices=(5, 6, 7, 8, 9, 10), default=5)
+    parser.add_argument("--lote", type=int, choices=(5, 6, 7, 8, 9, 10, 11), default=5)
     args = parser.parse_args()
     print(json.dumps(run(args.lote), ensure_ascii=False, indent=2))

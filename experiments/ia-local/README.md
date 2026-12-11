@@ -263,3 +263,32 @@ porque o material é desconhecido e não há verbo de fabricação.
 O v9 reúne 16 pedidos sintéticos inéditos, com dois alvos e dois objetos
 ausentes por tema. Foi escrito junto com a regra e inclui deliberadamente
 expressões cobertas e casos de confusão. A regra segue no experimento.
+
+## Composição natural em pedidos com “feito de”
+
+```sh
+python experiments/ia-local/avaliar_pedidos.py --lote 10
+```
+
+A variante aceita “feito de” e suas flexões quando a primeira palavra da
+composição consta de uma lista por cartão. “Desenhado”, “esculpido” e
+“moldado” continuam sendo indícios de fabricação, inclusive com materiais
+presentes na lista natural do cartão. A análise ainda verifica os termos
+posteriores e os limites de contexto.
+
+| Lote | Acertos no top 3, construções → composição | Sugestões indevidas, construções → composição |
+| --- | ---: | ---: |
+| v5 a v8 | 43/44 → 43/44 | 2/44 → 2/44 |
+| v9 | 7/8 → 8/8 | 1/8 → 1/8 |
+| v10 | 0/8 → 8/8 | 0/8 → 1/8 |
+
+No v9, a variante recuperou “praia de areia feita de conchas moídas”. No v10,
+distinguiu “árvore de tronco feito de madeira” de “árvore esculpida em madeira”.
+Sugeriu PRAIA para “praia de areia feita de fragmentos de espuma”, porque
+“fragmentos” é genérico e a lista de materiais não inclui espuma.
+
+Os 16 exemplos do v10 foram escritos nesta rodada e usam deliberadamente
+os cartões cobertos pela lista. Os números medem os casos escolhidos, sem
+estimar a cobertura em outros cartões ou frases reais. A experiência
+sugere avaliar também o complemento que vem depois de termos genéricos,
+como “fragmentos”.

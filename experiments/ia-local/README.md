@@ -114,3 +114,34 @@ independente. As versões dos pares variam também na construção gramatical.
 Os pares medem robustez à reformulação, sem isolar o efeito causal da posição
 do objeto. A próxima avaliação pode comparar formas de extrair o objeto
 solicitado ou, quando ele estiver implícito, recuperar a palavra pela descrição.
+
+## Busca pela estrutura de pedidos explícitos
+
+```sh
+python experiments/ia-local/avaliar_pedidos.py
+```
+
+A regra descarta o contexto antes de “quero”, “mostre”, “preciso de” ou
+“gostaria de ver”. Se o trecho pedido começa com o nome de um cartão do tema,
+devolve esse cartão. Se começa com um termo genérico como “fruta” ou “ponto”,
+usa a busca lexical somente no trecho pedido. Outros termos levam à abstenção.
+Consultas sem essas expressões continuam na busca lexical de referência.
+
+O lote v5 contém 32 consultas sintéticas, com alvos distribuídos entre quatro
+temas. As 24 consultas explícitas usam expressões cobertas pela regra. As oito
+descrições medem o comportamento quando ela não é acionada.
+
+| Grupo | Método | Acertos entre os três primeiros | Sugestões indevidas |
+| --- | --- | ---: | ---: |
+| Pedidos explícitos | Busca lexical | 12/12 | 12/12 |
+| Pedidos explícitos | Estrutura do pedido | 11/12 | 0/12 |
+| Descrições | Busca lexical | 4/4 | 4/4 |
+| Descrições | Estrutura do pedido | 4/4 | 4/4 |
+
+Em “com o peixe e a concha, quero um aquário”, a regra evita sugerir cartões
+do contexto. Em “quero um pequeno peixe”, o adjetivo antes do substantivo
+leva a uma abstenção indevida. Os exemplos e a regra foram preparados na
+mesma rodada e sem revisão independente. O lote usa marcadores conhecidos
+e não cobre construções como negação, pedidos múltiplos ou nomes compostos
+fora do catálogo que começam com um nome conhecido. Esses casos e pedidos
+com verbos inéditos precisam de avaliação antes da integração ao aplicativo.

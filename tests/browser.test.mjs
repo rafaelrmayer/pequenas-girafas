@@ -1146,6 +1146,47 @@ test('phrase suggestions keep unknown dates and future dates distinct and remain
  }finally{await browser.close();}
 });
 
+test('main activity controls remain operable at 200 percent text on a narrow screen',async()=>{
+ const {browser,page,failures}=await setup({viewport:{width:390,height:844}});
+ try{
+  const original=await page.locator('#check').evaluate(node=>parseFloat(getComputedStyle(node).fontSize));
+  await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
+  const enlarged=await page.locator('#check').evaluate(node=>parseFloat(getComputedStyle(node).fontSize));
+  assert.equal(enlarged,original*2);
+
+  async function activate(control){
+   await control.scrollIntoViewIfNeeded();
+   const box=await control.boundingBox();
+   assert.ok(box.width>=44&&box.height>=44,`Alvo de toque: ${box.width} × ${box.height}`);
+   assert.ok(box.x>=-1&&box.x+box.width<=391,'O controle deve caber na largura da tela');
+   await page.keyboard.press('Tab');
+   await control.focus();
+   const focus=await control.evaluate(node=>{
+    const style=getComputedStyle(node);
+    return node===document.activeElement&&node.matches(':focus-visible')&&
+      style.outlineStyle!=='none'&&parseFloat(style.outlineWidth)>=2;
+   });
+   assert.equal(focus,true,'O controle precisa mostrar o foco do teclado');
+   await page.keyboard.press('Enter');
+  }
+  for(const letter of 'PEIXE'){
+   await activate(page.getByRole('button',{name:'Adicionar '+letter,exact:true}).and(page.locator(':enabled')).first());
+  }
+  await activate(page.locator('#check'));
+  await page.locator('#repeat').waitFor({state:'visible'});
+  for(const key of ['0','1','2']){
+   await activate(page.locator(`#phrase-bank button[data-token-key="${key}"]`));
+  }
+  await activate(page.locator('#phrase-check'));
+  await activate(page.locator('#phrase-story'));
+  await activate(page.locator('#story-add-page'));
+  await activate(page.locator('#story-save'));
+  await page.waitForFunction(()=>document.querySelector('#story-status').textContent.includes('História salva'));
+  assert.equal(await page.locator('#story-pages li').count(),1);
+  assert.deepEqual(failures,[]);
+ }finally{await browser.close();}
+});
+
 test('a guided phrase can prepare a story page offline without adding it automatically',async()=>{
   const {browser,context,page,failures,network}=await setup({viewport:{width:390,height:844}});
   try {

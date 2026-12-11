@@ -6,6 +6,8 @@ Pequenas Girafas é uma plataforma web gratuita e independente para explorar let
 
 **[Experimentar o Pequenas Girafas](https://pequenas-girafas.onrender.com/)** · A demonstração é pública, gratuita e está em homologação.
 
+**Para começar:** em Fundo do mar, escolha **PEIXE**, toque em **Ouvir a palavra** e monte a palavra com as letras da tela.
+
 ## O que dá para fazer
 
 | Área | Atividades |
@@ -15,7 +17,7 @@ Pequenas Girafas é uma plataforma web gratuita e independente para explorar let
 | **Histórias** | Escolher personagens e cenários, desenhar, montar páginas e guardar livros no dispositivo. Uma frase pode ir para a prévia da história e entrar na página quando a criança confirmar. |
 | **Responsáveis** | Ajustar preferências, consultar registros de atividades, gerar um relatório local, baixar uma cópia ou apagar os dados do navegador. |
 
-Para experimentar, comece por **PEIXE** no Fundo do mar. Em **Frases**, monte **“O PEIXE NADA”** e escolha **Usar frase na história**. No editor, escolha um cenário e toque em **Adicionar página**. Você pode salvar o livro e reabri-lo depois.
+Para continuar, abra **Frases**, monte **“O PEIXE NADA”** e escolha **Usar frase na história**. No editor, escolha um cenário e toque em **Adicionar página**. Você pode salvar o livro e reabri-lo depois.
 
 ## Como a adaptação funciona
 

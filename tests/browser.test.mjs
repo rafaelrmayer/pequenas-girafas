@@ -1505,9 +1505,14 @@ test('free phrase reads the chosen words in order using the local Portuguese voi
 });
 
 test('free phrase crosses into stories as a draft and persists only on save', async () => {
-  const {browser,page,failures} = await setup({viewport:{width:320,height:800},hasTouch:true});
+  const {browser,context,page,failures,network} = await setup({viewport:{width:320,height:800},hasTouch:true});
   const stored = () => page.evaluate(async()=>(await import('/storage/store.mjs')).load());
   try {
+    await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+    await go(page,'apoios');
+    await page.locator('#reduced').check();
+    await go(page,'atividades');
+    await context.setOffline(true);
     await page.getByText('Minha frase',{exact:true}).tap();
     const bank = page.locator('#free-phrase-bank');
     for (const name of ['eu','vejo','peixe','e','polvo']) {
@@ -1519,12 +1524,24 @@ test('free phrase crosses into stories as a draft and persists only on save', as
     assert.equal(await page.locator('#story-pages li').count(),0);
     assert.equal((await stored()).storyDraft,null);
     await page.locator('#story-scene').selectOption('praia');
+    await page.locator('#story-art summary').tap();
+    const canvas=page.locator('#story-canvas');
+    await canvas.scrollIntoViewIfNeeded();
+    const bounds=await canvas.boundingBox();
+    await page.mouse.move(bounds.x+31,bounds.y+28);
+    await page.mouse.down();
+    await page.mouse.move(bounds.x+97,bounds.y+61,{steps:4});
+    await page.mouse.up();
+    assert.equal(await canvas.locator('polyline').count(),1);
     await page.locator('#story-add-page').tap();
     assert.equal(await page.locator('#story-page-text').innerText(),'Eu vejo peixe e polvo.');
     assert.equal((await stored()).storyDraft,null);
     await page.locator('#story-save').tap();
     await page.waitForFunction(()=>document.querySelector('#story-status').textContent.includes('História salva'));
     assert.equal((await stored()).storyDraft.pages[0].freePhrase,'Eu vejo peixe e polvo.');
+    assert.equal((await stored()).storyDraft.pages[0].art.length,1);
+    assert.equal((await stored()).settings.reduced,true);
+    await context.setOffline(false);
     await page.reload();
     await page.locator('#experience').waitFor({state:'visible'});
     assert.equal(await page.locator('#story-page-text').innerText(),'Eu vejo peixe e polvo.');
@@ -1536,6 +1553,39 @@ test('free phrase crosses into stories as a draft and persists only on save', as
     await page.locator('#story-print').tap();
     await page.waitForFunction(()=>document.body.classList.contains('printing-book'));
     assert.equal(await page.locator('#story-book-print section').last().locator('p').textContent(),'Eu vejo peixe e polvo.');
+    await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
+    await go(page,'responsaveis');
+    await page.getByText('Importar livros de uma cópia',{exact:true}).click();
+    const marker='marcador-ficticio-priv19';
+    const before=await stored();
+    await page.locator('#story-import-file').setInputFiles({
+      name:marker+'.json',mimeType:'application/json',
+      buffer:Buffer.from(JSON.stringify({schemaVersion:7,storyLibrary:[{title:marker,draft:{version:1,pages:[]}}]})),
+    });
+    await page.waitForFunction(()=>document.querySelector('#story-import-status').textContent.includes('Nenhum livro'));
+    assert.deepEqual(await stored(),before);
+    assert.ok(network.length>0);
+    for(const {url,method,body} of network){
+      const resource=new globalThis.URL(url);
+      assert.equal(resource.origin,new globalThis.URL(URL).origin);
+      assert.equal(resource.search,'');
+      assert.equal(method,'GET');
+      assert.equal(body,null);
+      assert.ok(!decodeURIComponent(resource.pathname).includes(marker));
+    }
+    const cacheContainsPrivateText=await page.evaluate(async markers=>{
+      for(const name of await caches.keys()){
+        const cache=await caches.open(name);
+        for(const request of await cache.keys()){
+          const response=await cache.match(request);
+          if(!/text|json|javascript|svg/i.test(response.headers.get('content-type')??''))continue;
+          const body=await response.text();
+          if(markers.some(value=>body.includes(value)))return true;
+        }
+      }
+      return false;
+    },[marker,'Eu vejo peixe e polvo.']);
+    assert.equal(cacheContainsPrivateText,false);
     assert.deepEqual(failures,[]);
   } finally {await browser.close();}
 });

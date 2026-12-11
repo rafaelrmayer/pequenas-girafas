@@ -145,3 +145,39 @@ mesma rodada e sem revisão independente. O lote usa marcadores conhecidos
 e não cobre construções como negação, pedidos múltiplos ou nomes compostos
 fora do catálogo que começam com um nome conhecido. Esses casos e pedidos
 com verbos inéditos precisam de avaliação antes da integração ao aplicativo.
+
+## Adjetivos antes do nome e expressões compostas
+
+```sh
+python experiments/ia-local/avaliar_pedidos.py --lote 5
+python experiments/ia-local/avaliar_pedidos.py --lote 6
+```
+
+A variante ignora artigos e um conjunto curto de adjetivos antepostos
+(pequeno, grande, enorme, belo, bonito e as flexões listadas no código).
+Quando reconhece um cartão seguido imediatamente de hífen ou de “de”, “da”,
+“do”, “das” ou “dos”, ela se abstém para evitar associações parciais como
+“estrela-do-mar” → ESTRELA. As expressões que identificam pedidos continuam
+as mesmas. O v6 traz 24 pedidos inéditos, três com alvo e três sem alvo por
+tema.
+
+| Lote de pedidos | Método | Acertos no top 3 | Sugestões indevidas |
+| --- | --- | ---: | ---: |
+| v5 | Busca lexical | 12/12 | 12/12 |
+| v5 | Estrutura original | 11/12 | 0/12 |
+| v5 | Estrutura com modificadores | 12/12 | 0/12 |
+| v6 | Busca lexical | 12/12 | 12/12 |
+| v6 | Estrutura original | 0/12 | 5/12 |
+| v6 | Estrutura com modificadores | 10/12 | 0/12 |
+
+A variante recuperou “quero um pequeno peixe” no v5. No v6, reconheceu a
+maioria dos cartões precedidos por adjetivo e se absteve em “estrela-do-mar”
+e “estrela do mar”. Perdeu “uma bela praia de areia branca”, porque a
+preposição introduz uma descrição válida, e “um distante planeta”, porque
+“distante” está fora do conjunto de adjetivos. As descrições do v5 sem pedido
+explícito tiveram as mesmas métricas nos três métodos.
+
+O v6 é sintético, foi escrito nesta rodada e concentra casos ligados à
+heurística. O resultado não estima a frequência desses padrões no uso real.
+A regra continua experimental. Um próximo ensaio pode distinguir complementos
+descritivos de nomes de outros objetos e testar negações e verbos alternativos.

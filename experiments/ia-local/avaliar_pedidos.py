@@ -1,5 +1,6 @@
 """Compara a busca lexical com a extração experimental de pedidos explícitos."""
 
+import argparse
 import csv
 import json
 import re
@@ -11,15 +12,40 @@ from busca import tokens
 REQUEST = re.compile(r"\b(?:gostaria de ver|preciso de|quero|mostre)\s+(.+)")
 DESCRIPTIVE_HEADS = {"animal", "astro", "bicho", "coisa", "fruta", "lugar", "planta", "ponto"}
 
+ADJECTIVES = {"bela", "belo", "bonita", "bonito", "enorme", "grande", "pequena", "pequeno"}
+ARTICLES = {"a", "as", "o", "os", "um", "uma", "uns", "umas"}
+COMPOUND_LINKS = {"de", "da", "do", "das", "dos", "-", "‐", "‑"}
 
-def requested_terms(query):
+
+def requested_phrase(query):
     # Mantém as palavras de ligação até encontrar a expressão de pedido.
     plain = "".join(char for char in unicodedata.normalize("NFD", query.casefold())
                     if not unicodedata.combining(char))
     match = REQUEST.search(plain)
-    if match is None:
-        return None
-    return tokens(match[1])
+    return match[1] if match else None
+
+
+def requested_terms(query):
+    phrase = requested_phrase(query)
+    return None if phrase is None else tokens(phrase)
+
+
+def retrieve_with_modifiers(words, phrase, editorial):
+    parts = re.findall(r"[a-z0-9]+|[-‐‑]|[^\w\s]", phrase)
+    start = next((index for index, part in enumerate(parts)
+                  if part not in ARTICLES | ADJECTIVES), len(parts))
+    terms = parts[start:]
+    if not terms:
+        return []
+    names = sorted(((tokens(word["text"]), word["id"]) for word in words),
+                   key=lambda item: -len(item[0]))
+    for name, word_id in names:
+        if terms[:len(name)] == name:
+            following = terms[len(name):len(name) + 1]
+            return [] if following and following[0] in COMPOUND_LINKS else [word_id]
+    if terms[0] in DESCRIPTIVE_HEADS:
+        return retrieve(words, " ".join(terms), editorial)
+    return []
 
 
 def retrieve(words, query, editorial, *, structured=False):
@@ -37,20 +63,24 @@ def retrieve(words, query, editorial, *, structured=False):
     return [word["id"] for word in search(words, query, descriptions=True, editorial=editorial)[:3]]
 
 
-def run():
+def run(version=5):
     themes, editorial, _ = load_inputs()
     extension = json.loads((HERE / "descricoes-v2.json").read_text(encoding="utf-8"))
     editorial = {key: " ".join(filter(None, (editorial.get(key), extra)))
                  for key, extra in extension.items()}
-    with (HERE / "consultas-v5.tsv").open(encoding="utf-8", newline="") as file:
+    with (HERE / f"consultas-v{version}.tsv").open(encoding="utf-8", newline="") as file:
         cases = list(csv.DictReader(file, delimiter="\t"))
     previous = {case["consulta"] for version in (1, 2, 3)
                 for case in load_inputs(f"consultas-v{version}.tsv")[2]}
     with (HERE / "consultas-v4.tsv").open(encoding="utf-8", newline="") as file:
         previous.update(case["consulta"] for case in csv.DictReader(file, delimiter="\t"))
     queries = {case["consulta"] for case in cases}
-    if len(cases) != 32 or len(queries) != 32 or queries & previous:
-        raise ValueError("O conjunto exige 32 consultas inéditas e distintas")
+    if version == 6:
+        with (HERE / "consultas-v5.tsv").open(encoding="utf-8", newline="") as file:
+            previous.update(case["consulta"] for case in csv.DictReader(file, delimiter="\t"))
+    expected_count = {5: 32, 6: 24}[version]
+    if len(cases) != expected_count or len(queries) != expected_count or queries & previous:
+        raise ValueError(f"O conjunto exige {expected_count} consultas inéditas e distintas")
 
     rows = []
     for case in cases:
@@ -61,15 +91,23 @@ def run():
             raise ValueError(f"Grupo incompatível com o padrão de pedido: {case}")
         if case["alvo"] != "-" and case["alvo"] not in {word["id"] for word in words}:
             raise ValueError(f"Alvo fora do tema: {case}")
-        rows.append({**case, "referencia": retrieve(words, query, editorial),
-                     "estrutura": retrieve(words, query, editorial, structured=True)})
+        baseline = retrieve(words, query, editorial)
+        phrase = requested_phrase(query)
+        rows.append({
+            **case, "referencia": baseline,
+            "estrutura": retrieve(words, query, editorial, structured=True),
+            "modificadores": baseline if phrase is None else retrieve_with_modifiers(words, phrase, editorial),
+        })
     return {
         "grupos": {group: {method: metrics([row for row in rows if row["grupo"] == group], method)
-                           for method in ("referencia", "estrutura")}
-                   for group in ("pedido", "descricao")},
+                           for method in ("referencia", "estrutura", "modificadores")}
+                   for group in dict.fromkeys(row["grupo"] for row in rows)},
         "consultas": rows,
     }
 
 
 if __name__ == "__main__":
-    print(json.dumps(run(), ensure_ascii=False, indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--lote", type=int, choices=(5, 6), default=5)
+    args = parser.parse_args()
+    print(json.dumps(run(args.lote), ensure_ascii=False, indent=2))

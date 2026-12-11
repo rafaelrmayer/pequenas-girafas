@@ -84,3 +84,33 @@ negativos tendem a começar pelo objeto ausente, o que favorece a segunda regra,
 e as descrições positivas frequentemente reutilizam termos do corpus. Uma nova
 avaliação deve incluir objeto ausente em posições variadas, paráfrases com
 vocabulário diferente e revisão independente. Os resultados ficam no experimento.
+
+## Efeito da posição do objeto e das paráfrases
+
+```sh
+python experiments/ia-local/avaliar_posicao.py
+```
+
+O lote v4 mantém as três configurações do ensaio de abstenção, com o limiar
+ponderado fixo em 15%. São 24 paráfrases, uma por palavra do catálogo, e 20
+pares de consultas sobre objetos ausentes, cinco pares por tema. Cada par
+menciona a mesma situação e o mesmo objeto, primeiro com o objeto no início
+e depois com o contexto antes dele. Por exemplo, “garrafa para levar água à
+praia” e “na praia quero uma garrafa para levar água”.
+
+| Método | Acertos entre os três primeiros (paráfrases) | Sugestões indevidas (objeto no início) | Sugestões indevidas (contexto antes do objeto) |
+| --- | ---: | ---: | ---: |
+| Referência | 11/24 | 20/20 | 20/20 |
+| Cobertura ponderada de 15% | 6/24 | 20/20 | 17/20 |
+| Primeiro termo presente no tema | 4/24 | 0/20 | 17/20 |
+
+A regra do primeiro termo depende da ordem da frase e retém apenas 4 dos
+11 acertos da referência nas paráfrases. A cobertura reduz três sugestões
+indevidas no lote com contexto primeiro e perde cinco acertos. Os resultados
+desaconselham usar essas regras sozinhas no aplicativo.
+
+As consultas são sintéticas e foram escritas nesta rodada, sem revisão
+independente. As versões dos pares variam também na construção gramatical.
+Os pares medem robustez à reformulação, sem isolar o efeito causal da posição
+do objeto. A próxima avaliação pode comparar formas de extrair o objeto
+solicitado ou, quando ele estiver implícito, recuperar a palavra pela descrição.

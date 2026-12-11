@@ -423,7 +423,7 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
   }
   preview();
   announce('Sua frase está no editor. Escolha a cena e adicione a página quando quiser.');
- },reset(){
-  library=[];loadStory(null);setMode('editor');announce('Histórias removidas deste dispositivo.');
+ },reset(books=[],id=null){
+  library=books;loadStory(library.find(story=>story.id===id)??null);setMode('editor');announce('Histórias removidas deste dispositivo.');
  }};
 }

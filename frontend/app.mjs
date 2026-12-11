@@ -67,6 +67,7 @@ function applySettings() {
 }
 let settingsQueue = Promise.resolve();
 function changeSettings(patch) {
+  const generation = state.learningGeneration ?? 0;
   state.settings = {...state.settings, ...patch};
   if('adapt' in patch) adviceDismissed=false;
   applySettings();
@@ -75,7 +76,7 @@ function changeSettings(patch) {
   const affectsAdvice=['adapt','minIndependentSessions','categoryInterest','exploration','preferredActivity','reviewAfterDays','minIndependentSessions','lowercase'].some(key=>key in patch);
   if(word && affectsAdvice) {renderRelated();renderAdvice();}
   settingsQueue = settingsQueue.then(async () => {
-    try {await store.settings(patch);}
+    try {await store.settings(patch,generation);}
     catch {storageOK = false;}
     summary();
   });
@@ -517,10 +518,37 @@ async function boot() {
     });
     const deletions = typeof BroadcastChannel === 'function' ? new BroadcastChannel('pequenas-girafas-deletions') : null;
     let latestDeletion = state.learningGeneration ?? 0;
+    async function refreshAfterDeletion(generation) {
+      if (generation !== latestDeletion) return;
+      if (saving) {
+        setTimeout(() => refreshAfterDeletion(generation), 50);
+        return;
+      }
+      await settingsQueue;
+      let current, persisted = true;
+      try {current = await store.load();}
+      catch {persisted = false; current = {...store.emptyState(), learningGeneration: generation};}
+      if (generation !== latestDeletion) return;
+      if (saving) {
+        setTimeout(() => refreshAfterDeletion(generation), 50);
+        return;
+      }
+      state = current;
+      storageOK = persisted;
+      clearIllustrationRotation();
+      phraseView?.reset();
+      storyView?.reset(current.storyLibrary,current.activeStoryId);
+      storyImport?.reset();
+      applySettings();
+      chooseTheme(current.settings.themeId || 'fundo-do-mar');
+      $('delete-confirm').hidden = true;
+      $('data-feedback').textContent = 'Registros, histórias e preferências apagados em outra aba.';
+    }
     deletions?.addEventListener('message', ({data}) => {
       if (!Number.isSafeInteger(data) || data <= latestDeletion) return;
       latestDeletion = data;
       report?.invalidate('Os registros foram apagados em outra aba. Gere uma nova prévia antes de imprimir.');
+      void refreshAfterDeletion(data);
     });
     $('delete').addEventListener('click', () => {$('delete-confirm').hidden = false; $('confirm-delete').focus();});
     $('cancel-delete').addEventListener('click', () => {$('delete-confirm').hidden = true; $('delete').focus();});
@@ -547,11 +575,12 @@ async function boot() {
       finally {saving = false; summary();}
     },settings:()=>({...state.settings,volume:state.settings.volume??0.7})});
     storyView=setupStories({catalog:fullCatalog,entries:phraseCatalog,initialLibrary:state.storyLibrary,initialId:state.activeStoryId,settings:()=>({...state.settings,volume:state.settings.volume??0.7}),isBusy:()=>saving,saveDraft:async (draft,id,title)=>{
+      const generation = state.learningGeneration ?? 0;
       saving=true;
       let library=null;
       try{
         await settingsQueue;
-        const stored=await store.saveStory(draft,id,title);
+        const stored=await store.saveStory(draft,id,title,generation);
         const {storyDraft,storyLibrary,activeStoryId}=stored;
         Object.assign(state,{storyDraft,storyLibrary,activeStoryId});
         library=storyLibrary;
@@ -561,10 +590,11 @@ async function boot() {
     }});
     storyImport=setupStoryImport({config:storyConfig(fullCatalog,phraseCatalog),importBooks:async books=>{
       if(saving)throw new Error('Aguarde a operação em andamento antes de importar.');
+      const generation = state.learningGeneration ?? 0;
       saving=true;
       try{
         await settingsQueue;
-        const {state:stored,added}=await store.importStories(books);
+        const {state:stored,added}=await store.importStories(books,generation);
         state.storyLibrary=stored.storyLibrary;
         storyView.replaceLibrary(stored.storyLibrary);
         return added;

@@ -9,7 +9,7 @@ Critérios AC-01 a AC-12 da especificação técnica de IA, versão 1.0. **Verif
 
 | Critério | Resultado | Evidência | Falta para o aceite |
 | --- | --- | --- | --- |
-| AC-01 · Uso offline | Parcial | CI cobre cache aquecido, palavras, frases, histórias e recarga. Fluxo PEIXE → frase → história salva passou em Android físico em modo avião. [PR #93](https://github.com/rafaelrmayer/pequenas-girafas/pull/93) | Em navegador, simular uma primeira instalação com cache essencial incompleto e conferir o aviso e a recuperação. |
+| AC-01 · Uso offline | Verificado | CI cobre cache aquecido e recarga offline. A falha no primeiro cache exibe aviso, permite tentar novamente e recupera as atividades offline. O percurso PEIXE → frase → história salva passou em Android físico em modo avião. [PR #93](https://github.com/rafaelrmayer/pequenas-girafas/pull/93) · [Teste de navegador](../tests/browser.test.mjs) | — |
 | AC-02 · Controle da personalização | Verificado | A CI cobre desligar sugestões e manter temas, atividades, figuras e apoios disponíveis manualmente. | — |
 | AC-03 · Gradação do apoio | Verificado | Sessões distintas, dias locais e reinício do critério após uso de apoio. Ignorar mantém a rodada. Aceitar mantém palavra e imagem e muda o modo de apoio. [PR #89](https://github.com/rafaelrmayer/pequenas-girafas/pull/89) · [PR #91](https://github.com/rafaelrmayer/pequenas-girafas/pull/91) | — |
 | AC-04 · Evidência por atividade | Verificado | Associação, lacuna e montagem têm registros distintos. Revisita usa a data válida da atividade correspondente. | — |

@@ -171,17 +171,22 @@ test('distinct local days offer optional memory mode without changing the word o
     await page.screenshot({path:'test-results/girafas-desktop.png',fullPage:true});
   } finally {await browser.close();}
 });
-test('an incompatible service worker update leaves the previous app usable offline',async()=>{
+test('an incomplete first cache can retry and an incompatible update leaves the app usable offline',async()=>{
   const originalWorker=await (await fetch(URL+'/sw.js')).text();
   const candidateWorker=originalWorker.replace(/(pequenas-girafas-static-v\d+)/,'$1-incompatible-test');
   assert.notEqual(candidateWorker,originalWorker);
-  let candidate=false;
+  let candidate=false, missingAudio=true;
   const proxy=createServer(async (request,response)=>{
     try{
       const path=request.url;
       if(path==='/sw.js'){
         response.writeHead(200,{'Content-Type':'text/javascript','Cache-Control':'no-store'});
         response.end(candidate?candidateWorker:originalWorker);
+        return;
+      }
+      if(missingAudio&&path==='/assets/audio/peixe.mp3'){
+        response.writeHead(503,{'Cache-Control':'no-store'});
+        response.end();
         return;
       }
       if(candidate&&path==='/api/v1/catalog'){
@@ -205,7 +210,15 @@ test('an incompatible service worker update leaves the previous app usable offli
     const page=await context.newPage();
     await page.goto('http://127.0.0.1:'+proxy.address().port);
     await page.locator('#experience').waitFor({state:'visible'});
+    const retry=page.locator('#offline-retry');
+    await retry.waitFor({state:'visible'});
+    assert.match(await page.locator('#offline-status').textContent(),/Não foi possível preparar o uso offline/);
+    assert.equal(await page.evaluate(()=>Boolean(navigator.serviceWorker.controller)),false);
+    missingAudio=false;
+    await retry.click();
     await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+    await retry.waitFor({state:'hidden'});
+    assert.match(await page.locator('#offline-status').textContent(),/disponíveis offline/);
     const previousCaches=await page.evaluate(()=>caches.keys());
     assert.equal(previousCaches.length,1);
 

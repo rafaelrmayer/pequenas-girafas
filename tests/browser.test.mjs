@@ -1022,6 +1022,36 @@ test('phrase conclusions persist separately offline, track support conservativel
  }finally{await browser.close();}
 });
 
+test('quota exhaustion keeps a word completion in memory without replacing saved history',async()=>{
+ const {browser,page,failures}=await setup();
+ try{
+  await construct(page,'PEIXE');
+  await page.locator('#repeat').click();
+  await page.evaluate(()=>{
+   const put=IDBObjectStore.prototype.put;
+   IDBObjectStore.prototype.put=function(value,key){
+    if(this.name==='local'&&key==='state'&&value.events.length>1){
+     throw new DOMException('Falta de espaço simulada','QuotaExceededError');
+    }
+    return put.call(this,value,key);
+   };
+  });
+  await construct(page,'PEIXE');
+  assert.match(await page.locator('#feedback').textContent(),/não pôde ser salvo/);
+  assert.match(await page.locator('#progress').textContent(),/PEIXE: 2 construções/);
+  assert.match(await page.locator('#storage-status').textContent(),/apenas na memória/);
+  const persisted=await page.evaluate(async()=>{
+   const {load}=await import('/storage/store.mjs');
+   return (await load()).events.length;
+  });
+  assert.equal(persisted,1);
+  await page.reload();
+  await page.locator('#experience').waitFor({state:'visible'});
+  assert.match(await page.locator('#progress').textContent(),/PEIXE: 1 construções/);
+  assert.deepEqual(failures,[]);
+ }finally{await browser.close();}
+});
+
 test('unavailable storage keeps phrase conclusions only in memory with an explicit warning',async()=>{
  const {browser,context,page,failures,network}=await setup();
  try{

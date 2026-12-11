@@ -1196,6 +1196,43 @@ test('a guided phrase can prepare a story page offline without adding it automat
   }finally{await browser.close();}
 });
 
+test('accepting a scene idea preserves draft artwork and waits for page confirmation offline',async()=>{
+ const {browser,context,page,failures}=await setup();
+ try{
+  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+  await context.setOffline(true);
+  await page.locator('#nav-historias').click();
+  const pages=page.locator('#story-pages li');
+  await page.locator('#story-add-page').click();
+  assert.equal(await pages.count(),1);
+  await page.locator('#story-art summary').click();
+  const canvas=page.locator('#story-canvas');
+  await canvas.scrollIntoViewIfNeeded();
+  const bounds=await canvas.boundingBox();
+  await page.mouse.move(bounds.x+30,bounds.y+30);
+  await page.mouse.down();
+  await page.mouse.move(bounds.x+100,bounds.y+60,{steps:4});
+  await page.mouse.up();
+  const stroke=canvas.locator('polyline');
+  const points=await stroke.getAttribute('points');
+  assert.ok(points);
+
+  await page.locator('#story-suggest').click();
+  await page.locator('.story-idea-card').first().getByRole('button',{name:/Mudar/}).click();
+  assert.equal(await pages.count(),1);
+  assert.equal(await stroke.getAttribute('points'),points);
+  assert.match(await page.locator('#story-status').textContent(),/Ideia pronta no editor/);
+  const saved=await page.evaluate(async()=>await (await import('/storage/store.mjs')).load());
+  assert.equal(saved.storyDraft,null);
+  assert.deepEqual(saved.events,[]);
+  assert.deepEqual(saved.phraseEvents,[]);
+
+  await page.locator('#story-add-page').click();
+  assert.equal(await pages.count(),2);
+  assert.deepEqual(failures,[]);
+ }finally{await browser.close();}
+});
+
 test('first stories create, edit, order, read and save pages offline without learning events',async()=>{
  const {browser,context,page,failures,network}=await setup({viewport:{width:390,height:844}});
  try{

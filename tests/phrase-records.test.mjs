@@ -5,7 +5,7 @@ import {phraseEntries,phraseCompletion,phraseOverview} from '../frontend/phrases
 const read=name=>JSON.parse(readFileSync(new URL('../frontend/phrases/'+name+'.json',import.meta.url)));
 const entries=phraseEntries(read('catalog'),read('continuations'));
 test('phrase completion accepts only catalog identifiers and explicit metadata',()=>{
- assert.equal(entries.length,32);
+ assert.equal(entries.length,35);
  assert.equal(phraseCompletion(entries,'frase-quero-agua',{day:'2026-12-14'}).themeId,'cotidiano');const event=phraseCompletion(entries,'frase-peixe-2',{day:'2026-11-27',modelUsed:true,hintUsed:false,audioRequested:false,freeText:'private',duration:50});
  assert.deepEqual(event,{phraseId:'frase-peixe-2',exampleId:'frase-peixe',themeId:'fundo-do-mar',outcome:'completed',day:'2026-11-27',modelUsed:true,hintUsed:false,audioRequested:false});
  assert.equal(phraseCompletion(entries,'private',{day:'2026-11-27'}),null);assert.equal(phraseCompletion(entries,'frase-peixe',{day:'2026-02-30'}),null);

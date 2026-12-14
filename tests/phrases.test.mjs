@@ -17,6 +17,6 @@ test('a hint describes the first difference without filling or changing the answ
 });
 test('every fixed phrase has a theme, visual reference and complete token round',()=>{
  const words=['fundo-do-mar','astronomia','natureza','frutas'].flatMap(id=>JSON.parse(readFileSync(new URL('../knowledge/vocabulary/'+id+'.json',import.meta.url))).words.map(word=>({...word,themeId:id})));
- assert.equal(new Set(phrases.map(p=>p.id)).size,16);
+ assert.equal(new Set(phrases.map(p=>p.id)).size,19);
  for(const phrase of phrases){assert.ok(phrase.themeId==='cotidiano'?phrase.icon&&phrase.group:words.some(word=>word.id===phrase.wordId&&word.themeId===phrase.themeId));let round=phraseRound(phrase);for(const token of round.tokens)round=addToken(round,token.key);assert.equal(isComplete(round),true);assert.equal(round.tokens.map(t=>t.value).join(' '),phrase.text);}
 });

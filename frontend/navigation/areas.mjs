@@ -11,6 +11,8 @@ export function setupAreas({stopAudio}){
   current=target;
   for(const [id,panel] of Object.entries(panels))panel.hidden=id!==area;
   const single=activities.includes(target);
+  const back=document.getElementById('back-home');
+  back.hidden=target==='inicio';
   document.getElementById('inicio').hidden=single;
   for(const id of activities){
    const panel=document.getElementById(id);
@@ -20,11 +22,12 @@ export function setupAreas({stopAudio}){
     else heading.removeAttribute('aria-level');
    }
   }
-  for(const link of document.querySelectorAll('#bottom-nav a')){if(link.dataset.area===area)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}
+  for(const link of document.querySelectorAll('#bottom-nav a')){if(!single&&link.dataset.area===area)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');}
   const node=document.getElementById(target==='inicio'?'menu-title':
    single&&target!=='atividade'?target:headings[area]);
   if(focus)node.focus({preventScroll:true});
-  node.scrollIntoView({block:'start',behavior:'instant'});
+  const top=back.hidden?node:back;
+  top.scrollIntoView({block:'start',behavior:'instant'});
  }
  document.addEventListener('click',event=>{
   const link=event.target.closest('a[href^="#"]');if(!link||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;

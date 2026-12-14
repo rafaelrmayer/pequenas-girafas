@@ -271,3 +271,16 @@ h2.area-subtitle { font:inherit; font-size:1.25rem; line-height:1.4; font-weight
  .bottom-nav { padding-inline:.2rem; gap:.1rem; }
  .bottom-nav a { padding-inline:0; }
 }
+
+#back-home {
+ display:inline-flex; align-items:center; gap:.45rem; min-height:48px;
+ padding:.4rem .85rem; margin:.5rem 0 1rem; scroll-margin-top:.5rem;
+ font-weight:700; color:var(--ink); background:var(--soft);
+ border:1px solid var(--line); border-radius:1.5rem; text-decoration:none;
+}
+#back-home:hover { text-decoration:underline; }
+#back-home svg, #nav-atividades svg { flex:none; }
+#nav-atividades { gap:.25rem; }
+@media(max-width:380px) {
+ #nav-atividades { flex-direction:column; gap:0; padding-block:.1rem; }
+}

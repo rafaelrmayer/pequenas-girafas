@@ -1942,3 +1942,23 @@ test('Cotidiano works offline in the report preview, filters and printout',async
   assert.deepEqual(failures,[]);
  }finally{await browser.close();}
 });
+
+test('all eleven Cotidiano recordings play offline without device voices',async()=>{
+ const {browser,context,page,failures}=await setup({viewport:{width:390,height:844}});
+ try{
+  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+  await context.setOffline(true);
+  await page.reload();
+  await page.waitForSelector('#experience');
+  await page.evaluate(()=>Object.defineProperty(window,'speechSynthesis',{value:undefined,configurable:true}));
+  await page.selectOption('#phrase-theme','cotidiano');
+  const ids=await page.locator('#phrase-choice option').evaluateAll(options=>options.map(option=>option.value));
+  assert.equal(ids.length,11);
+  for(const id of ids){
+   await page.selectOption('#phrase-choice',id);
+   await page.click('#phrase-listen');
+   await page.waitForFunction(()=>document.querySelector('#phrase-audio-status').textContent==='Leitura concluída.');
+  }
+  assert.deepEqual(failures,[]);
+ }finally{await browser.close();}
+});

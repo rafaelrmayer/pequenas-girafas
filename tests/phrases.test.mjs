@@ -20,3 +20,15 @@ test('every fixed phrase has a theme, visual reference and complete token round'
  assert.equal(new Set(phrases.map(p=>p.id)).size,19);
  for(const phrase of phrases){assert.ok(phrase.themeId==='cotidiano'?(phrase.icon||phrase.image)&&phrase.group:words.some(word=>word.id===phrase.wordId&&word.themeId===phrase.themeId));let round=phraseRound(phrase);for(const token of round.tokens)round=addToken(round,token.key);assert.equal(isComplete(round),true);assert.equal(round.tokens.map(t=>t.value).join(' '),phrase.text);}
 });
+
+test('Cotidiano has eleven distinct pictograms in the offline publication',()=>{
+ const daily=phrases.filter(item=>item.themeId==='cotidiano');
+ const worker=readFileSync(new URL('../frontend/sw.js',import.meta.url),'utf8');
+ assert.equal(daily.length,11);
+ assert.equal(new Set(daily.map(item=>item.image)).size,11);
+ for(const item of daily){
+  assert.equal(item.image,'/assets/cotidiano-'+item.id.slice(6)+'.webp');
+  assert.ok(worker.includes(JSON.stringify(item.image)));
+  assert.equal(readFileSync(new URL('../frontend'+item.image,import.meta.url)).toString('ascii',8,12),'WEBP');
+ }
+});

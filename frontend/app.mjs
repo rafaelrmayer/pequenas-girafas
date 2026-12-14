@@ -454,7 +454,7 @@ function alphabet() {
     const node = button('', () => {letter = value; renderAlphabet();});
     const upper = document.createElement('span'); upper.textContent = value;
     const lower = document.createElement('small'); lower.textContent = ` ${value.toLowerCase()}`;
-    node.append(upper,lower); node.dataset.letter = value; node.setAttribute('aria-label', `Letra ${value}`); $('letters').append(node);
+    node.append(upper,lower); node.dataset.letter = value; node.setAttribute('aria-label', `${value} ${value.toLowerCase()}, maiúscula e minúscula`); $('letters').append(node);
   }
   renderAlphabet();
 }

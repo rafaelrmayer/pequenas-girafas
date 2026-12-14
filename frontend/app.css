@@ -221,3 +221,30 @@ body{padding-bottom:calc(8rem + env(safe-area-inset-bottom,0px))}.bottom-nav{pos
 .free-phrase-card img { width: 3rem; height: 3rem; object-fit: contain; }
 
 .phrase-icon { font-size: clamp(3rem, 12vw, 6rem); line-height: 1.2; text-align: center; }
+
+/* Refluxo com texto ampliado e telas estreitas. */
+h1.area-title { font-size:1.9rem; line-height:1.25; letter-spacing:normal; }
+main { overflow-wrap:anywhere; }
+main :is(select,input,button,summary,.word-select,.settings-grid > *, .recommendations > *) {
+ min-width:0;
+ max-width:100%;
+}
+.word-select { grid-template-columns:minmax(0,1fr); }
+@media (max-width:620px) {
+ h1.area-title { font-size:1.65rem; }
+ .alphabet { grid-template-columns:repeat(auto-fit,minmax(max(44px,2.6rem),1fr)); }
+}
+.report-date-grid > label { min-width:0; max-width:100%; }
+.report-controls fieldset { min-width:0; padding-inline:min(2vw, .75rem); }
+.report-controls .report-date-grid input[type=date] { max-width:min(100%, 260px); padding-inline:.1em; }
+main input[type=number] { width:max(80px,5rem); }
+@media (max-width:620px) {
+ .activity-grid { container-type:inline-size; }
+ @container (max-width:15rem) {
+  .picture-card { grid-template-columns:minmax(0,1fr); position:static; }
+  .picture-card img { max-width:5rem; justify-self:center; }
+  .build-card :is(button,summary,input,select,[tabindex]) { scroll-margin-block-start:1rem; }
+ }
+}
+h2.area-subtitle { font:inherit; font-size:1.25rem; line-height:1.4; font-weight:700; }
+.grownups .area-subtitle { margin-top:1.5rem; }

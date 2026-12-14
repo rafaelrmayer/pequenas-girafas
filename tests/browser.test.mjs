@@ -1962,3 +1962,26 @@ test('all eleven Cotidiano recordings play offline without device voices',async(
   assert.deepEqual(failures,[]);
  }finally{await browser.close();}
 });
+
+test('all areas reflow at narrow widths and expose the visible letter pairs',async()=>{
+ const {browser,page,failures}=await setup({viewport:{width:320,height:844}});
+ try{
+  const letters=page.locator('#letters button');
+  assert.equal(await letters.count(),26);
+  for(const button of await letters.all()){
+   assert.ok((await button.getAttribute('aria-label')).startsWith(await button.textContent()));
+  }
+  for(const [width,size] of [[320,100],[320,200],[390,200]]){
+   await page.setViewportSize({width,height:844});
+   await page.evaluate(percent=>{document.documentElement.style.fontSize=percent+'%';},size);
+   for(const area of ['atividades','historias','apoios','responsaveis']){
+    await page.click('#nav-'+area);
+    if(area==='responsaveis')await page.selectOption('#report-period','range');
+    assert.equal(await page.locator('h1:visible').count(),1);
+    const actual=await page.evaluate(()=>document.documentElement.scrollWidth);
+    assert.ok(actual<=width+1,area+' at '+size+'% needs '+actual+'px on '+width+'px');
+   }
+  }
+  assert.deepEqual(failures,[]);
+ }finally{await browser.close();}
+});

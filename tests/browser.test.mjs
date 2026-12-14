@@ -2018,3 +2018,30 @@ test('activity shortcuts isolate each activity and preserve work offline',async(
   assert.deepEqual(failures,[]);
  }finally{await browser.close();}
 });
+
+test('home links return to the cards from each activity offline',async()=>{
+ const {browser,page,context,failures}=await setup({viewport:{width:320,height:800}});
+ try{
+  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+  await context.setOffline(true);
+  const home=page.getByRole('link',{name:'Início',exact:true});
+  const back=page.getByRole('link',{name:'Voltar ao início',exact:true});
+  for(const id of ['alfabeto','atividade','frases','historias']){
+   assert.equal(await home.getAttribute('aria-current'),'page');
+   assert.ok(await back.isHidden());
+   await page.click('.choices a[href="#'+id+'"]');
+   assert.equal(await home.getAttribute('aria-current'),null);
+   const box=await back.boundingBox();
+   assert.ok(box.y>=0&&box.y+box.height<=800);
+   await back.focus();
+   await page.keyboard.press('Enter');
+   assert.ok(await page.locator('#menu-title').evaluate(el=>el===document.activeElement));
+  }
+  await page.click('.choices a[href="#atividade"]');
+  await page.getByRole('button',{name:'Adicionar P',exact:true}).click();
+  await home.click();
+  assert.ok(await page.isVisible('.choices'));
+  assert.match(await page.innerText('#slots'),/P/);
+  assert.deepEqual(failures,[]);
+ }finally{await browser.close();}
+});

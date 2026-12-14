@@ -1097,7 +1097,7 @@ test('bottom navigation opens separate areas by keyboard, preserves rounds and s
   await page.locator('#nav-responsaveis').click();assert.equal(await page.locator('#responsaveis').isVisible(),true);assert.equal(await page.locator('#configuracoes').isHidden(),true);assert.equal(await page.locator('#adult-title').evaluate(node=>node===document.activeElement),true);
   await page.goBack();assert.equal(await page.locator('#configuracoes').isVisible(),true);await page.goForward();assert.equal(await page.locator('#responsaveis').isVisible(),true);
   await page.locator('#nav-atividades').click();assert.equal(await page.locator('#slots').textContent(),selected);assert.equal(await page.locator('#responsaveis').isHidden(),true);
-  await page.locator('.top a[href="#frases"]').click();assert.equal(await page.locator('#frases').evaluate(node=>node===document.activeElement),true);await page.locator('#phrase-bank button[data-token-key="0"]').click();const phrase=await page.locator('#phrase-slots').textContent();
+  await page.locator('.choices a[href="#frases"]').click();assert.equal(await page.locator('#frases').evaluate(node=>node===document.activeElement),true);await page.locator('#phrase-bank button[data-token-key="0"]').click();const phrase=await page.locator('#phrase-slots').textContent();
   await page.locator('#nav-apoios').click();await page.locator('#nav-atividades').click();assert.equal(await page.locator('#phrase-slots').textContent(),phrase);
   const box=await page.locator('#bottom-nav').boundingBox();assert.ok(box.y>=0&&box.y+box.height<=845);await page.setViewportSize({width:320,height:800});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await page.screenshot({path:'test-results/navegacao-mobile.png',fullPage:true});await page.locator('#bottom-nav').screenshot({path:'test-results/menu-inferior-320.png'});
   await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));await context.setOffline(true);await page.locator('#nav-responsaveis').click();await page.reload();await page.locator('#experience').waitFor({state:'visible'});assert.equal(await page.locator('#responsaveis').isVisible(),true);await page.locator('#nav-apoios').click();assert.equal(await page.locator('#configuracoes').isVisible(),true);assert.deepEqual(failures,[]);
@@ -1982,6 +1982,39 @@ test('all areas reflow at narrow widths and expose the visible letter pairs',asy
     assert.ok(actual<=width+1,area+' at '+size+'% needs '+actual+'px on '+width+'px');
    }
   }
+  assert.deepEqual(failures,[]);
+ }finally{await browser.close();}
+});
+
+test('activity shortcuts isolate each activity and preserve work offline',async()=>{
+ const {browser,context,page,failures}=await setup({viewport:{width:390,height:844}});
+ try{
+  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+  await context.setOffline(true);
+  const choose=id=>page.locator('.choices a[href="#'+id+'"]').click();
+  await choose('atividade');
+  await page.getByRole('button',{name:'Adicionar P',exact:true}).click();
+  const slots=await page.innerText('#slots');
+  assert.ok(await page.isHidden('#frases'));
+  await page.click('#nav-atividades');
+  await choose('frases');
+  await page.click('#phrase-bank button[data-token-key="0"]');
+  assert.ok(await page.isHidden('#atividade'));
+  await page.goBack();
+  await page.waitForSelector('.choices');
+  await choose('alfabeto');
+  assert.ok(await page.isVisible('#letters'));
+  assert.ok(await page.isHidden('#frases'));
+  await page.click('.brand');
+  await choose('historias');
+  await page.waitForSelector('#story-editor');
+  await page.click('#nav-atividades');
+  assert.equal(await page.innerText('#slots'),slots);
+  assert.equal(await page.locator('#phrase-slots button').count(),1);
+  await choose('frases');
+  await page.reload();
+  await page.waitForSelector('#phrase-theme');
+  assert.ok(await page.isHidden('#alfabeto'));
   assert.deepEqual(failures,[]);
  }finally{await browser.close();}
 });

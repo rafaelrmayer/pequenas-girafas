@@ -5,6 +5,7 @@ import {setupStories} from './stories/view.mjs';
 import {setupAreas} from './navigation/areas.mjs';
 import {phraseEntries,phraseOverview} from './phrases/records.mjs';
 import {setupPhrases} from './phrases/view.mjs';
+import {quantity} from './reports/summary.mjs';
 import {setupReport} from './reports/view.mjs';
 import {reviewOverview} from './ai/adaptive-learning/reviews.mjs';
 import {downloadBackup} from './storage/backup.mjs';
@@ -32,7 +33,7 @@ function summary() {
   report?.invalidate();
   $('storage-status').textContent = storageOK ? 'Os registros ficam somente neste navegador.' : 'Armazenamento indisponível. As descobertas desta sessão ficarão apenas na memória; não foram salvas.';
   $('phrase-progress').replaceChildren();
-  for(const row of phraseOverview(phraseCatalog,state.phraseEvents||[])){const li=document.createElement('li');li.textContent=`${row.text}: ${row.total} conclusões; ${row.withSupport} com modelo ou pista; ${row.withoutSupport} sem modelo/pista registrados; ${row.unknownSupport} com apoio não informado. Modelo: ${row.model}; pistas: ${row.hints}; áudio solicitado antes da conclusão: ${row.audio}; áudio não informado: ${row.unknownAudio}.`; $('phrase-progress').append(li);}
+  for(const row of phraseOverview(phraseCatalog,state.phraseEvents||[])){const li=document.createElement('li');li.textContent=`${row.text}: ${quantity(row.total,'conclusão','conclusões')}; ${row.withSupport} com modelo ou pista; ${row.withoutSupport} sem modelo/pista registrados; ${row.unknownSupport} com apoio não informado. Modelo: ${row.model}; pistas: ${row.hints}; áudio solicitado antes da conclusão: ${row.audio}; áudio não informado: ${row.unknownAudio}.`; $('phrase-progress').append(li);}
   if(!$('phrase-progress').children.length){const li=document.createElement('li');li.textContent='Ainda não há frases concluídas registradas.';$('phrase-progress').append(li);}
   $('progress').replaceChildren();
   for (const item of fullCatalog.words) {
@@ -41,10 +42,10 @@ function summary() {
     if (!events.length) continue;
     const li = document.createElement('li');
     const parts=[];
-    if(builds.length) parts.push(`${builds.length} construções; ${builds.filter(e=>e.support==='assisted').length} com apoio visual ou pista`);
+    if(builds.length) parts.push(`${quantity(builds.length,'construção','construções')}; ${builds.filter(e=>e.support==='assisted').length} com apoio visual ou pista`);
     for(const type of ['missing','match']) {
       const count=events.filter(e=>e.activity===type).length;
-      if(count) parts.push(`${ACTIVITIES[type]}: ${count} conclusões`);
+      if(count) parts.push(`${ACTIVITIES[type]}: ${quantity(count,'conclusão','conclusões')}`);
     }
     li.textContent = `${item.text}: ${parts.join(' · ')}. Registro de exploração, sem conclusão sobre domínio.`;
     $('progress').append(li);

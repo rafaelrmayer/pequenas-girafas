@@ -33,7 +33,7 @@ test('PEIXE with duplicate letters, hint, persistence, backup and explicit delet
     await construct(page,'PEIXE');
     assert.match(await page.locator('#feedback').innerText(),/Você construiu PEIXE/);
     await page.reload(); await page.locator('#experience').waitFor({state:'visible'});
-    assert.match(await page.locator('#progress').textContent(),/PEIXE: 1 construções/);
+    assert.match(await page.locator('#progress').textContent(),/PEIXE: 1 construção/);
     await inArea(page,'responsaveis',()=>page.locator('#adult-title').click());
     const download = page.waitForEvent('download'); await inArea(page,'responsaveis',()=>page.locator('#export').click());
     assert.equal((await download).suggestedFilename(),'pequenas-girafas-copia-local.json');
@@ -102,7 +102,7 @@ test('keyboard and hint are sufficient; settings, accent and mobile layout', asy
     }
     await inArea(page,'atividades',()=>page.locator('#check').focus()); await page.keyboard.press('Enter');
     await page.locator('#repeat').waitFor({state:'visible'});
-    assert.match(await page.locator('#progress').textContent(),/ÁGUA: 1 construções; 1 com apoio/);
+    assert.match(await page.locator('#progress').textContent(),/ÁGUA: 1 construção; 1 com apoio/);
     await go(page,'apoios');
     for (const id of ['dark', 'reduced', 'lowercase']) {
       const setting = page.locator(`#${id}`);
@@ -244,7 +244,7 @@ test('an incomplete first cache can retry and an incompatible update leaves the 
     await page.reload();
     await page.locator('#experience').waitFor({state:'visible'});
     await construct(page,'PEIXE');
-    assert.match(await page.locator('#progress').textContent(),/PEIXE: 1 construções/);
+    assert.match(await page.locator('#progress').textContent(),/PEIXE: 1 construção/);
   }finally{
     await browser?.close();
     await new Promise(resolve=>proxy.close(resolve));
@@ -347,7 +347,7 @@ test('association and missing-letter activities remain freely selectable, keyboa
     await inArea(page,'atividades',()=>page.locator('#match-options button').filter({hasText:'PEIXE'}).focus()); await page.keyboard.press('Enter');
     await inArea(page,'atividades',()=>page.locator('#check').click());await page.locator('#repeat').waitFor({state:'visible'});
     assert.match(await page.locator('#progress').textContent(),/Associar imagem e palavra: 1/);
-    assert.ok(!(await page.locator('#progress').textContent()).includes('1 construções'));
+    assert.ok(!(await page.locator('#progress').textContent()).includes('1 construção'));
     const missing = page.locator('input[name="activity"][value="missing"]');
     await missing.press('Space');
     assert.equal(await missing.isChecked(), true);
@@ -941,7 +941,7 @@ test('local report filters offline records, prints a checked snapshot and blocks
   const records=()=>page.evaluate(async()=>JSON.stringify((await (await import('/storage/store.mjs')).load()).events));const before=await records();
   await inArea(page,'responsaveis',()=>page.locator('#report-theme').selectOption('frutas'));await inArea(page,'responsaveis',()=>page.locator('#report-period').selectOption('range'));await inArea(page,'responsaveis',()=>page.locator('#report-from').fill(dates.today));await inArea(page,'responsaveis',()=>page.locator('#report-to').fill(dates.today));
   await inArea(page,'responsaveis',()=>page.locator('#generate-report').focus());await page.keyboard.press('Enter');await page.locator('#report-preview').waitFor({state:'visible'});
-  assert.match(await page.locator('#report-preview').textContent(),/2 conclusões datadas/);assert.match(await page.locator('#report-preview').textContent(),/1 conclusões sem data/);
+  assert.match(await page.locator('#report-preview').textContent(),/2 conclusões datadas/);assert.match(await page.locator('#report-preview').textContent(),/1 conclusão sem data/);
   assert.equal(await page.locator('#report-preview .report-row').count(),3);assert.match(await page.locator('#report-preview').textContent(),/PÊSSEGO/);assert.doesNotMatch(await page.locator('#report-preview').textContent(),/private-session/);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   await page.screenshot({path:'test-results/relatorio-mobile.png',fullPage:true});
@@ -1072,7 +1072,7 @@ test('quota exhaustion keeps a word completion in memory without replacing saved
   assert.equal(persisted,1);
   await page.reload();
   await page.locator('#experience').waitFor({state:'visible'});
-  assert.match(await page.locator('#progress').textContent(),/PEIXE: 1 construções/);
+  assert.match(await page.locator('#progress').textContent(),/PEIXE: 1 construção/);
   assert.deepEqual(failures,[]);
  }finally{await browser.close();}
 });
@@ -1110,7 +1110,7 @@ test('report keeps phrase evidence separate, filters both histories and rejects 
   const today=await page.evaluate(async()=>{const store=await import('/storage/store.mjs');const {localDay}=await import('/ai/adaptive-learning/engine.mjs');const day=localDay();await store.mutate(state=>({...state,events:[{wordId:'maca',activity:'build',outcome:'completed',day,support:'independent'}],phraseEvents:[{phraseId:'frase-maca-2',outcome:'completed',day,modelUsed:true,hintUsed:false,audioRequested:true},{phraseId:'frase-pera',outcome:'completed'}]}));return day;});
   await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));await context.setOffline(true);await page.reload();await page.locator('#experience').waitFor({state:'visible'});await page.locator('#nav-responsaveis').click();
   await page.locator('#report-theme').selectOption('frutas');await page.locator('#report-period').selectOption('range');await page.locator('#report-from').fill(today);await page.locator('#report-to').fill(today);await page.locator('#generate-report').click();await page.locator('#report-preview').waitFor({state:'visible'});
-  assert.equal(await page.locator('#report-preview .report-row').count(),1);assert.equal(await page.locator('#report-preview .report-phrase-row').count(),2);assert.match(await page.locator('#report-preview').textContent(),/A MAÇÃ TEM SEMENTES/);assert.match(await page.locator('#report-preview').textContent(),/Frases: 1 conclusões datadas/);
+  assert.equal(await page.locator('#report-preview .report-row').count(),1);assert.equal(await page.locator('#report-preview .report-phrase-row').count(),2);assert.match(await page.locator('#report-preview').textContent(),/A MAÇÃ TEM SEMENTES/);assert.match(await page.locator('#report-preview').textContent(),/Frases: 1 conclusão datada/);
   await page.evaluate(()=>{window.print=()=>{window.printed=document.querySelector('#report-print-root').textContent;};});await page.locator('#print-report').click();await page.waitForFunction(()=>Boolean(window.printed));assert.match(await page.evaluate(()=>window.printed),/A MAÇÃ TEM SEMENTES/);await page.emulateMedia({media:'print'});assert.equal(await page.locator('#bottom-nav').isHidden(),true);assert.equal(await page.locator('main').isHidden(),true);await page.locator('#report-print-root').screenshot({path:'test-results/relatorio-impressao.png'});await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));await page.emulateMedia({media:'screen'});
   await page.locator('#report-undated').uncheck();await page.locator('#generate-report').click();await page.locator('#report-preview').waitFor({state:'visible'});assert.equal(await page.locator('#report-preview .report-phrase-row').count(),1);await page.locator('#report-preview').screenshot({path:'test-results/relatorio-palavras-frases.png'});
   await page.evaluate(async()=>{window.printed=null;const store=await import('/storage/store.mjs');await store.mutate(state=>({...state,phraseEvents:[]}));});await page.locator('#print-report').click();await page.waitForFunction(()=>document.querySelector('#report-preview').hidden);assert.equal(await page.evaluate(()=>window.printed),null);
@@ -1902,4 +1902,43 @@ test('direct image changes work offline with personalization off and no learning
     assert.deepEqual(state.events,[]);
     assert.deepEqual(failures,[]);
   } finally {await browser.close();}
+});
+
+test('Cotidiano works offline in the report preview, filters and printout',async()=>{
+ const {browser,context,page,failures}=await setup({viewport:{width:390,height:844}});
+ try{
+  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+  await page.evaluate(async()=>{
+   const {mutate}=await import('/storage/store.mjs');
+   const {localDay}=await import('/ai/adaptive-learning/engine.mjs');
+   const day=localDay();
+   await mutate(state=>({...state,
+    events:[{wordId:'peixe',activity:'build',outcome:'completed',day}],
+    phraseEvents:['frase-me-ajuda','frase-peixe'].map(phraseId=>({phraseId,day,outcome:'completed'}))
+   }));
+  });
+  await context.setOffline(true);
+  await page.reload();
+  await go(page,'responsaveis');
+  assert.match(await page.innerText('#phrase-progress'),/ME AJUDA: 1 conclusão/);
+  assert.equal(await page.locator('#theme option[value="cotidiano"]').count(),0);
+  for(const [theme,count] of [['all',2],['cotidiano',1]]){
+   await page.selectOption('#report-theme',theme);
+   await page.click('#generate-report');
+   await page.waitForSelector('#report-preview');
+   assert.equal(await page.locator('#report-preview .report-phrase-row').count(),count);
+   const preview=await page.innerText('#report-preview');
+   assert.match(preview,/ME AJUDA/);
+   assert.match(preview,/Cotidiano/);
+   assert.doesNotMatch(preview,/Tema não informado/);
+  }
+  assert.equal(await page.locator('#report-preview .report-row').count(),0);
+  await page.evaluate(()=>{window.print=()=>{window.printed=document.querySelector('#report-print-root').textContent;};});
+  await page.click('#print-report');
+  await page.waitForFunction(()=>Boolean(window.printed));
+  const printed=await page.evaluate(()=>window.printed);
+  assert.match(printed,/ME AJUDA/);
+  assert.doesNotMatch(printed,/PEIXE|Tema não informado/);
+  assert.deepEqual(failures,[]);
+ }finally{await browser.close();}
 });

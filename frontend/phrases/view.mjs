@@ -37,8 +37,9 @@ export function setupPhrases({catalog,phrases,continuations,settings,events,reco
   el('phrase-action').replaceChildren(...(group?.actions??[]).map(item=>new Option(item.label,item.id)));actionChanged();
   const image=el('phrase-image'), icon=el('phrase-icon');
   const word=catalog.words.find(item=>item.id===phrase.wordId);
-  image.hidden=!word;icon.hidden=!phrase.icon;icon.textContent=phrase.icon??'';
-  if(word){image.src=word.image;image.alt='Imagem de referência: '+word.text+'. A imagem não representa toda a ação da frase.';}
+  image.hidden=!(word||phrase.image);icon.hidden=!phrase.icon;icon.textContent=phrase.icon??'';
+  if(phrase.image){image.src=phrase.image;image.alt='';}
+  else if(word){image.src=word.image;image.alt='Imagem de referência: '+word.text+'. A imagem não representa toda a ação da frase.';}
   restart();
  }
  function advice(){return recommendPhrases({entries,events:events(),phraseId:phrase.id,settings:settings(),today:localDay()});}

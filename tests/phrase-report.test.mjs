@@ -21,3 +21,15 @@ test('future, unknown and word events cannot become phrase evidence',()=>{
 test('phrase reports use the same date and theme validation as word reports',()=>{
  assert.throws(()=>report([],{period:'range',from:'2026-11-28',to:'2026-11-27'}));assert.throws(()=>report([],{themeId:'unknown'}));assert.equal(report([]).datedRows.length,0);
 });
+
+test('Cotidiano filters all eleven daily phrases and preserves unrelated themes',()=>{
+ const daily=entries.filter(entry=>entry.themeId==='cotidiano');
+ const events=[...daily.map(entry=>event(entry.id,'2026-11-27')),event('frase-peixe','2026-11-27')];
+ const result=report(events,{themeId:'cotidiano'});
+ assert.equal(result.theme,'Cotidiano');
+ assert.equal(result.datedCount,11);
+ assert.deepEqual(result.datedRows.map(row=>row.id).sort(),daily.map(entry=>entry.id).sort());
+ assert.equal(report(events,{themeId:'fundo-do-mar'}).datedCount,1);
+ assert.equal(report(events).datedCount,12);
+ assert.equal(catalog.themes.length,2);
+});

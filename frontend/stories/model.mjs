@@ -10,7 +10,7 @@ export function pageNarration(page,config){
 }
 export function storyConfig(catalog,entries){
  const ids=[...new Set(entries.map(entry=>entry.wordId))];
- return {figures:catalog.words,characters:catalog.words.filter(word=>ids.includes(word.id)),scenes:catalog.words.filter(word=>['mar','praia','ceu','planeta','jardim','arvore'].includes(word.id)),phrases:entries,themes:catalog.themes};
+ return {figures:catalog.words,characters:catalog.words.filter(word=>ids.includes(word.id)),scenes:catalog.words.filter(word=>['mar','praia','ceu','planeta','jardim','arvore'].includes(word.id)),phrases:entries.filter(entry=>entry.wordId),themes:catalog.themes};
 }
 export function normalizePage(value,config){
  if(!value||!config.characters.some(item=>item.id===value.characterId)||!config.scenes.some(item=>item.id===value.sceneId)||(value.phraseId!==null&&!config.phrases.some(item=>item.id===value.phraseId&&item.wordId===value.characterId)))return null;

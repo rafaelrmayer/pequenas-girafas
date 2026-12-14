@@ -35,7 +35,12 @@ export function setupPhrases({catalog,phrases,continuations,settings,events,reco
   basePhrase=phrases.find(item=>item.id===el('phrase-choice').value);phrase=basePhrase;group=continuationGroup(continuations,basePhrase.id);
   el('phrase-continuations').hidden=!group;el('phrase-continuations').open=false;
   el('phrase-action').replaceChildren(...(group?.actions??[]).map(item=>new Option(item.label,item.id)));actionChanged();
-  const word=catalog.words.find(item=>item.id===phrase.wordId);el('phrase-image').src=word.image;el('phrase-image').alt='Imagem de referência: '+word.text+'. A imagem não representa toda a ação da frase.';restart();
+  const image=el('phrase-image'), icon=el('phrase-icon');
+  const word=catalog.words.find(item=>item.id===phrase.wordId);
+  image.hidden=!(word||phrase.image);icon.hidden=!phrase.icon;icon.textContent=phrase.icon??'';
+  if(phrase.image){image.src=phrase.image;image.alt='';}
+  else if(word){image.src=word.image;image.alt='Imagem de referência: '+word.text+'. A imagem não representa toda a ação da frase.';}
+  restart();
  }
  function advice(){return recommendPhrases({entries,events:events(),phraseId:phrase.id,settings:settings(),today:localDay()});}
  function markAdviceModel(){if(!recorded&&el('phrase-advice-details').open&&[...el('phrase-advice-list').children].some(node=>node.dataset.phraseId===phrase.id))modelUsed=true;}
@@ -43,8 +48,10 @@ export function setupPhrases({catalog,phrases,continuations,settings,events,reco
   if(busy||isBusy())return;const target=entries.find(entry=>entry.id===item.phraseId);if(!target)return;
   const base=phrases.find(entry=>entry.id===target.exampleId);if(!base)return;
   el('phrase-theme').value=target.themeId;theme();el('phrase-choice').value=base.id;choose();
-  const action=group.actions.find(action=>action.complements.some(choice=>choice.audioId===target.id));if(!action)return;
-  el('phrase-action').value=action.id;actionChanged();el('phrase-complement').value=target.id;phrase=target;restart();
+  if(target.id!==base.id){
+   const action=group?.actions.find(action=>action.complements.some(choice=>choice.audioId===target.id));if(!action)return;
+   el('phrase-action').value=action.id;actionChanged();el('phrase-complement').value=target.id;phrase=target;restart();
+  }
   modelUsed=true;el('phrase-show-model').checked=true;el('phrase-model').hidden=false;
   announce('Sugestão escolhida. Os cartões foram reiniciados e o modelo está disponível. Você pode escondê-lo ou escolher outra frase.');el('phrase-bank').querySelector('button')?.focus();
  }
@@ -61,9 +68,23 @@ export function setupPhrases({catalog,phrases,continuations,settings,events,reco
   }
   el('phrase-advice-status').textContent='Até duas opções do tema atual, com base somente nos registros de frases. São escolhas opcionais, sem avaliação de capacidade.';markAdviceModel();
  }
- function theme(){const options=phrases.filter(item=>item.themeId===el('phrase-theme').value);el('phrase-choice').replaceChildren(...options.map((item,index)=>new Option('Exemplo '+(index+1)+' · '+catalog.words.find(word=>word.id===item.wordId).text,item.id)));choose();}
- function playPhrase(){speak(phrase.text,settings().volume,audioStatus,'/assets/audio/'+phrase.id+'.mp3');}
- el('phrase-theme').replaceChildren(...catalog.themes.map(item=>new Option(item.label,item.id)));theme();
+ function theme(){
+  const options=phrases.filter(item=>item.themeId===el('phrase-theme').value);
+  const select=el('phrase-choice');
+  select.replaceChildren();
+  if(options[0]?.group){
+   for(const label of new Set(options.map(item=>item.group))){
+    const group=document.createElement('optgroup');group.label=label;
+    group.append(...options.filter(item=>item.group===label).map(item=>new Option(item.text,item.id)));
+    select.append(group);
+   }
+  }else{
+   select.append(...options.map((item,index)=>new Option('Exemplo '+(index+1)+' · '+catalog.words.find(word=>word.id===item.wordId).text,item.id)));
+  }
+  choose();
+ }
+ function playPhrase(){speak(phrase.text,settings().volume,audioStatus,phrase.wordId?'/assets/audio/'+phrase.id+'.mp3':undefined);}
+ el('phrase-theme').replaceChildren(...catalog.themes.map(item=>new Option(item.label,item.id)),new Option('Cotidiano','cotidiano'));theme();
  el('phrase-theme').addEventListener('change',theme);el('phrase-choice').addEventListener('change',choose);
  el('phrase-next').addEventListener('click',()=>{const select=el('phrase-choice');select.selectedIndex=(select.selectedIndex+1)%select.options.length;choose();el('phrase-choice').focus();});
  el('phrase-reset').addEventListener('click',()=>{restart();el('phrase-bank').querySelector('button')?.focus();});
@@ -97,7 +118,7 @@ export function setupPhrases({catalog,phrases,continuations,settings,events,reco
  });
  el('phrase-story').addEventListener('click',()=>{
   if(!completed||busy||isBusy())return;
-  const feedback=useInStory(phrase.text,phrase.id);
+  const feedback=useInStory(phrase.text,phrase.wordId?phrase.id:undefined);
   if(feedback)announce(feedback);
  });
  el('phrase-listen').addEventListener('click',()=>{if(!recorded)audioRequested=true;playPhrase();});el('phrase-stop').addEventListener('click',()=>{stop();audioStatus('Leitura interrompida.');});

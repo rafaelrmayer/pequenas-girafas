@@ -105,7 +105,7 @@ export function setupFreePhrase({catalog, entries, settings, useInStory}) {
   });
   listen.addEventListener('click', () => {
     const text = phraseText();
-    const recorded = entries.find(entry => entry.text.toLocaleLowerCase('pt-BR') + '.' === text.toLocaleLowerCase('pt-BR'));
+    const recorded = entries.find(entry => entry.wordId && entry.text.toLocaleLowerCase('pt-BR') + '.' === text.toLocaleLowerCase('pt-BR'));
     const source = recorded ? `/assets/audio/${recorded.id}.mp3` : undefined;
     speak(text, settings().volume, announce, source);
   });

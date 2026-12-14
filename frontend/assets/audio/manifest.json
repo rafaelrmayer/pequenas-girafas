@@ -449,6 +449,72 @@
       "text": "a pera tem sementes.",
       "file": "frase-pera-2.mp3",
       "sha256": "296f5bcd9ad0e81e8afec19c92992bf047e74595cbf62e2dc11cf2247adcb442"
+    },
+    {
+      "id": "frase-quero-agua",
+      "text": "quero água.",
+      "file": "frase-quero-agua.mp3",
+      "sha256": "b4dccba04a1e64cacb196c26f346dd780a045bc021efabaf989c93e589b6c3a3"
+    },
+    {
+      "id": "frase-quero-brincar",
+      "text": "quero brincar.",
+      "file": "frase-quero-brincar.mp3",
+      "sha256": "68f5ad60e5cde0a5344b7f85fad11e3deb998825a0c2b5c9419c629301b2df0e"
+    },
+    {
+      "id": "frase-quero-mais",
+      "text": "quero mais.",
+      "file": "frase-quero-mais.mp3",
+      "sha256": "7363b3dff51203e74ea377e246387fa21f90b66aebd05e96a832c1c684ab02b1"
+    },
+    {
+      "id": "frase-me-ajuda",
+      "text": "me ajuda.",
+      "file": "frase-me-ajuda.mp3",
+      "sha256": "20b11f9f9f891ccdf0371aceef69999271c189bc2cec52ba1ab8e2b2a26483a0"
+    },
+    {
+      "id": "frase-nao-quero",
+      "text": "não quero.",
+      "file": "frase-nao-quero.mp3",
+      "sha256": "8d3c777cf3dc2f90e8e0419541cd03a3d0afcd7736f73642cecd9851e0ee5cd7"
+    },
+    {
+      "id": "frase-estou-feliz",
+      "text": "estou feliz.",
+      "file": "frase-estou-feliz.mp3",
+      "sha256": "22a405259d8814553057a0459b960f08c6d568d7a76f5033176ce7e8be9fb245"
+    },
+    {
+      "id": "frase-to-triste",
+      "text": "tô triste.",
+      "file": "frase-to-triste.mp3",
+      "sha256": "c22b00a573a09656e8249edd8d142b0f525728f9940b33bd009d75a504af8fc7"
+    },
+    {
+      "id": "frase-to-com-medo",
+      "text": "tô com medo.",
+      "file": "frase-to-com-medo.mp3",
+      "sha256": "a6c680f37d272eef7b02d12d1147ac7372566a7307ac3b46280e2d8bf986d362"
+    },
+    {
+      "id": "frase-to-com-fome",
+      "text": "tô com fome.",
+      "file": "frase-to-com-fome.mp3",
+      "sha256": "ef6b01a394cb08257c9ee9c52cd9b70e780a9c2b54cd23749ade593c935274dd"
+    },
+    {
+      "id": "frase-preciso-ir-no-banheiro",
+      "text": "preciso ir no banheiro.",
+      "file": "frase-preciso-ir-no-banheiro.mp3",
+      "sha256": "0cb0a093a9282001d2ecd167f0be81a254e85db412781c41dbe8a3cbd1b1d4a1"
+    },
+    {
+      "id": "frase-muito-barulho",
+      "text": "muito barulho.",
+      "file": "frase-muito-barulho.mp3",
+      "sha256": "9b64bebc8c970996544594147663685d0cba720245572924500db0240d5ad260"
     }
   ]
 }

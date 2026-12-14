@@ -113,3 +113,21 @@ test('a second recording starts only after the first finishes without interrupti
     delete globalThis.Audio;
   }
 });
+
+test('all shipped recordings pass the local audio allowlist',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const manifest=JSON.parse(readFileSync(new URL('../frontend/assets/audio/manifest.json',import.meta.url)));
+ const played=[];
+ globalThis.Audio=class{
+  constructor(src){this.src=src;}
+  play(){played.push(this.src);}
+  pause(){}
+ };
+ try{
+  for(const {text,file} of manifest.entries){
+   const src='/assets/audio/'+file;
+   speak(text,.5,()=>{},src);
+   assert.equal(played.at(-1),src);
+  }
+ }finally{stop();delete globalThis.Audio;}
+});

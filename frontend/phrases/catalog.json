@@ -6,5 +6,16 @@
  {"id":"frase-flor","themeId":"natureza","text":"A FLOR ESTÁ NO JARDIM","wordId":"flor"},
  {"id":"frase-arvore","themeId":"natureza","text":"A ÁRVORE TEM FOLHAS","wordId":"arvore"},
  {"id":"frase-maca","themeId":"frutas","text":"A MAÇÃ É UMA FRUTA","wordId":"maca"},
- {"id":"frase-pera","themeId":"frutas","text":"A PERA É UMA FRUTA","wordId":"pera"}
+ {"id":"frase-pera","themeId":"frutas","text":"A PERA É UMA FRUTA","wordId":"pera"},
+ {"id":"frase-quero-agua","themeId":"cotidiano","text":"QUERO ÁGUA","icon":"💧","group":"Pedir e escolher"},
+ {"id":"frase-quero-brincar","themeId":"cotidiano","text":"QUERO BRINCAR","icon":"🧸","group":"Pedir e escolher"},
+ {"id":"frase-quero-mais","themeId":"cotidiano","text":"QUERO MAIS","icon":"➕","group":"Pedir e escolher"},
+ {"id":"frase-me-ajuda","themeId":"cotidiano","text":"ME AJUDA","image":"/assets/cotidiano-me-ajuda.webp","group":"Pedir ajuda ou recusar"},
+ {"id":"frase-nao-quero","themeId":"cotidiano","text":"NÃO QUERO","icon":"✋","group":"Pedir ajuda ou recusar"},
+ {"id":"frase-estou-feliz","themeId":"cotidiano","text":"ESTOU FELIZ","icon":"😊","group":"Expressar como se sente"},
+ {"id":"frase-to-triste","themeId":"cotidiano","text":"TÔ TRISTE","icon":"😢","group":"Expressar como se sente"},
+ {"id":"frase-to-com-medo","themeId":"cotidiano","text":"TÔ COM MEDO","icon":"😟","group":"Expressar como se sente"},
+ {"id":"frase-to-com-fome","themeId":"cotidiano","text":"TÔ COM FOME","icon":"🍽️","group":"Pedir e escolher"},
+ {"id":"frase-preciso-ir-no-banheiro","themeId":"cotidiano","text":"PRECISO IR NO BANHEIRO","icon":"🚻","group":"Pedir e escolher"},
+ {"id":"frase-muito-barulho","themeId":"cotidiano","text":"MUITO BARULHO","image":"/assets/cotidiano-muito-barulho.webp","group":"Expressar como se sente"}
 ]

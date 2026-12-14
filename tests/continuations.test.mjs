@@ -7,7 +7,7 @@ const read=name=>JSON.parse(readFileSync(new URL('../frontend/phrases/'+name+'.j
 const bases=read('catalog'),groups=read('continuations');
 test('continuations preserve every original example and offer only complete curated relations',()=>{
  const ids=new Set();assert.equal(groups.length,8);
- for(const base of bases){const group=continuationGroup(groups,base.id);assert.equal(group.actions.length,2);assert.equal(group.actions[0].complements[0].text,base.text);assert.equal(group.actions[0].complements[0].audioId,base.id);
+ for(const base of bases.filter(item=>item.wordId)){const group=continuationGroup(groups,base.id);assert.equal(group.actions.length,2);assert.equal(group.actions[0].complements[0].text,base.text);assert.equal(group.actions[0].complements[0].audioId,base.id);
   for(const action of group.actions)for(const choice of action.complements){assert.equal(ids.has(choice.audioId),false);ids.add(choice.audioId);const phrase=continuationPhrase(base,group,action.id,choice.id);assert.equal(phrase.wordId,base.wordId);assert.equal(phrase.themeId,base.themeId);assert.ok(phrase.text.startsWith(group.subject+' '+action.label));let round=phraseRound(phrase);for(const token of round.tokens)round=addToken(round,token.key);assert.equal(isComplete(round),true);}
  }assert.equal(ids.size,24);
 });

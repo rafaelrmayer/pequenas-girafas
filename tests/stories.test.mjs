@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {phraseEntries} from '../frontend/phrases/records.mjs';
-import {MAX_PAGES,storyConfig,normalizePage,normalizeStory,putPage,movePage,removePage,suggestNextScenes} from '../frontend/stories/model.mjs';
+import {pageNarration,MAX_PAGES,storyConfig,normalizePage,normalizeStory,putPage,movePage,removePage,suggestNextScenes} from '../frontend/stories/model.mjs';
 const read=path=>JSON.parse(readFileSync(new URL('../'+path,import.meta.url)));
 const themes=['fundo-do-mar','astronomia','natureza','frutas'].map(id=>read('knowledge/vocabulary/'+id+'.json'));
 const catalog={themes:themes.map(item=>item.theme),words:themes.flatMap(item=>item.words.map(word=>({...word,themeId:item.theme.id})))};
@@ -51,4 +51,16 @@ test('scene ideas use the current theme and avoid repeating the same character a
  assert.deepEqual(pages,[page]);
  assert.deepEqual(suggestNextScenes([],config,relations),[]);
  assert.deepEqual(suggestNextScenes(Array(MAX_PAGES).fill(page),config,relations),[]);
+});
+
+test('daily phrases retain offline audio in stories without turning custom text into URLs',()=>{
+ const daily=read('frontend/phrases/catalog.json').filter(item=>item.themeId==='cotidiano');
+ assert.equal(daily.length,11);
+ const worker=readFileSync(new URL('../frontend/sw.js',import.meta.url),'utf8');
+ for(const {id,text} of daily){
+  const source='/assets/audio/'+id+'.mp3';
+  assert.deepEqual(pageNarration({freePhrase:text},config),{text,source});
+  assert.ok(worker.includes(JSON.stringify(source)));
+ }
+ assert.deepEqual(pageNarration({freePhrase:'QUERO ÁGUA AGORA'},config),{text:'QUERO ÁGUA AGORA'});
 });

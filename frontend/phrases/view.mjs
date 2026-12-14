@@ -83,7 +83,7 @@ export function setupPhrases({catalog,phrases,continuations,settings,events,reco
   }
   choose();
  }
- function playPhrase(){speak(phrase.text,settings().volume,audioStatus,phrase.wordId?'/assets/audio/'+phrase.id+'.mp3':undefined);}
+ function playPhrase(){speak(phrase.text,settings().volume,audioStatus,'/assets/audio/'+phrase.id+'.mp3');}
  el('phrase-theme').replaceChildren(...catalog.themes.map(item=>new Option(item.label,item.id)),new Option('Cotidiano','cotidiano'));theme();
  el('phrase-theme').addEventListener('change',theme);el('phrase-choice').addEventListener('change',choose);
  el('phrase-next').addEventListener('click',()=>{const select=el('phrase-choice');select.selectedIndex=(select.selectedIndex+1)%select.options.length;choose();el('phrase-choice').focus();});

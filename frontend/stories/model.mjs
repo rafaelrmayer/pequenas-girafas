@@ -4,13 +4,17 @@ export const MAX_PAGES=6;
 export const MAX_STORY_PHRASE_LENGTH=500;
 
 export function pageNarration(page,config){
- if(page?.freePhrase) return {text:page.freePhrase};
+ if(page?.freePhrase){
+  const text=page.freePhrase;
+  const recording=config.dailyPhrases?.find(item=>item.text===text);
+  return recording?{text,source:'/assets/audio/'+recording.id+'.mp3'}:{text};
+ }
  const phrase=config.phrases.find(item=>item.id===page?.phraseId);
  return phrase?{text:phrase.text+'.',source:'/assets/audio/'+phrase.id+'.mp3'}:null;
 }
 export function storyConfig(catalog,entries){
  const ids=[...new Set(entries.map(entry=>entry.wordId))];
- return {figures:catalog.words,characters:catalog.words.filter(word=>ids.includes(word.id)),scenes:catalog.words.filter(word=>['mar','praia','ceu','planeta','jardim','arvore'].includes(word.id)),phrases:entries.filter(entry=>entry.wordId),themes:catalog.themes};
+ return {dailyPhrases:entries.filter(entry=>entry.themeId==='cotidiano'),figures:catalog.words,characters:catalog.words.filter(word=>ids.includes(word.id)),scenes:catalog.words.filter(word=>['mar','praia','ceu','planeta','jardim','arvore'].includes(word.id)),phrases:entries.filter(entry=>entry.wordId),themes:catalog.themes};
 }
 export function normalizePage(value,config){
  if(!value||!config.characters.some(item=>item.id===value.characterId)||!config.scenes.some(item=>item.id===value.sceneId)||(value.phraseId!==null&&!config.phrases.some(item=>item.id===value.phraseId&&item.wordId===value.characterId)))return null;

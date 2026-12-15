@@ -42,7 +42,7 @@ Os experimentos usam exemplos editoriais e dados sintéticos, sem ler o históri
 - **Dados no dispositivo.** Histórico, preferências e histórias salvas ficam no perfil do navegador. O uso dispensa conta e cadastro. O app serve o catálogo público e mantém os registros de aprendizagem no dispositivo.
 - **Uso sem conexão.** Abra a demonstração com internet e aguarde o aviso de disponibilidade offline. Depois, as atividades, o catálogo e os áudios empacotados podem ser usados sem conexão nesse navegador.
 
-A avaliação de acessibilidade e os critérios pedagógicos fazem parte da homologação. [Acessibilidade](https://github.com/rafaelrmayer/pequenas-girafas/blob/develop/ACCESSIBILITY.md) · [Privacidade](https://github.com/rafaelrmayer/pequenas-girafas/blob/develop/PRIVACY.md) · [Matriz de homologação](https://github.com/rafaelrmayer/pequenas-girafas/blob/develop/docs/HOMOLOGACAO-MVP.md)
+A avaliação de acessibilidade e os critérios pedagógicos fazem parte da homologação. [Acessibilidade](./ACCESSIBILITY.md) · [Privacidade](./PRIVACY.md) · [Matriz de homologação](./docs/HOMOLOGACAO-MVP.md)
 
 ## Executar e testar
 
@@ -61,6 +61,6 @@ No PowerShell, ative o ambiente com `.venv\Scripts\Activate.ps1`. Abra [localhos
 
 A aplicação web usa JavaScript, IndexedDB e Service Worker. O FastAPI serve a interface, a mídia, o catálogo e as regras públicas. Para testes, instale `requirements-dev.txt` e rode `python -m pytest -q`. Com Node.js 24, rode `npm ci` e `npm test`. A [CI](https://github.com/rafaelrmayer/pequenas-girafas/actions) também executa os percursos no Chromium e no Firefox.
 
-[Arquitetura](https://github.com/rafaelrmayer/pequenas-girafas/blob/develop/ARCHITECTURE.md) · [Motor adaptativo](https://github.com/rafaelrmayer/pequenas-girafas/blob/develop/AI_DESIGN.md) · [Licença PolyForm Noncommercial 1.0.0](https://github.com/rafaelrmayer/pequenas-girafas/blob/develop/LICENSE)
+[Arquitetura](./ARCHITECTURE.md) · [Motor adaptativo](./AI_DESIGN.md) · [Licença PolyForm Noncommercial 1.0.0](./LICENSE)
 
 Desenvolvido por **Rafael Ricardo Mayer**.

@@ -2045,3 +2045,74 @@ test('home links return to the cards from each activity offline',async()=>{
   assert.deepEqual(failures,[]);
  }finally{await browser.close();}
 });
+
+test('backup reads other tabs and rejects deleted records without BroadcastChannel', async () => {
+  const {browser, context, page} = await setup();
+  try {
+    await context.addInitScript(() => { window.BroadcastChannel = undefined; });
+    const other = await context.newPage();
+    await other.goto(URL);
+    await other.waitForSelector('#experience');
+    await go(other, 'responsaveis');
+    await construct(page, 'PEIXE');
+    const download = other.waitForEvent('download', {timeout: 5000});
+    await other.click('#export');
+    const {readFile} = await import('node:fs/promises');
+    const backup = JSON.parse(await readFile(await (await download).path(), 'utf8'));
+    assert.equal(backup.events.length, 1);
+    await other.reload();
+    await other.waitForSelector('#experience');
+    await go(other, 'responsaveis');
+    assert.match(await other.textContent('#progress'), /PEIXE: 1/);
+    await go(page, 'responsaveis');
+    await page.click('#delete');
+    await page.click('#confirm-delete');
+    await page.waitForSelector('#delete-confirm', {state:'hidden'});
+    const files = [];
+    other.on('download', file => files.push(file));
+    await other.evaluate(() => document.querySelector('#export').click());
+    await other.waitForFunction(() => document.querySelector('#data-feedback').textContent.includes('apagados em outra aba'));
+    assert.equal(files.length, 0);
+    assert.match(await other.textContent('#progress'), /Ainda não há/);
+  } finally { await browser.close(); }
+});
+
+test('backup refuses to use memory when storage cannot be verified', async () => {
+  const {browser, context, page} = await setup();
+  try {
+    await context.addInitScript(() => Object.defineProperty(window, 'indexedDB', {get(){throw new Error('unavailable');}}));
+    await page.reload();
+    await page.waitForSelector('#experience');
+    await go(page, 'responsaveis');
+    const files = [];
+    page.on('download', file => files.push(file));
+    await page.click('#export');
+    await page.waitForFunction(() => document.querySelector('#data-feedback').textContent.includes('Cópia cancelada'));
+    assert.equal(files.length, 0);
+  } finally { await browser.close(); }
+});
+
+test('deleted book cannot be downloaded from an old view', async () => {
+  const {browser, page} = await setup();
+  try {
+    await page.click('#nav-historias');
+    await page.fill('#story-title', 'Livro fictício');
+    await page.click('#story-add-page');
+    await page.click('#story-save');
+    await page.waitForFunction(() => document.querySelector('#story-status').textContent.includes('História salva'));
+    await page.reload();
+    await page.waitForSelector('#experience');
+    await page.click('#nav-historias');
+    await page.getByRole('button',{name:'Abrir Livro fictício',exact:true}).click();
+    await page.waitForSelector('#story-download-book');
+    const files = [];
+    page.on('download', file => files.push(file));
+    await page.evaluate(async () => {
+      await (await import('/storage/store.mjs')).erase();
+      document.querySelector('#story-download-book').click();
+    });
+    await page.waitForFunction(() => document.querySelector('#data-feedback').textContent.includes('apagados em outra aba'));
+    assert.equal(files.length, 0);
+    assert.equal(await page.locator('#story-download-book').isVisible(), false);
+  } finally { await browser.close(); }
+});

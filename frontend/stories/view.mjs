@@ -3,7 +3,7 @@ import {printBook,renderBookCover} from './book.mjs';
 import {paintArt,setupArt} from './art.mjs';
 import {MAX_PAGES,MAX_STORY_PHRASE_LENGTH,pageNarration,storyConfig,normalizeStory,putPage,movePage,removePage,duplicatePage,suggestNextScenes} from './model.mjs';
 import {speak,stop} from '../accessibility/speech.mjs';
-export function setupStories({catalog,entries,initialLibrary=[],initialId,settings,isBusy,saveDraft}){
+export function setupStories({readForDownload,catalog,entries,initialLibrary=[],initialId,settings,isBusy,saveDraft}){
  const el=id=>document.getElementById(id),config=storyConfig(catalog,entries);
  const art=setupArt(config.figures);
  let library=initialLibrary,activeId=initialId;
@@ -352,15 +352,22 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
   stopReading();setMode('library');
   (el('story-library-list').querySelector('[aria-current="true"]')??el('story-library-title')).focus();
  });
- el('story-download-book').addEventListener('click',()=>{
+ el('story-download-book').addEventListener('click',async()=>{
   if(mode!=='book')return;
-  const draft=normalizeStory({version:1,pages,coverPage},config);
-  if(!draft?.pages.length)return;
+  const selectedId=activeId;
   const name=savedTitle.normalize('NFD').replace(/[\u0300-\u036f]/g,'')
    .toLocaleLowerCase('pt-BR').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   const status=el('story-download-status');
   try{
-   downloadBackup({storyLibrary:[{title:savedTitle,draft}]},`pequenas-girafas-${name||'livro'}.json`);
+   const saved=await readForDownload();
+   const book=saved.storyLibrary.find(item=>item.id===selectedId);
+   const draft=normalizeStory(book?.draft,config);
+   if(!draft?.pages.length || mode!=='book' || selectedId!==activeId || book.title!==savedTitle ||
+      storyKey()!==JSON.stringify({pages:draft.pages,coverPage:draft.coverPage??0})){
+    status.textContent='O livro mudou. Recarregue e confira a versão salva antes de baixar.';
+    return;
+   }
+   downloadBackup({storyLibrary:[{title:book.title,draft}]},`pequenas-girafas-${name||'livro'}.json`);
    status.textContent='Cópia deste livro solicitada. Para abrir em outro aparelho, use Importar livros de uma cópia em Responsáveis.';
   }catch{
    status.textContent='Não foi possível baixar o livro. Tente novamente.';

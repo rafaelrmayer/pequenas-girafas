@@ -549,7 +549,9 @@ async function boot() {
       if (!$('threshold').checkValidity()) {$('threshold').reportValidity(); return;}
       changeSettings({minIndependentSessions:Number($('threshold').value)});
     });
-    const deletions = typeof BroadcastChannel === 'function' ? new BroadcastChannel('pequenas-girafas-deletions') : null;
+    let deletions;
+    try { deletions = new BroadcastChannel('pequenas-girafas-deletions'); }
+    catch { /* A leitura local também verifica exclusões sem este canal. */ }
     let latestDeletion = state.learningGeneration ?? 0;
     async function refreshAfterDeletion(generation) {
       if (generation !== latestDeletion) return;
@@ -577,12 +579,33 @@ async function boot() {
       $('delete-confirm').hidden = true;
       $('data-feedback').textContent = 'Registros, histórias e preferências apagados em outra aba.';
     }
-    deletions?.addEventListener('message', ({data}) => {
+    function noticeDeletion(data) {
       if (!Number.isSafeInteger(data) || data <= latestDeletion) return;
       latestDeletion = data;
       report?.invalidate('Os registros foram apagados em outra aba. Gere uma nova prévia antes de imprimir.');
       void refreshAfterDeletion(data);
-    });
+    }
+    deletions?.addEventListener('message', ({data}) => noticeDeletion(data));
+    async function checkDeletion() {
+      if (document.hidden) return;
+      try { noticeDeletion((await store.load()).learningGeneration); }
+      catch { /* Cada download exige uma nova leitura bem-sucedida. */ }
+    }
+    window.addEventListener('pageshow', checkDeletion);
+    window.addEventListener('focus', checkDeletion);
+    document.addEventListener('visibilitychange', checkDeletion);
+
+    async function readForDownload() {
+      const generation = latestDeletion;
+      await settingsQueue;
+      const saved = await store.load();
+      noticeDeletion(saved.learningGeneration);
+      if (saving || generation !== latestDeletion || saved.learningGeneration !== generation ||
+          state.learningGeneration !== generation) {
+        throw new Error('Os registros mudaram.');
+      }
+      return saved;
+    }
     $('delete').addEventListener('click', () => {$('delete-confirm').hidden = false; $('confirm-delete').focus();});
     $('cancel-delete').addEventListener('click', () => {$('delete-confirm').hidden = true; $('delete').focus();});
     $('confirm-delete').addEventListener('click', async () => {
@@ -591,9 +614,15 @@ async function boot() {
       catch {$('data-feedback').textContent = 'Não foi possível apagar os registros. Tente novamente ou limpe os dados deste site nas configurações do navegador.';}
       finally {saving = false;}
     });
-    $('export').addEventListener('click', () => {
+    $('export').addEventListener('click', async () => {
       if(saving){$('data-feedback').textContent='Aguarde a conclusão do registro antes de baixar a cópia.';return;}
-      downloadBackup(state,'pequenas-girafas-copia-local.json');
+      try {
+        const saved = await readForDownload();
+        downloadBackup(saved,'pequenas-girafas-copia-local.json');
+      } catch {
+        $('data-feedback').textContent = 'Cópia cancelada. Não foi possível confirmar os registros atuais. Confira os dados e tente novamente.';
+        return;
+      }
       $('data-feedback').textContent = 'Cópia solicitada. O arquivo contém registros locais. Guarde-o com cuidado. Você pode usar o arquivo para importar livros na área de responsáveis.';
     });
     phraseCatalog=phraseEntries(loaded[2],loaded[3]);
@@ -607,7 +636,7 @@ async function boot() {
       try {return await saveLearningRound('phrase', event, round);}
       finally {saving = false; summary();}
     },settings:()=>({...state.settings,volume:state.settings.volume??0.7})});
-    storyView=setupStories({catalog:fullCatalog,entries:phraseCatalog,initialLibrary:state.storyLibrary,initialId:state.activeStoryId,settings:()=>({...state.settings,volume:state.settings.volume??0.7}),isBusy:()=>saving,saveDraft:async (draft,id,title)=>{
+    storyView=setupStories({readForDownload,catalog:fullCatalog,entries:phraseCatalog,initialLibrary:state.storyLibrary,initialId:state.activeStoryId,settings:()=>({...state.settings,volume:state.settings.volume??0.7}),isBusy:()=>saving,saveDraft:async (draft,id,title)=>{
       const generation = state.learningGeneration ?? 0;
       saving=true;
       let library=null;
@@ -639,9 +668,9 @@ async function boot() {
       await settingsQueue;
       if(saving) throw new Error('Aguarde a conclusão da atividade ou da exclusão antes de gerar o relatório.');
       const previousGeneration = (state.learningGeneration ?? 0) < latestDeletion;
-      if(storageOK || previousGeneration){
+      if(storageOK || previousGeneration || state.learningGeneration !== undefined){
         try {const saved=await store.load();if(saving)throw new Error('Aguarde a conclusão da atividade.');return {events:saved.events,phraseEvents:saved.phraseEvents,generation:saved.learningGeneration,persisted:true};}
-        catch(error){if(saving || previousGeneration)throw error;}
+        catch {throw new Error('Não foi possível conferir os registros salvos. Tente novamente.');}
       }
       return {events:structuredClone(state.events),phraseEvents:structuredClone(state.phraseEvents||[]),generation:state.learningGeneration??0,persisted:false};
     }});

@@ -2145,3 +2145,33 @@ test('import checks file size before reading and clears a previous preview', asy
     assert.equal(await page.locator('#story-import-titles li').count(), 0);
   } finally { await browser.close(); }
 });
+
+test('landscape cards and enlarged navigation keep labels and keyboard focus visible', async () => {
+  const {browser, page, failures} = await setup();
+  try {
+    for (const [width,height] of [[568,320],[844,390],[320,568]]) {
+      await page.setViewportSize({width,height});
+      const cards = await page.locator('.choices a').evaluateAll(links => {
+        const top = document.querySelector('#bottom-nav').getBoundingClientRect().top;
+        return links.map(link => link.getBoundingClientRect().bottom <= top);
+      });
+      assert.deepEqual(cards,[true,true,true,true]);
+    }
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    await page.waitForFunction(() => parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom)
+      >= document.querySelector('#bottom-nav').offsetHeight);
+    const labels = await page.locator('#bottom-nav a').evaluateAll(links => links.map(link => {
+      const range = document.createRange();
+      range.selectNodeContents(link.lastChild);
+      const box = link.getBoundingClientRect();
+      return range.getClientRects().length === 1 && box.left >= 0 && box.right <= innerWidth && box.height >= 48;
+    }));
+    assert.deepEqual(labels,[true,true,true,true]);
+    await page.locator('#nav-apoios').focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    await page.waitForFunction(() => document.querySelector('#configuracoes').contains(document.activeElement)
+      && document.activeElement.getBoundingClientRect().bottom <= document.querySelector('#bottom-nav').getBoundingClientRect().top);
+    assert.deepEqual(failures,[]);
+  } finally { await browser.close(); }
+});

@@ -529,6 +529,11 @@ test('completed evidence records only day and presentation; revisits preserve le
     await inArea(page,'atividades',()=>review.focus());await page.keyboard.press('Enter');
     assert.equal(await page.locator('#word').inputValue(),'agua');
     assert.equal(await page.locator('input[name="activity"][value="match"]').isChecked(),true);
+    const options = page.locator('#word-options > summary');
+    assert.equal(await options.isVisible(),true);
+    assert.equal(await page.locator('#word').isHidden(),true);
+    await options.press('Enter');
+    assert.equal(await page.locator('#word').isVisible(),true);
     await inArea(page,'atividades',()=>page.locator('#word').selectOption('mar'));
     assert.match(await page.locator('#skill-evidence [data-activity="build"]').textContent(),/1 registro sem data/);
     const legacy=await page.evaluate(async()=>{const store=await import('/storage/store.mjs');return (await store.load()).events.find(e=>e.sessionId==='legacy');});

@@ -11,6 +11,8 @@ export function setupAreas({stopAudio}){
   current=target;
   for(const [id,panel] of Object.entries(panels))panel.hidden=id!==area;
   const single=activities.includes(target);
+  if(target==='inicio'||target==='atividade')document.getElementById('word-options').open=!single;
+  if(target==='inicio'||target==='frases')document.getElementById('phrase-options').open=!single;
   const back=document.getElementById('back-home');
   back.hidden=target==='inicio';
   document.getElementById('inicio').hidden=single;

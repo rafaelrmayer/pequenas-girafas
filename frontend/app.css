@@ -96,7 +96,7 @@
   .feedback { min-height: 0; margin: .65rem 0; }
 }
 
-@media (max-width: 620px) and (min-height: 480px) {
+@media (max-width: 620px) and (min-height: 660px) {
   .picture-card {
     position: sticky;
     top: .5rem;
@@ -301,4 +301,27 @@ h2.area-subtitle { font:inherit; font-size:1.25rem; line-height:1.4; font-weight
  .choices { grid-template-columns:repeat(4,minmax(0,1fr)); gap:.5rem; }
  .choices a { min-height:48px; padding:.35rem .2rem; gap:.2rem; }
  .choices :is(svg,img) { height:clamp(36px,13vh,60px); }
+}
+
+/* Escolhas secundárias ficam junto à atividade. */
+.play-options { margin-bottom:.75rem; }
+.play-options > summary, #frases > details:first-of-type > summary {
+ min-height:48px; padding:.65rem .75rem; background:var(--soft); border-radius:.75rem;
+ font-weight:650; cursor:pointer;
+}
+.play-options[open] > summary { margin-bottom:.75rem; }
+#activity-title, #phrases-title { margin-bottom:.6rem; }
+@media(max-width:620px) {
+ #frases > details:first-of-type { margin:0 0 .5rem; }
+ .phrase-reference { margin:.5rem 0; gap:.5rem; }
+ .phrase-reference img { width:30%; height:auto; max-width:112px; }
+ .phrase-reference > div { min-width:min(10rem,100%); }
+ .phrase-reference p, #frases > h3, #phrase-empty { margin:0 0 .35rem; }
+ #phrase-bank, #phrase-slots { margin:.5rem 0; }
+ #phrase-slots:empty { min-height:2.5rem; padding:0; }
+}
+#frases > details:first-of-type:not([open]) { padding:0; border:0; margin:0 0 .5rem; }
+@media(min-width:621px) {
+ .phrase-reference { margin:.5rem 0; }
+ .phrase-reference img { width:120px; height:120px; }
 }

@@ -2013,6 +2013,9 @@ test('activity shortcuts isolate each activity and preserve work offline',async(
   assert.equal(await page.locator('#phrase-slots button').count(),1);
   await choose('frases');
   await page.reload();
+  await page.waitForSelector('#phrase-bank button');
+  assert.ok(await page.isHidden('#phrase-theme'));
+  await page.click('#phrase-options > summary');
   await page.waitForSelector('#phrase-theme');
   assert.ok(await page.isHidden('#alfabeto'));
   assert.deepEqual(failures,[]);
@@ -2174,4 +2177,43 @@ test('landscape cards and enlarged navigation keep labels and keyboard focus vis
       && document.activeElement.getBoundingClientRect().bottom <= document.querySelector('#bottom-nav').getBoundingClientRect().top);
     assert.deepEqual(failures,[]);
   } finally { await browser.close(); }
+});
+
+test('word and phrase shortcuts show playable cards before options and preserve selections',async()=>{
+ const {browser,page,failures}=await setup({viewport:{width:390,height:844}});
+ try{
+  for(const [area,bank,options,chosen,select] of [
+   ['atividade','#letter-bank','#word-options','#slots','#theme'],
+   ['frases','#phrase-bank','#phrase-options','#phrase-slots','#phrase-theme']
+  ]){
+   await page.click('.choices a[href="#'+area+'"]');
+   const box=await page.locator(bank).boundingBox();
+   assert.ok(box.y>0 && box.y+box.height <= (await page.locator('#bottom-nav').boundingBox()).y);
+   assert.ok(await page.isHidden(select));
+   await page.locator(bank+' button').first().click();
+   const before=await page.innerText(chosen);
+   const toggle=page.locator(options+' > summary');
+   await toggle.press('Enter');
+   assert.ok(await page.isVisible(select));
+   await toggle.press('Enter');
+   assert.ok(await page.isHidden(select));
+   assert.equal(await page.innerText(chosen),before);
+   await page.click('#back-home');
+  }
+  assert.deepEqual(failures,[]);
+ }finally{await browser.close();}
+});
+
+test('short screens can scroll to the letters without a pinned picture',async()=>{
+ const {browser,page}=await setup({viewport:{width:320,height:568}});
+ try{
+  await page.click('.choices a[href="#atividade"]');
+  await page.locator('#letter-bank').evaluate(el=>el.scrollIntoView({block:'center'}));
+  const letters=await page.locator('#letter-bank').boundingBox();
+  const picture=await page.locator('.picture-card').boundingBox();
+  assert.ok(picture.y+picture.height<=letters.y);
+  assert.ok(letters.y>=0 && letters.y+letters.height<=(await page.locator('#bottom-nav').boundingBox()).y);
+  await page.getByRole('button',{name:'Adicionar P',exact:true}).click();
+  assert.match(await page.innerText('#slots'),/P/);
+ }finally{await browser.close();}
 });

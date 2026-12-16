@@ -37,7 +37,22 @@ export function setupAreas({stopAudio}){
  });
  const fromLocation=()=>activate(location.hash.slice(1)||'inicio');
  window.addEventListener('popstate',fromLocation);window.addEventListener('hashchange',fromLocation);
- document.getElementById('bottom-nav').hidden=false;
+ const menu=document.getElementById('bottom-nav');
+ menu.hidden=false;
+ document.addEventListener("focusin",({target})=>{
+  if(menu.contains(target)||!target.matches(":focus-visible"))return;
+  requestAnimationFrame(()=>{
+   if(document.activeElement!==target)return;
+   const rect=target.getBoundingClientRect();
+   const limit=menu.getBoundingClientRect().top-8;
+   if(rect.bottom>limit && rect.height<limit)window.scrollBy({top:rect.bottom-limit,behavior:"instant"});
+  });
+ });
+ if(typeof ResizeObserver==='function'){
+  new ResizeObserver(()=>{
+   if(menu.offsetHeight)document.documentElement.style.setProperty('--menu-height',menu.offsetHeight+'px');
+  }).observe(menu);
+ }
  if(targets[location.hash.slice(1)])activate(location.hash.slice(1),{focus:false});
  return {activity(){activate('atividade');if(location.hash!=='#atividade')history.pushState(null,'','#atividade');}};
 }

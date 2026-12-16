@@ -57,3 +57,9 @@ A biblioteca permite salvar várias histórias no IndexedDB deste perfil. Cada h
 A edição e até dez estados de desfazer ficam na memória. Salvar atualiza somente a história em edição. A cópia JSON schemaVersion 7 inclui a biblioteca salva. Apagar registros, histórias e preferências limpa a biblioteca e a edição atual. Cópias baixadas precisam ser apagadas separadamente.
 
 Histórias não geram eventos de palavras/frases, não entram nos relatórios de aprendizagem nem no planejador. Imagens e narrações são arquivos genéricos existentes; nenhum histórico ou escolha de página é enviado a provedores. Quem compartilha este perfil pode abrir a biblioteca. Em falha de armazenamento, a interface avisa e conserva a edição apenas na memória da página.
+
+### Proteção das cópias locais
+
+Os arquivos JSON são legíveis sem senha. Guarde-os em local seguro e apague as cópias que não precisar mais. Para compartilhar uma história, confira nomes, textos e desenhos e prefira “Baixar este livro”, que exclui o histórico de aprendizagem e as preferências.
+
+A importação aceita até 10 MiB (10.485.760 bytes) e 200 livros por arquivo. Acima desses limites, nenhum livro é importado. A exportação completa continua disponível. Para transferir uma biblioteca maior, baixe os livros individualmente no dispositivo de origem antes de apagar os dados.

@@ -2116,3 +2116,32 @@ test('deleted book cannot be downloaded from an old view', async () => {
     assert.equal(await page.locator('#story-download-book').isVisible(), false);
   } finally { await browser.close(); }
 });
+
+test('import checks file size before reading and clears a previous preview', async () => {
+  const {browser, page} = await setup();
+  try {
+    await go(page, 'responsaveis');
+    await page.locator('#responsaveis details').filter({has:page.locator('#story-import-file')}).locator('summary').click();
+    await page.evaluate(() => {
+      window.readCount = 0;
+      const read = File.prototype.text;
+      File.prototype.text = function() { window.readCount++; return read.call(this); };
+    });
+    const select = size => page.evaluate(size => {
+      const json = JSON.stringify({schemaVersion:7,storyLibrary:[{title:'Teste',draft:{version:1,
+        pages:[{characterId:'peixe',sceneId:'mar',phraseId:'frase-peixe'}]}}]});
+      const transfer = new DataTransfer();
+      transfer.items.add(new File([json.padEnd(size)], 'teste.json', {type:'application/json'}));
+      const input = document.querySelector('#story-import-file');
+      input.files = transfer.files;
+      input.dispatchEvent(new Event('change'));
+    }, size);
+    await select(10 * 1024 * 1024);
+    await page.waitForSelector('#story-import-preview');
+    await select(10 * 1024 * 1024 + 1);
+    assert.match(await page.textContent('#story-import-status'), /10 MiB/);
+    assert.equal(await page.evaluate(() => window.readCount), 1);
+    assert.equal(await page.isVisible('#story-import-preview'), false);
+    assert.equal(await page.locator('#story-import-titles li').count(), 0);
+  } finally { await browser.close(); }
+});

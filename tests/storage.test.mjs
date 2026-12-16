@@ -137,3 +137,8 @@ test('stale tabs cannot restore erased preferences or books', async () => {
   await assert.rejects(store.importStories([{title:'História antiga',draft}],old.learningGeneration), /apagados em outra aba/);
   assert.deepEqual(await store.load(),erased);
 });
+
+test('backup excludes unrelated local fields while retaining preferences', () => {
+  const copy = serializeBackup({settings:{dark:true}, internalNotes:'private', storyLibrary:[]});
+  assert.deepEqual(JSON.parse(copy), {schemaVersion:7, settings:{dark:true}, storyLibrary:[]});
+});

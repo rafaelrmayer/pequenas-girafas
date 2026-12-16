@@ -618,7 +618,11 @@ async function boot() {
       if(saving){$('data-feedback').textContent='Aguarde a conclusão do registro antes de baixar a cópia.';return;}
       try {
         const saved = await readForDownload();
-        downloadBackup(saved,'pequenas-girafas-copia-local.json');
+        const importable = downloadBackup(saved,'pequenas-girafas-copia-local.json');
+        if (!importable) {
+          $('data-feedback').textContent = 'Cópia completa solicitada. Ela excede o limite de importação. Para transferir os livros, baixe cada um separadamente no aparelho de origem.';
+          return;
+        }
       } catch {
         $('data-feedback').textContent = 'Cópia cancelada. Não foi possível confirmar os registros atuais. Confira os dados e tente novamente.';
         return;

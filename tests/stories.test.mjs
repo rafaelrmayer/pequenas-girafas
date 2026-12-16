@@ -64,3 +64,12 @@ test('daily phrases retain offline audio in stories without turning custom text 
  }
  assert.deepEqual(pageNarration({freePhrase:'QUERO ÁGUA AGORA'},config),{text:'QUERO ÁGUA AGORA'});
 });
+
+test('import accepts 200 books and rejects larger libraries before processing titles', async () => {
+  const {storiesFromBackup} = await import('../frontend/stories/import.mjs');
+  const book = {title:'Teste', draft:{version:1,pages:[page]}};
+  const backup = {schemaVersion:7,storyLibrary:Array(200).fill(book)};
+  assert.equal(storiesFromBackup(backup, config).length, 200);
+  backup.storyLibrary.push(null);
+  assert.throws(() => storiesFromBackup(backup, config), /200 livros/);
+});

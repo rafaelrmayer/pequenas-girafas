@@ -1,6 +1,6 @@
 import {normalizeStory} from './model.mjs';
 
-import {BACKUP_VERSION} from '../storage/backup.mjs';
+import {BACKUP_VERSION, MAX_IMPORT_BYTES, MAX_IMPORT_BOOKS} from '../storage/backup.mjs';
 
 export function storiesFromBackup(backup, config) {
   if (!Number.isInteger(backup?.schemaVersion) || backup.schemaVersion < 1 || backup.schemaVersion > BACKUP_VERSION) {
@@ -10,6 +10,10 @@ export function storiesFromBackup(backup, config) {
     ? (backup.storyDraft ? [{title:'Minha primeira história',draft:backup.storyDraft}] : [])
     : backup.storyLibrary;
   if (!Array.isArray(library)) throw new Error('A biblioteca da cópia está inválida.');
+
+  if (library.length > MAX_IMPORT_BOOKS) {
+    throw new Error('A cópia tem mais de 200 livros. Baixe cada livro separadamente no dispositivo de origem.');
+  }
 
   return library.map((story, index) => {
     const title = typeof story?.title === 'string' ? story.title.trim() : '';
@@ -55,6 +59,9 @@ export function setupStoryImport({config, importBooks}) {
     const current = selection;
     status.textContent = 'Lendo a cópia neste dispositivo…';
     try {
+      if (file.size > MAX_IMPORT_BYTES) {
+        throw new Error('O arquivo ultrapassa 10 MiB. Baixe cada livro separadamente no dispositivo de origem.');
+      }
       const content = await file.text();
       if (current !== selection) return;
       let backup;

@@ -6,6 +6,10 @@ export function setupAreas({stopAudio}){
  let current='inicio';
  function activate(target,{focus=true}={}){
   if(!Object.hasOwn(targets,target))return;
+  if(current==='responsaveis' && target!==current){
+   document.getElementById('delete-confirm').hidden=true;
+   for(const group of panels.responsaveis.querySelectorAll('.adult-group'))group.open=false;
+  }
   const area=targets[target];if(target==='historias')document.getElementById('story-editor').open=true;
   if(current!==target)stopAudio();
   current=target;

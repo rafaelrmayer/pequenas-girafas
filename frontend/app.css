@@ -325,3 +325,29 @@ h2.area-subtitle { font:inherit; font-size:1.25rem; line-height:1.4; font-weight
  .phrase-reference { margin:.5rem 0; }
  .phrase-reference img { width:120px; height:120px; }
 }
+
+/* Área de responsáveis */
+.adult-group {
+ margin-block:.65rem;
+ border:1px solid var(--line);
+ border-radius:.8rem;
+ padding-inline:.85rem;
+}
+.adult-group > summary {
+ cursor:pointer;
+ padding:.8rem;
+ margin-inline:-.85rem;
+ width:calc(100% + 1.7rem); max-width:none;
+ min-height:48px;
+ border-radius:inherit;
+ font-weight:700;
+ background:var(--soft);
+}
+.adult-group:not([open]) { background:var(--soft); }
+.adult-group[open] { padding-bottom:1rem; }
+.adult-group[open] > summary { margin-bottom:1rem; }
+.adult-group .area-subtitle:first-child { margin-top:0; }
+.adult-group > :last-child { margin-bottom:0; }
+#import-books > summary { cursor:pointer; padding-block:.8rem; font-weight:650; }
+#delete-confirm { margin-top:1rem; }
+#delete-confirm button { margin-block:.3rem; }

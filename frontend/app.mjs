@@ -606,6 +606,9 @@ async function boot() {
       }
       return saved;
     }
+    $('adult-privacy').addEventListener('toggle', () => {
+      if (!$('adult-privacy').open) $('delete-confirm').hidden = true;
+    });
     $('delete').addEventListener('click', () => {$('delete-confirm').hidden = false; $('confirm-delete').focus();});
     $('cancel-delete').addEventListener('click', () => {$('delete-confirm').hidden = true; $('delete').focus();});
     $('confirm-delete').addEventListener('click', async () => {

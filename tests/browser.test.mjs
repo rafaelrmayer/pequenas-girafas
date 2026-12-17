@@ -2345,3 +2345,49 @@ test('large text keeps letters clickable below the illustration at intermediate 
   assert.equal(await page.locator('#letter-bank button:disabled').count(),2);
  }finally{await browser.close();}
 });
+
+test('dark mode preserves layout, follows the privacy notice offline and prints in light colors',async()=>{
+ const {browser,page,context,failures}=await setup({viewport:{width:390,height:844}});
+ try{
+  const geometry=()=>page.locator('.choices a, #bottom-nav a').evaluateAll(items=>items.map(item=>{
+   const {x,y,width,height}=item.getBoundingClientRect();
+   return [x,y+scrollY,width,height];
+  }));
+  const colors=()=>page.evaluate(()=>[
+   getComputedStyle(document.documentElement).colorScheme,
+   getComputedStyle(document.body).backgroundColor,
+   document.querySelector('meta[name="theme-color"]').content
+  ]);
+  const dark=['dark','rgb(43, 33, 25)','#2b2119'];
+  const light=await colors();
+  await page.click('#nav-atividades');
+  const before=await geometry();
+  await page.click('#nav-apoios');
+  await page.check('#dark');
+  assert.deepEqual(await colors(),dark);
+  await page.click('#nav-atividades');
+  assert.deepEqual(await geometry(),before);
+  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+  await context.setOffline(true);
+  await page.reload();
+  await page.waitForSelector('#experience');
+  assert.deepEqual(await colors(),dark);
+  await page.click('#nav-responsaveis');
+  await page.click('#adult-privacy > summary');
+  await page.click('a[href="/privacy.html"]');
+  await page.waitForSelector('body[data-privacy].dark');
+  assert.deepEqual(await colors(),dark);
+  await page.emulateMedia({media:'print'});
+  assert.equal((await colors())[0],'light');
+  await page.emulateMedia({media:'screen'});
+  await page.click('a[href="/"]');
+  await page.click('#nav-apoios');
+  await page.uncheck('#dark');
+  assert.deepEqual(await colors(),light);
+  await page.waitForFunction(async()=>!(await (await import('/storage/store.mjs')).load()).settings.dark);
+  await page.reload();
+  await page.waitForSelector('#experience');
+  assert.deepEqual(await colors(),light);
+  assert.deepEqual(failures,[]);
+ }finally{await browser.close();}
+});

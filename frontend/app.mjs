@@ -643,18 +643,21 @@ async function boot() {
       try {return await saveLearningRound('phrase', event, round);}
       finally {saving = false; summary();}
     },settings:()=>({...state.settings,volume:state.settings.volume??0.7})});
-    storyView=setupStories({readForDownload,catalog:fullCatalog,entries:phraseCatalog,initialLibrary:state.storyLibrary,initialId:state.activeStoryId,settings:()=>({...state.settings,volume:state.settings.volume??0.7}),isBusy:()=>saving,saveDraft:async (draft,id,title)=>{
+    storyView=setupStories({readForDownload,catalog:fullCatalog,entries:phraseCatalog,initialLibrary:state.storyLibrary,initialId:state.activeStoryId,settings:()=>({...state.settings,volume:state.settings.volume??0.7}),isBusy:()=>saving,saveDraft:async (draft,id,title,expectedStory=null)=>{
       const generation = state.learningGeneration ?? 0;
       saving=true;
       let library=null;
       try{
         await settingsQueue;
-        const stored=await store.saveStory(draft,id,title,generation);
+        const stored=await store.saveStory(draft,id,title,generation,expectedStory);
         const {storyDraft,storyLibrary,activeStoryId}=stored;
         Object.assign(state,{storyDraft,storyLibrary,activeStoryId});
         library=storyLibrary;
       }
-      catch{storageOK=false;}
+      catch(error){
+        if(error.name==='StoryConflict')throw error;
+        storageOK=false;
+      }
       finally{saving=false;}summary();return library;
     }});
     storyImport=setupStoryImport({config:storyConfig(fullCatalog,phraseCatalog),importBooks:async books=>{
@@ -681,7 +684,7 @@ async function boot() {
       }
       return {events:structuredClone(state.events),phraseEvents:structuredClone(state.phraseEvents||[]),generation:state.learningGeneration??0,persisted:false};
     }});
-    applySettings(); alphabet(); chooseTheme(state.settings.themeId || 'fundo-do-mar'); summary(); $('experience').hidden = false; $('boot').hidden = true; navigation=setupAreas({stopAudio:storyView.stopReading});
+    applySettings(); alphabet(); chooseTheme(state.settings.themeId || 'fundo-do-mar'); summary(); $('experience').hidden = false; $('boot').hidden = true; navigation=setupAreas({stopAudio:storyView.stopReading,clearImport:storyImport.reset});
     $('offline-retry').addEventListener('click', () => location.reload());
     prepareOffline();
   } catch {

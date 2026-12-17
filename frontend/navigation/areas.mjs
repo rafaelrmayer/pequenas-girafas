@@ -1,4 +1,4 @@
-export function setupAreas({stopAudio}){
+export function setupAreas({stopAudio,clearImport}){
  const panels={atividades:document.getElementById('area-atividades'),historias:document.getElementById('historias'),apoios:document.getElementById('configuracoes'),responsaveis:document.getElementById('responsaveis')};
  const targets={inicio:'atividades',atividade:'atividades',frases:'atividades',historias:'historias',alfabeto:'atividades',configuracoes:'apoios',responsaveis:'responsaveis'};
  const headings={atividades:'activity-title',historias:'stories-title',apoios:'settings-title',responsaveis:'adult-title'};
@@ -7,6 +7,7 @@ export function setupAreas({stopAudio}){
  function activate(target,{focus=true}={}){
   if(!Object.hasOwn(targets,target))return;
   if(current==='responsaveis' && target!==current){
+   clearImport();
    document.getElementById('delete-confirm').hidden=true;
    for(const group of panels.responsaveis.querySelectorAll('.adult-group'))group.open=false;
   }
@@ -55,9 +56,18 @@ export function setupAreas({stopAudio}){
   });
  });
  if(typeof ResizeObserver==='function'){
-  new ResizeObserver(()=>{
+  const picture=document.querySelector('#atividade .picture-card');
+  function fitActivity(){
    if(menu.offsetHeight)document.documentElement.style.setProperty('--menu-height',menu.offsetHeight+'px');
-  }).observe(menu);
+   // Keep at least half of the usable height for letters and controls.
+   const available=window.innerHeight-menu.offsetHeight;
+   picture.parentElement.classList.toggle('scroll-picture',picture.offsetHeight*2>available);
+  }
+  const observer=new ResizeObserver(fitActivity);
+  observer.observe(menu);
+  observer.observe(picture);
+  window.addEventListener('resize',fitActivity);
+  fitActivity();
  }
  if(targets[location.hash.slice(1)])activate(location.hash.slice(1),{focus:false});
  return {activity(){activate('atividade');if(location.hash!=='#atividade')history.pushState(null,'','#atividade');}};

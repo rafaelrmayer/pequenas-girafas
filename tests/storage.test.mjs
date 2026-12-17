@@ -142,3 +142,18 @@ test('backup excludes unrelated local fields while retaining preferences', () =>
   const copy = serializeBackup({settings:{dark:true}, internalNotes:'private', storyLibrary:[]});
   assert.deepEqual(JSON.parse(copy), {schemaVersion:7, settings:{dark:true}, storyLibrary:[]});
 });
+
+test('concurrent updates to one book cannot overwrite the winning transaction',async()=>{
+ const state=await store.erase();
+ const gen=state.learningGeneration;
+ const draft={version:1,pages:[]};
+ const first=await store.saveStory(draft,'a','Original',gen,null);
+ const original=first.storyLibrary[0];
+ await store.saveStory(draft,'b','Outro',gen,null);
+ const results=await Promise.allSettled(['Uma','Duas'].map(name=>store.saveStory(draft,'a',name,gen,original)));
+ assert.equal(results.filter(r=>r.status==='fulfilled').length,1);
+ assert.equal(results.find(r=>r.status==='rejected').reason.name,'StoryConflict');
+ const current=await store.load();
+ assert.equal(current.storyLibrary.length,2);
+ assert.equal(current.storyLibrary[0].title,results.find(r=>r.status==='fulfilled').value.storyLibrary[0].title);
+});

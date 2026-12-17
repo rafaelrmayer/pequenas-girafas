@@ -86,12 +86,19 @@ export async function append({kind, roundId, event, expectedGeneration}) {
     return {status: 'unavailable'};
   }
 }
-export function saveStory(draft, id = 'legacy', title = 'Minha primeira história', expectedGeneration) {
+export function saveStory(draft, id = 'legacy', title = 'Minha primeira história', expectedGeneration, expectedStory) {
   const saved = structuredClone(draft);
-  return mutate(state => ({
-    ...state, storyDraft: saved, activeStoryId: id,
-    storyLibrary: [{id, title, draft: saved}, ...state.storyLibrary.filter(story => story.id !== id)]
-  }), expectedGeneration);
+  return mutate(state => {
+    // Compare and write in the same IndexedDB transaction, per book.
+    const current = state.storyLibrary.find(story => story.id === id) ?? null;
+    if (expectedStory !== undefined && JSON.stringify(current) !== JSON.stringify(expectedStory)) {
+      throw new DOMException('A história mudou em outra aba.', 'StoryConflict');
+    }
+    return {
+      ...state, storyDraft: saved, activeStoryId: id,
+      storyLibrary: [{id, title, draft: saved}, ...state.storyLibrary.filter(story => story.id !== id)]
+    };
+  }, expectedGeneration);
 }
 export async function importStories(books, expectedGeneration) {
   let added = 0;

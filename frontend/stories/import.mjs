@@ -52,6 +52,10 @@ export function setupStoryImport({config, importBooks}) {
     status.textContent = '';
   }
 
+  const group = el('adult-backup');
+  const picker = el('import-books');
+  group.addEventListener('toggle', () => { if (!group.open) reset(); });
+  picker.addEventListener('toggle', () => { if (!picker.open) reset(); });
   input.addEventListener('change', async () => {
     const [file] = input.files;
     reset();

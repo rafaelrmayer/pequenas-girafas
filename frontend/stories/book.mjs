@@ -37,7 +37,8 @@ export function renderBookCover(cover, {title, page, config, heading = 'h1'}) {
  if (page) appendIllustration(cover, page, config);
 }
 
-export async function printBook({title, pages, coverPage, config, display}) {
+export async function printBook({title, pages, coverPage, config, display, verify}) {
+ await verify();
  const book = element('article');
  book.id = 'story-book-print';
  book.hidden = true;
@@ -72,6 +73,7 @@ export async function printBook({title, pages, coverPage, config, display}) {
  document.body.append(book);
  try {
   await Promise.all([...book.querySelectorAll('img'), ...stickerImages.values()].map(img => img.decode()));
+  await verify();
   document.body.classList.add('printing-book');
   window.addEventListener('afterprint', cleanup, {once: true});
   window.print();

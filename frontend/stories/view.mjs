@@ -8,6 +8,7 @@ export function setupStories({readForDownload,catalog,entries,initialLibrary=[],
  const art=setupArt(config.figures);
  let library=initialLibrary,activeId=initialId;
  const initial=library.find(story=>story.id===activeId);
+ let baseline=initial??null;
  const initialDraft=normalizeStory(initial?.draft,config);
  let previousIdeaFields,freePhrase;
  let pages=initialDraft?.pages||[],coverPage=initialDraft?.coverPage??null;
@@ -96,6 +97,7 @@ export function setupStories({readForDownload,catalog,entries,initialLibrary=[],
   const draft=story?normalizeStory(story.draft,config):null;
   if(story&&!draft){announce('Não foi possível abrir esta história.');return false;}
   stopReading();announce('');
+  baseline=story??null;
   activeId=story?.id||null;pages=draft?.pages||[];coverPage=draft?.coverPage??null;savedKey=storyKey();
   savedTitle=story?.title||'';title.value=savedTitle;
   history=[];editing=null;reading=0;freePhrase=undefined;art.set();el('story-art').open=false;
@@ -335,7 +337,17 @@ export function setupStories({readForDownload,catalog,entries,initialLibrary=[],
   if(busy||printing||editing!==null||!pages.length||document.getElementById('story-book-print'))return;
   stopReading();printing=true;renderSave();
   try{
-   await printBook({title:bookTitle(),pages,coverPage,config,display});
+   let generation;
+   const expected=baseline;
+   const verify=async()=>{
+    const current=await readForDownload();
+    generation??=current.learningGeneration;
+    if(current.learningGeneration!==generation || expected!==baseline ||
+       (expected && JSON.stringify(current.storyLibrary.find(item=>item.id===expected.id))!==JSON.stringify(expected))){
+     throw new Error('História alterada ou apagada.');
+    }
+   };
+   await printBook({title:bookTitle(),pages,coverPage,config,display,verify});
    announce('Escolha Salvar em PDF na janela de impressão ou selecione uma impressora.');
   }catch{
    announce('Não foi possível preparar o livro. Tente novamente.');
@@ -386,13 +398,18 @@ export function setupStories({readForDownload,catalog,entries,initialLibrary=[],
   const name=title.value.trim()||'História sem título';
   stopReading();busy=true;render();
   try{
-   const saved=await saveDraft(draft,id,name);
+   const saved=await saveDraft(draft,id,name,baseline);
    if(saved){
+    baseline=saved.find(item=>item.id===id);
     library=saved;activeId=id;savedTitle=name;title.value=name;savedKey=storyKey();
     announce('História salva neste navegador. Você pode continuar criando ou ler as páginas.');
    }else announce('Não foi possível salvar. A história ficou apenas na memória desta página; você pode tentar novamente.');
   }
-  catch{announce('Não foi possível salvar. A história ficou apenas na memória desta página; você pode tentar novamente.');}
+  catch(error){
+   announce(error.name==='StoryConflict'
+    ? 'Outra aba mudou esta história. Sua edição continua aqui, mas não foi salva. Confira as duas versões antes de fechar esta aba.'
+    : 'Não foi possível salvar. A história ficou apenas na memória desta página; você pode tentar novamente.');
+  }
   finally{busy=false;for(const node of el('historias').querySelectorAll('button,select,input'))node.disabled=false;render();}
  });
  for(const [id,delta] of [['story-previous',-1],['story-next',1]])el(id).addEventListener('click',()=>{stopReading();reading+=delta;renderReader();el('story-reader-title').focus();});

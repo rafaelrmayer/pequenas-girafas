@@ -351,3 +351,13 @@ h2.area-subtitle { font:inherit; font-size:1.25rem; line-height:1.4; font-weight
 #import-books > summary { cursor:pointer; padding-block:.8rem; font-weight:650; }
 #delete-confirm { margin-top:1rem; }
 #delete-confirm button { margin-block:.3rem; }
+
+@media (max-width:620px) {
+ .scroll-picture .picture-card { position:static; }
+ .scroll-picture .build-card :is(button,summary,input,select,[tabindex]) { scroll-margin-block-start:1rem; }
+ @container (max-width:15rem) {
+  .picture-card { gap:.25rem; padding:.4rem; }
+  .picture-audio, .picture-audio button { max-width:100%; }
+  .picture-audio button { padding-block:.25rem; min-height:48px; }
+ }
+}

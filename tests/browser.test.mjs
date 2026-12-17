@@ -2259,3 +2259,89 @@ test('guardian menu keeps five independent sections and cancels pending deletion
   assert.deepEqual(failures,[]);
  }finally{await browser.close();}
 });
+
+test('story conflict keeps unsaved edits and protects the newer book',async()=>{
+ const {browser,page,context}=await setup();
+ try{
+  await page.click('#nav-historias');
+  await page.fill('#story-title','Original');
+  await page.click('#story-add-page');
+  await page.click('#story-save');
+  await page.waitForFunction(()=>document.querySelector('#story-save').disabled && document.querySelector('#story-status').textContent.includes('História salva'));
+  const other=await context.newPage();
+  await other.goto(URL+'/#historias');
+  await other.waitForSelector('#story-title');
+  assert.equal(await other.inputValue('#story-title'),'Original');
+  await page.click('#story-add-page');
+  await page.click('#story-save');
+  await page.waitForFunction(async()=> (await (await import('/storage/store.mjs')).load()).storyDraft.pages.length===2);
+  await other.fill('#story-title','Edição local');
+  await other.click('#story-save');
+  await other.waitForFunction(()=>document.querySelector('#story-status').textContent.includes('Outra aba'));
+  assert.equal(await other.inputValue('#story-title'),'Edição local');
+  assert.equal(await other.locator('#story-pages li').count(),1);
+  const saved=await other.evaluate(async()=> (await (await import('/storage/store.mjs')).load()).storyLibrary[0]);
+  assert.equal(saved.title,'Original');
+  assert.equal(saved.draft.pages.length,2);
+ }finally{await browser.close();}
+});
+
+test('story printing rechecks deletion after image decoding without notifications',async()=>{
+ const {browser,page}=await setup();
+ try{
+  await page.click('#nav-historias');
+  await page.click('#story-add-page');
+  await page.evaluate(()=>{
+   window.calls=0;
+   window.print=()=>window.calls++;
+   const decode=HTMLImageElement.prototype.decode;
+   let erased;
+   HTMLImageElement.prototype.decode=async function(){
+    if(this.closest('#story-book-print')){
+     erased??=import('/storage/store.mjs').then(store=>store.erase());
+     await erased;
+    }
+    return decode.call(this);
+   };
+  });
+  await page.click('#story-print');
+  await page.waitForFunction(()=>document.querySelector('#data-feedback').textContent.includes('apagados em outra aba'));
+  assert.equal(await page.evaluate(()=>window.calls),0);
+  assert.equal(await page.locator('#story-book-print').count(),0);
+ }finally{await browser.close();}
+});
+
+test('leaving backup clears local import titles and pending confirmation',async()=>{
+ const {browser,page}=await setup();
+ try{
+  await page.click('#nav-responsaveis');
+  for(const leave of ['#import-books > summary','#adult-backup > summary','#nav-atividades']){
+   for(const id of ['adult-backup','import-books']){
+    if(!await page.locator('#'+id).evaluate(e=>e.open))await page.click('#'+id+' > summary');
+   }
+   const data={schemaVersion:7,storyLibrary:[{title:'Fictício',draft:{version:1,pages:[{characterId:'peixe',sceneId:'mar',phraseId:'frase-peixe'}]}}]};
+   await page.setInputFiles('#story-import-file',{name:'livro.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
+   await page.waitForSelector('#story-import-preview');
+   await page.click(leave);
+   await page.waitForFunction(()=>document.querySelector('#story-import-preview').hidden);
+   assert.equal(await page.locator('#story-import-titles li').count(),0);
+   assert.equal(await page.inputValue('#story-import-file'),'');
+  }
+ }finally{await browser.close();}
+});
+
+test('large text keeps letters clickable below the illustration at intermediate widths',async()=>{
+ const {browser,page}=await setup({viewport:{width:568,height:800}});
+ try{
+  await page.click('.choices a[href="#atividade"]');
+  await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+  for(const width of [568,600]){
+   await page.setViewportSize({width,height:800});
+   await page.waitForFunction(()=>getComputedStyle(document.querySelector('.picture-card')).position==='static');
+   const tile=page.locator('#letter-bank button:enabled').first();
+   await tile.evaluate(node=>node.scrollIntoView({block:'center'}));
+   await tile.click({timeout:5000});
+  }
+  assert.equal(await page.locator('#letter-bank button:disabled').count(),2);
+ }finally{await browser.close();}
+});

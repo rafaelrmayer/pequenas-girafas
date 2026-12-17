@@ -1,3 +1,4 @@
+import {applyTheme} from './theme.mjs';
 import {findWord} from './modules/word-search.mjs';
 import {setupStoryImport} from './stories/import.mjs';
 import {storyConfig} from './stories/model.mjs';
@@ -56,7 +57,7 @@ function summary() {
 function applySettings() {
   phraseView?.refresh();storyView?.refresh();
   document.body.classList.toggle('reduced', Boolean(state.settings.reduced));
-  document.body.classList.toggle('dark', Boolean(state.settings.dark));
+  applyTheme(state.settings.dark);
   for (const id of ['reduced','dark','lowercase','adapt']) $(id).checked = Boolean(state.settings[id]);
   $('on-success-audio').checked = state.settings.onSuccessAudio !== false;
   $('volume').value = state.settings.volume ?? 0.7;

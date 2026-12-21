@@ -1352,7 +1352,13 @@ test('first stories create, edit, order, read and save pages offline without lea
   await page.locator('#story-save').click();await page.waitForFunction(()=>document.querySelector('#story-status').textContent.includes('História salva'));let state=await page.evaluate(async()=>await (await import('/storage/store.mjs')).load());assert.equal(state.storyDraft.pages.length,2);assert.deepEqual(state.events,[]);assert.deepEqual(state.phraseEvents,[]);
   await page.setViewportSize({width:320,height:800});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await page.locator('#story-reader').screenshot({path:'test-results/historia-leitura-mobile.png'});
   await go(page,'responsaveis');const download=page.waitForEvent('download');await page.locator('#export').click();const file=await download;const {readFile}=await import('node:fs/promises');const backup=JSON.parse(await readFile(await file.path(),'utf8'));assert.equal(backup.schemaVersion,7);assert.equal(backup.storyDraft.pages.length,2);
-  await page.reload();await page.locator('#experience').waitFor({state:'visible'});await page.locator('#nav-historias').click();assert.equal(await page.locator('#story-pages li').count(),2);
+  await page.reload();await page.locator('#experience').waitFor({state:'visible'});
+  // Refreshing the adult area must lock it again, even offline.
+  await page.locator('#parental-gate').waitFor({state:'visible'});
+  assert.equal(await page.locator('#responsaveis').isHidden(),true);
+  await page.locator('#parental-gate-cancel').click();
+  await page.locator('#parental-gate').waitFor({state:'hidden'});
+  await page.locator('#nav-historias').click();assert.equal(await page.locator('#story-pages li').count(),2);
   await page.getByRole('button',{name:'Ver página 2',exact:true}).click();
   assert.equal(await page.locator('#story-reader-art polyline').count(),1);
   assert.equal(await page.locator('#story-reader-art image').getAttribute('href'),'/assets/estrela.svg');

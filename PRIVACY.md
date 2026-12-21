@@ -1,6 +1,6 @@
 # Privacidade — Pequenas Girafas
 
-Revisão técnica de 21/12/2026. Consulte a [política pública](./frontend/privacy.html), disponível em https://pequenas-girafas.onrender.com/privacy.html após a publicação, e o [registro de operações e riscos](./docs/LGPD-ROPA.md). Esta documentação não equivale a certificação de conformidade jurídica.
+Revisão técnica de 21/12/2026. Consulte a [política pública](./frontend/privacy.html), disponível em https://pequenas-girafas-principal.onrender.com/privacy.html após a publicação, e o [registro de operações e riscos](./docs/LGPD-ROPA.md). Esta documentação não equivale a certificação de conformidade jurídica.
 
 Responsável: Rafael Ricardo Mayer — rafael10mayer@gmail.com. Não envie dados reais de crianças em issues públicas.
 

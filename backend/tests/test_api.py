@@ -93,6 +93,8 @@ def test_privacy_policy_is_public_and_cached_with_parental_gate():
     assert 'rafael10mayer@gmail.com' in policy.text
     assert 'Render' in policy.text and 'não são criptografados' in policy.text
     assert '200 atividades de palavras' in policy.text
+    assert 'pequenas-girafas-principal.onrender.com/privacy.html' in policy.text
+    assert 'pequenas-girafas.onrender.com/privacy.html' not in policy.text
     assert 'href="/privacy.html"' in client.get('/').text
     assert client.get('/navigation/parental-gate.mjs').status_code == 200
     assert '"/navigation/parental-gate.mjs"' in client.get('/sw.js').text

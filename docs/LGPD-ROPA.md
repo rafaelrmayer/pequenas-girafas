@@ -43,7 +43,7 @@ O produto é gratuito, educativo, sem conta, anúncios, rede social, compras, ch
 - [ ] Testar versão instalada no Windows e Android, incluindo fluxo de responsáveis, impressão/exportação, exclusão, privacidade sem trava e offline.
 - [ ] Verificar no Render e no provedor de e-mail os metadados, retenção, região e mecanismos contratuais de transferência; definir rotina de atendimento e eliminação de e-mails.
 - [ ] Confirmar hipóteses legais e enquadramento de pequeno porte, possibilidade de dispensa de encarregado e necessidade de eventual relatório de impacto com assessoria; validar padrão ativo das sugestões e classificação de risco para aferição etária.
-- [ ] Preencher declarações da Microsoft Store conforme a versão instalada, incluindo tratamento local e metadados de hospedagem; informar política pública (https://pequenas-girafas.onrender.com/privacy.html). Não declarar ausência absoluta de tratamento de dados pessoais.
+- [ ] Preencher declarações da Microsoft Store conforme a versão instalada, incluindo tratamento local e metadados de hospedagem; informar política pública (https://pequenas-girafas-principal.onrender.com/privacy.html). Não declarar ausência absoluta de tratamento de dados pessoais.
 
 ## Referências oficiais
 

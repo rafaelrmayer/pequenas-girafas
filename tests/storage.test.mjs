@@ -137,3 +137,28 @@ test('stale tabs cannot restore erased preferences or books', async () => {
   await assert.rejects(store.importStories([{title:'História antiga',draft}],old.learningGeneration), /apagados em outra aba/);
   assert.deepEqual(await store.load(),erased);
 });
+
+test('backup excludes unknown fields at every supported object level', () => {
+  const draft={version:1,coverPage:0,secret:'do not export',pages:[{characterId:'peixe',sceneId:'mar',phraseId:null,freePhrase:'eu vejo peixe',secret:'hidden',art:[{kind:'stroke',color:'#222222',points:[[1,2]],secret:'hidden'},{kind:'figure',id:'peixe',at:[3,4],secret:'hidden'}]}]};
+  const backup=JSON.parse(serializeBackup({secret:'hidden',settings:{adapt:true,secret:'hidden'},events:[{wordId:'peixe',secret:'hidden'}],phraseEvents:[{phraseId:'frase-peixe',secret:'hidden'}],storyLibrary:[{id:'book',title:'Livro',draft,secret:'hidden'}]}));
+  assert.equal(JSON.stringify(backup).includes('hidden'),false);
+  assert.equal(JSON.stringify(backup).includes('do not export'),false);
+  assert.equal(backup.storyLibrary[0].draft.pages[0].freePhrase,'eu vejo peixe');
+  assert.deepEqual(backup.storyLibrary[0].draft.pages[0].art,[{kind:'stroke',color:'#222222',points:[[1,2]]},{kind:'figure',id:'peixe',at:[3,4]}]);
+  assert.deepEqual(backup.settings,{adapt:true});
+});
+
+test('concurrent edits to one book cannot silently overwrite each other', async () => {
+  const initial=await store.erase();
+  const generation=initial.learningGeneration;
+  const draft={version:1,pages:[]};
+  const first=await store.saveStory(draft,'book','Original',generation,null);
+  const baseline=first.storyLibrary[0];
+  await store.saveStory(draft,'independent','Outro livro',generation,null);
+  const results=await Promise.allSettled(['Versão A','Versão B'].map(title=>store.saveStory(draft,'book',title,generation,baseline)));
+  assert.equal(results.filter(r=>r.status==='fulfilled').length,1);
+  assert.equal(results.find(r=>r.status==='rejected').reason.name,'StoryConflict');
+  const saved=await store.load();
+  assert.equal(saved.storyLibrary.length,2);
+  assert.equal(saved.storyLibrary.find(book=>book.id==='book').title,results.find(r=>r.status==='fulfilled').value.storyLibrary[0].title);
+});

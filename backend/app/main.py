@@ -57,6 +57,12 @@ def sw():
 
 @app.get("/", include_in_schema=False)
 def index():
-    return HTMLResponse((FRONTEND / "index.html").read_text().replace('data-environment="local"', f'data-environment="{ENVIRONMENT}"'))
+    content = (FRONTEND / "index.html").read_text().replace('data-environment="local"', f'data-environment="{ENVIRONMENT}"')
+    if ENVIRONMENT == "principal":
+        content = content.replace("Ambiente local · V0.1 experimental", "VERSÃO PRINCIPAL · 0.1.16").replace(
+            "Protótipo educacional experimental", "Ferramenta educacional").replace(
+            "Fundação experimental V0.1. Conteúdo e regras ainda aguardam validação pedagógica.",
+            "Ferramenta educacional de apoio. Conteúdo e regras ainda aguardam validação pedagógica.")
+    return HTMLResponse(content)
 
 app.mount("/", StaticFiles(directory=FRONTEND), name="frontend")

@@ -21,7 +21,7 @@ import {speak, stop} from './accessibility/speech.mjs';
 const $ = id => document.getElementById(id);
 const sessionId = crypto.randomUUID();
 const environment = document.body.dataset.environment;
-$('environment').textContent = `${environment === 'testes' ? 'AMBIENTE DE TESTES · Mudanças em avaliação' : environment === 'principal' ? 'VERSÃO PRINCIPAL' : 'AMBIENTE LOCAL'} · V0.1 experimental`;
+$('environment').textContent = `${environment === 'testes' ? 'AMBIENTE DE TESTES · Mudanças em avaliação' : environment === 'principal' ? 'VERSÃO PRINCIPAL' : 'AMBIENTE LOCAL'} · ${environment==='principal'?'0.1.16':'V0.1 experimental'}`;
 let storyView, storyImport, navigation, phraseCatalog=[], phraseView, report, catalog, fullCatalog, rules, state = {events: [], phraseEvents: [], storyDraft: null, settings: {}}, word, bank = [], selected = [], mode = 'model', usedSupport = true, completed = false, saving = false, storageOK = true, letter = 'P';
 let activity='build', round=0, locked=[], activeSlot=null, matchChoice=null, showAnswer=false, drag;
 let hintUsed=false, audioRequested=false, roundPresentation='upper', adviceDismissed=false;
@@ -550,8 +550,10 @@ async function boot() {
       if (!$('threshold').checkValidity()) {$('threshold').reportValidity(); return;}
       changeSettings({minIndependentSessions:Number($('threshold').value)});
     });
-    const deletions = typeof BroadcastChannel === 'function' ? new BroadcastChannel('pequenas-girafas-deletions') : null;
+    let deletions;
+    try { deletions = new BroadcastChannel('pequenas-girafas-deletions'); } catch { /* Verify the persisted generation on focus and before exporting. */ }
     let latestDeletion = state.learningGeneration ?? 0;
+    let adultEpoch=0;
     async function refreshAfterDeletion(generation) {
       if (generation !== latestDeletion) return;
       if (saving) {
@@ -578,12 +580,32 @@ async function boot() {
       $('delete-confirm').hidden = true;
       $('data-feedback').textContent = 'Registros, histórias e preferências apagados em outra aba.';
     }
-    deletions?.addEventListener('message', ({data}) => {
+    function noticeDeletion(data) {
       if (!Number.isSafeInteger(data) || data <= latestDeletion) return;
       latestDeletion = data;
-      report?.invalidate('Os registros foram apagados em outra aba. Gere uma nova prévia antes de imprimir.');
+      report?.invalidate('Os registros mudaram: foram apagados em outra aba. Gere uma nova prévia antes de imprimir.');
       void refreshAfterDeletion(data);
-    });
+    }
+    deletions?.addEventListener('message', ({data}) => noticeDeletion(data));
+    async function checkDeletion() {
+      if (document.hidden) return;
+      try { noticeDeletion((await store.load()).learningGeneration); } catch { /* Downloads fail closed. */ }
+    }
+    window.addEventListener('pageshow', checkDeletion);
+    window.addEventListener('focus', checkDeletion);
+    document.addEventListener('visibilitychange', checkDeletion);
+
+    async function readForDownload() {
+      const generation = latestDeletion;
+      await settingsQueue;
+      const saved = await store.load();
+      noticeDeletion(saved.learningGeneration);
+      if (saving || generation !== latestDeletion || saved.learningGeneration !== generation ||
+          state.learningGeneration !== generation) {
+        throw new Error('Os registros mudaram.');
+      }
+      return saved;
+    }
     $('delete').addEventListener('click', () => {$('delete-confirm').hidden = false; $('confirm-delete').focus();});
     $('cancel-delete').addEventListener('click', () => {$('delete-confirm').hidden = true; $('delete').focus();});
     $('confirm-delete').addEventListener('click', async () => {
@@ -592,10 +614,20 @@ async function boot() {
       catch {$('data-feedback').textContent = 'Não foi possível apagar os registros. Tente novamente ou limpe os dados deste site nas configurações do navegador.';}
       finally {saving = false;}
     });
-    $('export').addEventListener('click', () => {
+    $('export').addEventListener('click', async () => {
       if(saving){$('data-feedback').textContent='Aguarde a conclusão do registro antes de baixar a cópia.';return;}
-      downloadBackup(state,'pequenas-girafas-copia-local.json');
-      $('data-feedback').textContent = 'Cópia solicitada. O arquivo contém registros locais. Guarde-o com cuidado. Você pode usar o arquivo para importar livros na área de responsáveis.';
+      const exportEpoch=adultEpoch, exportGeneration=latestDeletion;
+      try {
+        const saved=await readForDownload();
+        if ($('responsaveis').hidden || exportEpoch!==adultEpoch) return;
+        const importable=downloadBackup(saved,'pequenas-girafas-copia-local.json');
+        $('data-feedback').textContent=importable
+          ? 'Cópia solicitada. O arquivo contém registros locais. Guarde-o com cuidado. Você pode usar o arquivo para importar livros na área de responsáveis.'
+          : 'Cópia solicitada. Ela excede o limite de importação. Para transferir os livros, baixe cada um separadamente no aparelho de origem.';
+      } catch {
+        if (!$('responsaveis').hidden && exportEpoch===adultEpoch && exportGeneration===latestDeletion)
+          $('data-feedback').textContent='Cópia cancelada. Não foi possível confirmar os registros atuais. Confira os dados e tente novamente.';
+      }
     });
     phraseCatalog=phraseEntries(loaded[2],loaded[3]);
     phraseView=setupPhrases({catalog:fullCatalog,phrases:loaded[2],continuations:loaded[3],events:()=>state.phraseEvents||[],isBusy:()=>saving,newLearningRound,useInStory:(text,phraseId)=>{
@@ -609,18 +641,18 @@ async function boot() {
       finally {saving = false; summary();}
     },settings:()=>({...state.settings,volume:state.settings.volume??0.7})});
     const gate=setupParentalGate({stopAudio:()=> (storyView?.stopReading ?? stop)()});
-    storyView=setupStories({gate,catalog:fullCatalog,entries:phraseCatalog,initialLibrary:state.storyLibrary,initialId:state.activeStoryId,settings:()=>({...state.settings,volume:state.settings.volume??0.7}),isBusy:()=>saving,saveDraft:async (draft,id,title)=>{
+    storyView=setupStories({gate,readForDownload,catalog:fullCatalog,entries:phraseCatalog,initialLibrary:state.storyLibrary,initialId:state.activeStoryId,settings:()=>({...state.settings,volume:state.settings.volume??0.7}),isBusy:()=>saving,saveDraft:async (draft,id,title,expectedStory=null)=>{
       const generation = state.learningGeneration ?? 0;
       saving=true;
       let library=null;
       try{
         await settingsQueue;
-        const stored=await store.saveStory(draft,id,title,generation);
+        const stored=await store.saveStory(draft,id,title,generation,expectedStory);
         const {storyDraft,storyLibrary,activeStoryId}=stored;
         Object.assign(state,{storyDraft,storyLibrary,activeStoryId});
         library=storyLibrary;
       }
-      catch{storageOK=false;}
+      catch(error){if(error.name==='StoryConflict')throw error;storageOK=false;}
       finally{saving=false;}summary();return library;
     }});
     storyImport=setupStoryImport({config:storyConfig(fullCatalog,phraseCatalog),importBooks:async books=>{
@@ -640,14 +672,10 @@ async function boot() {
     report=setupReport({catalog:fullCatalog,phraseEntries:phraseCatalog,stopAudio:stop,readSnapshot:async()=>{
       await settingsQueue;
       if(saving) throw new Error('Aguarde a conclusão da atividade ou da exclusão antes de gerar o relatório.');
-      const previousGeneration = (state.learningGeneration ?? 0) < latestDeletion;
-      if(storageOK || previousGeneration){
-        try {const saved=await store.load();if(saving)throw new Error('Aguarde a conclusão da atividade.');return {events:saved.events,phraseEvents:saved.phraseEvents,generation:saved.learningGeneration,persisted:true};}
-        catch(error){if(saving || previousGeneration)throw error;}
-      }
-      return {events:structuredClone(state.events),phraseEvents:structuredClone(state.phraseEvents||[]),generation:state.learningGeneration??0,persisted:false};
+      const saved=await readForDownload();
+      return {events:saved.events,phraseEvents:saved.phraseEvents,generation:saved.learningGeneration,persisted:true};
     }});
-    applySettings(); alphabet(); chooseTheme(state.settings.themeId || 'fundo-do-mar'); summary(); $('experience').hidden = false; $('boot').hidden = true; navigation=setupAreas({stopAudio:storyView.stopReading,gate,onLeaveAdult:()=>{report?.invalidate();storyImport?.reset();$('delete-confirm').hidden=true;$('data-feedback').textContent='';}});
+    applySettings(); alphabet(); chooseTheme(state.settings.themeId || 'fundo-do-mar'); summary(); $('experience').hidden = false; $('boot').hidden = true; navigation=setupAreas({stopAudio:storyView.stopReading,gate,onLeaveAdult:()=>{adultEpoch++;report?.invalidate();storyImport?.reset();$('delete-confirm').hidden=true;$('data-feedback').textContent='';}});
     $('offline-retry').addEventListener('click', () => location.reload());
     prepareOffline();
   } catch {

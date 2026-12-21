@@ -3,7 +3,7 @@ import {printBook,renderBookCover} from './book.mjs';
 import {paintArt,setupArt} from './art.mjs';
 import {MAX_PAGES,MAX_STORY_PHRASE_LENGTH,pageNarration,storyConfig,normalizeStory,putPage,movePage,removePage,duplicatePage,suggestNextScenes} from './model.mjs';
 import {speak,stop} from '../accessibility/speech.mjs';
-export function setupStories({catalog,entries,initialLibrary=[],initialId,settings,isBusy,saveDraft}){
+export function setupStories({gate,catalog,entries,initialLibrary=[],initialId,settings,isBusy,saveDraft}){
  const el=id=>document.getElementById(id),config=storyConfig(catalog,entries);
  const art=setupArt(config.figures);
  let library=initialLibrary,activeId=initialId;
@@ -333,6 +333,8 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
  });
  el('story-print').addEventListener('click',async()=>{
   if(busy||printing||editing!==null||!pages.length||document.getElementById('story-book-print'))return;
+  if(!await gate.request('Imprimir ou salvar em PDF cria uma cópia fora do aplicativo. Confira se há dados pessoais antes de compartilhar.'))return;
+  if(busy||printing||editing!==null||!pages.length||document.getElementById('story-book-print'))return;
   stopReading();printing=true;renderSave();
   try{
    await printBook({title:bookTitle(),pages,coverPage,config,display});
@@ -352,7 +354,9 @@ export function setupStories({catalog,entries,initialLibrary=[],initialId,settin
   stopReading();setMode('library');
   (el('story-library-list').querySelector('[aria-current="true"]')??el('story-library-title')).focus();
  });
- el('story-download-book').addEventListener('click',()=>{
+ el('story-download-book').addEventListener('click',async()=>{
+  if(mode!=='book')return;
+  if(!await gate.request('O arquivo deste livro não é criptografado. Confira títulos e desenhos antes de compartilhar.'))return;
   if(mode!=='book')return;
   const draft=normalizeStory({version:1,pages,coverPage},config);
   if(!draft?.pages.length)return;

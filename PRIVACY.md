@@ -1,6 +1,8 @@
-# Privacidade V0.1
+# Privacidade — Pequenas Girafas
 
-Projetado para minimizar dados. Não é uma declaração de conformidade jurídica já auditada; revisão de LGPD, segurança e proteção especial de crianças é etapa obrigatória antes da versão estável.
+Revisão técnica de 21/12/2026. Consulte a [política pública](./frontend/privacy.html), disponível em https://pequenas-girafas.onrender.com/privacy.html após a publicação, e o [registro de operações e riscos](./docs/LGPD-ROPA.md). Esta documentação não equivale a certificação de conformidade jurídica.
+
+Responsável: Rafael Ricardo Mayer — rafael10mayer@gmail.com. Não envie dados reais de crianças em issues públicas.
 
 ## Dados locais
 
@@ -10,19 +12,19 @@ Sem banco central de crianças/familiares, nome, diagnóstico, foto, áudio, geo
 
 ## Controle
 
-A área de responsáveis mostra resumo, permite desligar adaptação e apagar registros e preferências com confirmação. A exclusão remove a chave de histórico lógico e a substitui por estado vazio; IndexedDB e cache podem continuar contendo estruturas técnicas e catálogo genérico, sem eventos anteriores acessíveis pela aplicação. Exclusão forense do disco depende do navegador/SO. Arquivos de backup baixados devem ser apagados separadamente. Exportação é local, voluntária e contém evidências de aprendizagem. A área de responsáveis permite pré-visualizar e importar os livros salvos de uma cópia local. A importação lê o arquivo no dispositivo e processa apenas as histórias.
+A área de responsáveis, protegida por desafio aritmético local, mostra resumo, permite desligar adaptação (ativada por padrão) e apagar registros, histórias e preferências com confirmação. O desafio não é autenticação nem aferição etária. A área volta a ficar bloqueada ao sair ou recarregar; também há trava para download e impressão de livros. A exclusão remove a chave de histórico lógico e a substitui por estado vazio; IndexedDB e cache podem continuar contendo estruturas técnicas e catálogo genérico, sem eventos anteriores acessíveis pela aplicação. Exclusão forense do disco depende do navegador/SO. Arquivos de backup baixados devem ser apagados separadamente. Exportação é local, voluntária e contém evidências de aprendizagem. A área de responsáveis permite pré-visualizar e importar os livros salvos de uma cópia local. A importação lê o arquivo no dispositivo e processa apenas as histórias.
 
-Sem proteção por senha ou perfis: pessoas que compartilham o navegador podem ler os registros. Use perfil separado quando necessário. Modo privado, limites de armazenamento ou limpar dados podem perder registros; a interface avisa quando salvar falha. Até 200 eventos de palavras e 200 de frases recentes, sem retenção no servidor. Cache offline guarda somente arquivos genéricos de uma lista fixa.
+Sem autenticação, criptografia própria ou perfis: pessoas que compartilham o navegador podem ler os registros. Use perfil separado quando necessário. Modo privado, limites de armazenamento ou limpar dados podem perder registros; a interface avisa quando salvar falha. Até 200 eventos de palavras e 200 de frases recentes, sem retenção no servidor. Cache offline guarda somente arquivos genéricos de uma lista fixa.
 
 ## Rede e voz
 
-Arquivos estáticos e catálogo exigem uma requisição inicial ao servidor. Infraestrutura pode receber IP e metadados técnicos. Comando de desenvolvimento/Docker desativa access logs; futura hospedagem exige política de logs e retenção revisada. Cabeçalhos desabilitam câmera, microfone e geolocalização e restringem conexões à própria origem.
+Arquivos estáticos e catálogo exigem uma requisição inicial ao servidor. Infraestrutura pode receber IP e metadados técnicos. Comando de desenvolvimento/Docker desativa access logs; a hospedagem Render pode processar metadados técnicos (inclusive IP) e realizar transferências internacionais. A retenção, região e mecanismo contratual do provedor precisam de verificação separada; não prometer ausência de logs da infraestrutura. Cabeçalhos desabilitam câmera, microfone e geolocalização e restringem conexões à própria origem.
 
-O áudio principal usa 85 MP3 genéricos gerados antes da publicação, servidos pela própria origem e cacheados com as atividades; nenhum progresso é enviado para reproduzi-los. Somente se o arquivo falhar, a síntese alternativa usa vozes que Web Speech expõe como `localService=true` em português. A sinalização é do navegador/SO; não prova um fornecedor auditado. Sem voz, aviso explícito e atividade silenciosa. Nunca selecionamos uma voz remota como fallback. Catálogo e nomes de letras são textos genéricos fixos; não há entrada livre enviada para síntese.
+O áudio principal usa MP3 genéricos gerados antes da publicação, servidos pela própria origem e cacheados com as atividades; nenhum progresso é enviado para reproduzi-los. Somente se o arquivo falhar, a síntese alternativa usa vozes que Web Speech expõe como `localService=true` em português. A sinalização é do navegador/SO; não prova um fornecedor auditado. Sem voz, aviso explícito e atividade silenciosa. Nunca selecionamos uma voz remota como fallback. Catálogo e nomes de letras são textos genéricos; frases são montadas com cartões. Histórias importadas podem conter texto livre, lido apenas pela voz sinalizada como local quando não há áudio empacotado. Títulos não são enviados a serviços de voz.
 
 ## Próximas versões
 
-Textos livres e histórias podem conter dados pessoais: não serão enviados automaticamente a provedores. Qualquer mudança de fluxo precisa de revisão prévia e documentação. Dados de crianças/familiares não serão usados para pesquisa ou treinamento. Questões devem ser encaminhadas ao mantenedor do repositório, sem incluir informações pessoais em issues ou capturas.
+Textos livres e histórias podem conter dados pessoais: não serão enviados automaticamente a provedores. Qualquer mudança de fluxo precisa de revisão prévia e documentação. Dados de crianças/familiares não serão usados para pesquisa ou treinamento. Questões devem ser encaminhadas ao canal de privacidade acima, sem incluir dados pessoais desnecessários em mensagens, issues ou capturas.
 
 ## Geração do catálogo de áudio
 
@@ -57,3 +59,9 @@ A biblioteca permite salvar várias histórias no IndexedDB deste perfil. Cada h
 A edição e até dez estados de desfazer ficam na memória. Salvar atualiza somente a história em edição. A cópia JSON schemaVersion 7 inclui a biblioteca salva. Apagar registros, histórias e preferências limpa a biblioteca e a edição atual. Cópias baixadas precisam ser apagadas separadamente.
 
 Histórias não geram eventos de palavras/frases, não entram nos relatórios de aprendizagem nem no planejador. Imagens e narrações são arquivos genéricos existentes; nenhum histórico ou escolha de página é enviado a provedores. Quem compartilha este perfil pode abrir a biblioteca. Em falha de armazenamento, a interface avisa e conserva a edição apenas na memória da página.
+
+## Proteção das cópias e canal de atendimento (21/12/2026)
+
+JSON, PDFs e impressões não têm criptografia do aplicativo. Exportação de um livro exclui o histórico e as preferências; a cópia completa inclui a biblioteca e pode incluir dados pessoais. Títulos, desenhos e frases importadas devem ser revisados antes de compartilhar. A importação local de livros exige prévia e confirmação; aceita até 10 MiB e 200 livros por arquivo. A exclusão local não elimina cópias externas. O botão de saída da área de responsáveis limpa prévias de relatório e importação e cancela confirmações de exclusão ainda não realizadas.
+
+A política pública é acessível sem desafio pelo rodapé; e-mail exibido como texto, sem abrir automaticamente serviço externo. O atendimento por e-mail trata o endereço e mensagem necessários à solicitação, com retenção limitada à finalidade e obrigações aplicáveis. Não prometer que dados de suporte ou infraestrutura ficam somente no dispositivo.

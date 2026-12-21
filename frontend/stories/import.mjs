@@ -10,6 +10,7 @@ export function storiesFromBackup(backup, config) {
     ? (backup.storyDraft ? [{title:'Minha primeira história',draft:backup.storyDraft}] : [])
     : backup.storyLibrary;
   if (!Array.isArray(library)) throw new Error('A biblioteca da cópia está inválida.');
+  if (library.length > 200) throw new Error('A cópia contém mais de 200 livros. Nenhum livro foi importado.');
 
   return library.map((story, index) => {
     const title = typeof story?.title === 'string' ? story.title.trim() : '';
@@ -55,6 +56,7 @@ export function setupStoryImport({config, importBooks}) {
     const current = selection;
     status.textContent = 'Lendo a cópia neste dispositivo…';
     try {
+      if (file.size > 10 * 1024 * 1024) throw new Error('O arquivo excede o limite de 10 MiB. Nenhum livro foi importado.');
       const content = await file.text();
       if (current !== selection) return;
       let backup;

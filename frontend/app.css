@@ -221,3 +221,10 @@ body{padding-bottom:calc(8rem + env(safe-area-inset-bottom,0px))}.bottom-nav{pos
 .free-phrase-card img { width: 3rem; height: 3rem; object-fit: contain; }
 
 .phrase-icon { font-size: clamp(3rem, 12vw, 6rem); line-height: 1.2; text-align: center; }
+
+/* Local parental gate: accessible native modal, without animation or countdown. */
+.parental-gate{border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);width:min(calc(100% - 2rem),440px);max-height:calc(100% - 2rem);padding:1.5rem;overflow-y:auto}
+.parental-gate::backdrop{background:rgba(35,25,15,.55)}
+.parental-gate input{display:block;width:100%;min-height:48px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);padding:.5rem .75rem;margin:.5rem 0}
+.parental-gate h2{font-size:1.65rem}
+.parental-gate #parental-gate-question{font-size:1.35rem;letter-spacing:.03em}

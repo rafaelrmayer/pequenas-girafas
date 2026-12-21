@@ -3,6 +3,7 @@ import {setupStoryImport} from './stories/import.mjs';
 import {storyConfig} from './stories/model.mjs';
 import {setupStories} from './stories/view.mjs';
 import {setupAreas} from './navigation/areas.mjs';
+import {setupParentalGate} from './navigation/parental-gate.mjs';
 import {phraseEntries,phraseOverview} from './phrases/records.mjs';
 import {setupPhrases} from './phrases/view.mjs';
 import {quantity} from './reports/summary.mjs';
@@ -607,7 +608,8 @@ async function boot() {
       try {return await saveLearningRound('phrase', event, round);}
       finally {saving = false; summary();}
     },settings:()=>({...state.settings,volume:state.settings.volume??0.7})});
-    storyView=setupStories({catalog:fullCatalog,entries:phraseCatalog,initialLibrary:state.storyLibrary,initialId:state.activeStoryId,settings:()=>({...state.settings,volume:state.settings.volume??0.7}),isBusy:()=>saving,saveDraft:async (draft,id,title)=>{
+    const gate=setupParentalGate({stopAudio:()=> (storyView?.stopReading ?? stop)()});
+    storyView=setupStories({gate,catalog:fullCatalog,entries:phraseCatalog,initialLibrary:state.storyLibrary,initialId:state.activeStoryId,settings:()=>({...state.settings,volume:state.settings.volume??0.7}),isBusy:()=>saving,saveDraft:async (draft,id,title)=>{
       const generation = state.learningGeneration ?? 0;
       saving=true;
       let library=null;
@@ -645,7 +647,7 @@ async function boot() {
       }
       return {events:structuredClone(state.events),phraseEvents:structuredClone(state.phraseEvents||[]),generation:state.learningGeneration??0,persisted:false};
     }});
-    applySettings(); alphabet(); chooseTheme(state.settings.themeId || 'fundo-do-mar'); summary(); $('experience').hidden = false; $('boot').hidden = true; navigation=setupAreas({stopAudio:storyView.stopReading});
+    applySettings(); alphabet(); chooseTheme(state.settings.themeId || 'fundo-do-mar'); summary(); $('experience').hidden = false; $('boot').hidden = true; navigation=setupAreas({stopAudio:storyView.stopReading,gate,onLeaveAdult:()=>{report?.invalidate();storyImport?.reset();$('delete-confirm').hidden=true;$('data-feedback').textContent='';}});
     $('offline-retry').addEventListener('click', () => location.reload());
     prepareOffline();
   } catch {

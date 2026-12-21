@@ -42,7 +42,7 @@ Os experimentos usam exemplos editoriais e dados sintéticos, sem ler o históri
 - **Dados no dispositivo.** Histórico, preferências e histórias salvas ficam no perfil do navegador. O uso dispensa conta e cadastro. O app serve o catálogo público e mantém os registros de aprendizagem no dispositivo.
 - **Uso sem conexão.** Abra a demonstração com internet e aguarde o aviso de disponibilidade offline. Depois, as atividades, o catálogo e os áudios empacotados podem ser usados sem conexão nesse navegador.
 
-A avaliação de acessibilidade e os critérios pedagógicos fazem parte da homologação. [Acessibilidade](./ACCESSIBILITY.md) · [Privacidade](./PRIVACY.md) · [Matriz de homologação](./docs/HOMOLOGACAO-MVP.md)
+A avaliação de acessibilidade e os critérios pedagógicos fazem parte da homologação. [Acessibilidade](./ACCESSIBILITY.md) · [Política de Privacidade](https://pequenas-girafas.onrender.com/privacy.html) · [Privacidade técnica](./PRIVACY.md) · [ROPA e riscos](./docs/LGPD-ROPA.md) · [Matriz de homologação](./docs/HOMOLOGACAO-MVP.md)
 
 ## Executar e testar
 

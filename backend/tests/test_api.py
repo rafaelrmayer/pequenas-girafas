@@ -84,3 +84,15 @@ def test_visual_presentations_are_local_unique_and_have_accessible_assets():
                 svg=ET.fromstring(response.text)
                 assert svg.attrib['viewBox']=='0 0 300 300'
                 assert svg.find('{http://www.w3.org/2000/svg}title') is not None
+
+
+def test_privacy_policy_is_public_and_cached_with_parental_gate():
+    policy = client.get('/privacy.html')
+    assert policy.status_code == 200
+    assert 'Política de Privacidade — Pequenas Girafas' in policy.text
+    assert 'rafael10mayer@gmail.com' in policy.text
+    assert 'Render' in policy.text and 'não são criptografados' in policy.text
+    assert '200 atividades de palavras' in policy.text
+    assert 'href="/privacy.html"' in client.get('/').text
+    assert client.get('/navigation/parental-gate.mjs').status_code == 200
+    assert '"/navigation/parental-gate.mjs"' in client.get('/sw.js').text

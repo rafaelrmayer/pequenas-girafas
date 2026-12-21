@@ -4,8 +4,9 @@ import {createServer} from 'node:http';
 import {chromium, firefox} from 'playwright';
 const browserEngine = process.env.TEST_BROWSER === 'firefox' ? firefox : chromium;
 const URL = process.env.TEST_URL || 'http://127.0.0.1:8000';
+const launchOptions = process.env.TEST_BROWSER_EXECUTABLE ? {executablePath:process.env.TEST_BROWSER_EXECUTABLE} : {};
 async function setup(options = {}) {
-  const browser = await browserEngine.launch();
+  const browser = await browserEngine.launch(launchOptions);
   const context = await browser.newContext({...options, serviceWorkers:'allow'});
   const page = await context.newPage();
   const failures = [];
@@ -16,9 +17,24 @@ async function setup(options = {}) {
   await page.locator('#experience').waitFor({state:'visible'});
   return {browser,context,page,failures,network};
 }
+async function unlockAdult(page) {
+ const question=page.locator('#parental-gate-question');
+ await question.waitFor({state:'visible'});
+ const [a,b]=(await question.textContent()).match(/\d+/g).map(Number);
+ await page.locator('#parental-gate-answer').fill(String(a+b));
+ await page.locator('#parental-gate-form button[type="submit"]').click();
+ await page.locator('#parental-gate').waitFor({state:'hidden'});
+}
 async function go(page,area){
  const panel={atividades:'#area-atividades',apoios:'#configuracoes',responsaveis:'#responsaveis'}[area];
- if(await page.locator(panel).isHidden())await page.locator('#nav-'+area).click();
+ if(area!=='responsaveis'&&await page.locator('#parental-gate').isVisible())await page.locator('#parental-gate-cancel').click();
+ if(await page.locator(panel).isHidden()){
+  if(area==='responsaveis'&&await page.locator('#parental-gate').isVisible())await unlockAdult(page);
+  else {
+   await page.locator('#nav-'+area).click();
+   if(area==='responsaveis')await unlockAdult(page);
+  }
+ }
 }
 async function inArea(page,area,action){await go(page,area);return action();}
 async function construct(page, value) {
@@ -205,7 +221,7 @@ test('an incomplete first cache can retry and an incompatible update leaves the 
   await new Promise(resolve=>proxy.listen(0,'127.0.0.1',resolve));
   let browser;
   try{
-    browser=await browserEngine.launch();
+    browser=await browserEngine.launch(launchOptions);
     const context=await browser.newContext({serviceWorkers:'allow'});
     const page=await context.newPage();
     await page.goto('http://127.0.0.1:'+proxy.address().port);
@@ -262,7 +278,7 @@ test('offline reload still supports word activity after caching', async () => {
   } finally {await browser.close();}
 });
 test('bundled audio works even when storage and browser voices are unavailable', async () => {
-  const browser = await browserEngine.launch(); const context = await browser.newContext();
+  const browser = await browserEngine.launch(launchOptions); const context = await browser.newContext();
   try {
     await context.addInitScript(()=>{
       Object.defineProperty(window,'indexedDB',{value:{open(){throw new Error('blocked');}}});
@@ -294,7 +310,7 @@ test('word and letter audio decode offline and zero volume gives feedback beside
 });
 
 test('confirmation reads only correct words; preference persists and manual playback stays available', async () => {
-  const browser = await browserEngine.launch(); const context = await browser.newContext();
+  const browser = await browserEngine.launch(launchOptions); const context = await browser.newContext();
   try {
     await context.addInitScript(() => {
       window.playedAudio = [];
@@ -1094,13 +1110,13 @@ test('bottom navigation opens separate areas by keyboard, preserves rounds and s
   await page.getByRole('button',{name:'Adicionar P',exact:true}).click();const selected=await page.locator('#slots').textContent();
   await page.locator('#nav-apoios').focus();await page.keyboard.press('Enter');assert.equal(await page.locator('#configuracoes').isVisible(),true);assert.equal(await page.locator('#area-atividades').isHidden(),true);assert.equal(await page.locator('#settings-title').evaluate(node=>node===document.activeElement),true);assert.equal(await page.locator('#nav-apoios').getAttribute('aria-current'),'page');
   await page.locator('#dark').check();await page.screenshot({path:'test-results/apoios-mobile-dark.png',fullPage:true});await page.locator('#dark').uncheck();
-  await page.locator('#nav-responsaveis').click();assert.equal(await page.locator('#responsaveis').isVisible(),true);assert.equal(await page.locator('#configuracoes').isHidden(),true);assert.equal(await page.locator('#adult-title').evaluate(node=>node===document.activeElement),true);
-  await page.goBack();assert.equal(await page.locator('#configuracoes').isVisible(),true);await page.goForward();assert.equal(await page.locator('#responsaveis').isVisible(),true);
+  await go(page,'responsaveis');assert.equal(await page.locator('#responsaveis').isVisible(),true);assert.equal(await page.locator('#configuracoes').isHidden(),true);assert.equal(await page.locator('#adult-title').evaluate(node=>node===document.activeElement),true);
+  await page.goBack();assert.equal(await page.locator('#configuracoes').isVisible(),true);await page.goForward();await unlockAdult(page);assert.equal(await page.locator('#responsaveis').isVisible(),true);
   await page.locator('#nav-atividades').click();assert.equal(await page.locator('#slots').textContent(),selected);assert.equal(await page.locator('#responsaveis').isHidden(),true);
   await page.locator('.top a[href="#frases"]').click();assert.equal(await page.locator('#frases').evaluate(node=>node===document.activeElement),true);await page.locator('#phrase-bank button[data-token-key="0"]').click();const phrase=await page.locator('#phrase-slots').textContent();
   await page.locator('#nav-apoios').click();await page.locator('#nav-atividades').click();assert.equal(await page.locator('#phrase-slots').textContent(),phrase);
   const box=await page.locator('#bottom-nav').boundingBox();assert.ok(box.y>=0&&box.y+box.height<=845);await page.setViewportSize({width:320,height:800});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await page.screenshot({path:'test-results/navegacao-mobile.png',fullPage:true});await page.locator('#bottom-nav').screenshot({path:'test-results/menu-inferior-320.png'});
-  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));await context.setOffline(true);await page.locator('#nav-responsaveis').click();await page.reload();await page.locator('#experience').waitFor({state:'visible'});assert.equal(await page.locator('#responsaveis').isVisible(),true);await page.locator('#nav-apoios').click();assert.equal(await page.locator('#configuracoes').isVisible(),true);assert.deepEqual(failures,[]);
+  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));await context.setOffline(true);await go(page,'responsaveis');await page.reload();await page.locator('#experience').waitFor({state:'visible'});await unlockAdult(page);assert.equal(await page.locator('#responsaveis').isVisible(),true);await page.locator('#nav-apoios').click();assert.equal(await page.locator('#configuracoes').isVisible(),true);assert.deepEqual(failures,[]);
  }finally{await browser.close();}
 });
 
@@ -1108,7 +1124,7 @@ test('report keeps phrase evidence separate, filters both histories and rejects 
  const {browser,context,page,failures,network}=await setup({viewport:{width:390,height:844}});
  try{
   const today=await page.evaluate(async()=>{const store=await import('/storage/store.mjs');const {localDay}=await import('/ai/adaptive-learning/engine.mjs');const day=localDay();await store.mutate(state=>({...state,events:[{wordId:'maca',activity:'build',outcome:'completed',day,support:'independent'}],phraseEvents:[{phraseId:'frase-maca-2',outcome:'completed',day,modelUsed:true,hintUsed:false,audioRequested:true},{phraseId:'frase-pera',outcome:'completed'}]}));return day;});
-  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));await context.setOffline(true);await page.reload();await page.locator('#experience').waitFor({state:'visible'});await page.locator('#nav-responsaveis').click();
+  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));await context.setOffline(true);await page.reload();await page.locator('#experience').waitFor({state:'visible'});await go(page,'responsaveis');
   await page.locator('#report-theme').selectOption('frutas');await page.locator('#report-period').selectOption('range');await page.locator('#report-from').fill(today);await page.locator('#report-to').fill(today);await page.locator('#generate-report').click();await page.locator('#report-preview').waitFor({state:'visible'});
   assert.equal(await page.locator('#report-preview .report-row').count(),1);assert.equal(await page.locator('#report-preview .report-phrase-row').count(),2);assert.match(await page.locator('#report-preview').textContent(),/A MAÇÃ TEM SEMENTES/);assert.match(await page.locator('#report-preview').textContent(),/Frases: 1 conclusão datada/);
   await page.evaluate(()=>{window.print=()=>{window.printed=document.querySelector('#report-print-root').textContent;};});await page.locator('#print-report').click();await page.waitForFunction(()=>Boolean(window.printed));assert.match(await page.evaluate(()=>window.printed),/A MAÇÃ TEM SEMENTES/);await page.emulateMedia({media:'print'});assert.equal(await page.locator('#bottom-nav').isHidden(),true);assert.equal(await page.locator('main').isHidden(),true);await page.locator('#report-print-root').screenshot({path:'test-results/relatorio-impressao.png'});await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));await page.emulateMedia({media:'screen'});
@@ -1126,8 +1142,8 @@ test('optional phrase advice explains history, preserves a round when ignored an
   await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));await context.setOffline(true);await page.reload();await page.locator('#experience').waitFor({state:'visible'});
   await page.locator('#phrase-bank button[data-token-key="0"]').click();const selected=await page.locator('#phrase-slots').textContent();await page.locator('#phrase-advice-details summary').click();assert.equal(await page.locator('#phrase-advice-list article').count(),2);assert.match(await page.locator('#phrase-advice-list').textContent(),/intervalo escolhido é 7 dias/);assert.match(await page.locator('#phrase-advice-list').textContent(),/conclusão desta frase com modelo ou pista/);
   await page.locator('#phrase-ignore-advice').click();assert.equal(await page.locator('#phrase-slots').textContent(),selected);assert.equal(await page.locator('#phrase-advice-list article').count(),0);assert.match(await page.locator('#phrase-advice-status').textContent(),/cartões foram preservados/);
-  await page.locator('#nav-responsaveis').click();await page.locator('#adapt').uncheck();await page.locator('#nav-atividades').click();assert.equal(await page.locator('#phrase-advice-list article').count(),0);assert.match(await page.locator('#phrase-advice-status').textContent(),/desligadas/);assert.equal(await page.locator('#phrase-slots').textContent(),selected);assert.equal(await page.locator('#phrase-choice option').count(),2);
-  await page.locator('#nav-responsaveis').click();await page.locator('#adapt').check();await page.locator('#exploration-goal').selectOption('new');await page.locator('#nav-atividades').click();assert.equal(await page.locator('#phrase-advice-list article').first().getAttribute('data-action'),'new_phrase');
+  await go(page,'responsaveis');await page.locator('#adapt').uncheck();await page.locator('#nav-atividades').click();assert.equal(await page.locator('#phrase-advice-list article').count(),0);assert.match(await page.locator('#phrase-advice-status').textContent(),/desligadas/);assert.equal(await page.locator('#phrase-slots').textContent(),selected);assert.equal(await page.locator('#phrase-choice option').count(),2);
+  await go(page,'responsaveis');await page.locator('#adapt').check();await page.locator('#exploration-goal').selectOption('new');await page.locator('#nav-atividades').click();assert.equal(await page.locator('#phrase-advice-list article').first().getAttribute('data-action'),'new_phrase');
   await page.locator('#phrase-advice-details').screenshot({path:'test-results/sugestoes-frases-mobile.png'});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   await page.locator('#phrase-advice-list article[data-action="new_phrase"] button').click();assert.equal(await page.locator('#phrase-slots button').count(),0);assert.equal(await page.locator('#phrase-show-model').isChecked(),true);assert.equal(await page.locator('#phrase-model').textContent(),'O PEIXE NADA NO MAR.');assert.equal(await page.locator('#phrase-bank button').first().evaluate(node=>node===document.activeElement),true);
   let stored=await page.evaluate(async()=>await (await import('/storage/store.mjs')).load());assert.equal(stored.phraseEvents.length,2);assert.equal(stored.events.length,0);
@@ -1142,7 +1158,7 @@ test('phrase suggestions keep unknown dates and future dates distinct and remain
   await page.evaluate(async()=>{const store=await import('/storage/store.mjs');const {localDay}=await import('/ai/adaptive-learning/engine.mjs');const future=new Date();future.setDate(future.getDate()+10);await store.mutate(state=>({...state,settings:{...state.settings,exploration:'balanced',reviewAfterDays:7},phraseEvents:[{phraseId:'frase-peixe',outcome:'completed'},{phraseId:'frase-polvo',outcome:'completed',day:localDay(future),modelUsed:true}]}));});await page.reload();await page.locator('#experience').waitFor({state:'visible'});
   await page.locator('#phrase-advice-details summary').click();assert.equal(await page.locator('#phrase-advice-list article[data-action="review"]').count(),0);assert.match(await page.locator('#phrase-advice-list').textContent(),/informações de apoio ausentes/);
   await page.locator('#phrase-theme').selectOption('astronomia');await page.locator('#phrase-advice-details summary').click();assert.doesNotMatch(await page.locator('#phrase-advice-list').textContent(),/PEIXE|POLVO/);assert.match(await page.locator('#phrase-advice-list').textContent(),/Falta de registro não é dificuldade/);
-  await page.locator('#nav-responsaveis').click();await page.locator('#exploration-goal').selectOption('review');await page.locator('#review-days').fill('3');await page.locator('#review-days').dispatchEvent('change');await page.locator('#nav-atividades').click();await page.locator('#phrase-theme').selectOption('fundo-do-mar');await page.locator('#phrase-advice-details summary').click();const review=page.locator('#phrase-advice-list article[data-action="review"]');assert.equal(await review.getAttribute('data-phrase-id'),'frase-peixe');assert.match(await review.textContent(),/sem data válida/);const state=await page.evaluate(async()=>await (await import('/storage/store.mjs')).load());assert.equal(state.phraseEvents.length,2);assert.deepEqual(failures,[]);
+  await go(page,'responsaveis');await page.locator('#exploration-goal').selectOption('review');await page.locator('#review-days').fill('3');await page.locator('#review-days').dispatchEvent('change');await page.locator('#nav-atividades').click();await page.locator('#phrase-theme').selectOption('fundo-do-mar');await page.locator('#phrase-advice-details summary').click();const review=page.locator('#phrase-advice-list article[data-action="review"]');assert.equal(await review.getAttribute('data-phrase-id'),'frase-peixe');assert.match(await review.textContent(),/sem data válida/);const state=await page.evaluate(async()=>await (await import('/storage/store.mjs')).load());assert.equal(state.phraseEvents.length,2);assert.deepEqual(failures,[]);
  }finally{await browser.close();}
 });
 
@@ -1335,7 +1351,7 @@ test('first stories create, edit, order, read and save pages offline without lea
   await page.locator('#nav-apoios').click();await page.locator('#lowercase').check();await page.locator('#nav-historias').click();assert.equal(await page.locator('#story-page-text').textContent(),'o peixe nada no mar.');assert.equal(await page.locator('#story-pages li').count(),2);
   await page.locator('#story-save').click();await page.waitForFunction(()=>document.querySelector('#story-status').textContent.includes('História salva'));let state=await page.evaluate(async()=>await (await import('/storage/store.mjs')).load());assert.equal(state.storyDraft.pages.length,2);assert.deepEqual(state.events,[]);assert.deepEqual(state.phraseEvents,[]);
   await page.setViewportSize({width:320,height:800});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await page.locator('#story-reader').screenshot({path:'test-results/historia-leitura-mobile.png'});
-  await page.locator('#nav-responsaveis').click();const download=page.waitForEvent('download');await page.locator('#export').click();const file=await download;const {readFile}=await import('node:fs/promises');const backup=JSON.parse(await readFile(await file.path(),'utf8'));assert.equal(backup.schemaVersion,7);assert.equal(backup.storyDraft.pages.length,2);
+  await go(page,'responsaveis');const download=page.waitForEvent('download');await page.locator('#export').click();const file=await download;const {readFile}=await import('node:fs/promises');const backup=JSON.parse(await readFile(await file.path(),'utf8'));assert.equal(backup.schemaVersion,7);assert.equal(backup.storyDraft.pages.length,2);
   await page.reload();await page.locator('#experience').waitFor({state:'visible'});await page.locator('#nav-historias').click();assert.equal(await page.locator('#story-pages li').count(),2);
   await page.getByRole('button',{name:'Ver página 2',exact:true}).click();
   assert.equal(await page.locator('#story-reader-art polyline').count(),1);
@@ -1371,7 +1387,7 @@ test('first stories create, edit, order, read and save pages offline without lea
   await page.getByRole('button',{name:'Editar história',exact:true}).click();
   assert.equal(await page.locator('#story-pages li').count(),2);
   await page.evaluate(()=>{window.print=()=>{window.bookPrintRequested=true;};});
-  await page.locator('#story-print').click();
+  await page.locator('#story-print').click();await unlockAdult(page);
   await page.waitForFunction(()=>window.bookPrintRequested);
   const book=page.locator('#story-book-print');
   assert.equal(await book.isHidden(),true);
@@ -1390,7 +1406,7 @@ test('first stories create, edit, order, read and save pages offline without lea
 
 
   await page.locator('#story-clear').click();assert.equal(await page.locator('#story-pages li').count(),0);await page.locator('#story-undo').click();assert.equal(await page.locator('#story-pages li').count(),2);
-  await page.locator('#nav-responsaveis').click();await page.locator('#delete').click();await page.locator('#confirm-delete').click();await page.waitForFunction(()=>document.querySelector('#data-feedback').textContent.includes('apagados'));state=await page.evaluate(async()=>await (await import('/storage/store.mjs')).load());assert.equal(state.storyDraft,null);await page.locator('#nav-historias').click();assert.equal(await page.locator('#story-pages li').count(),0);
+  await go(page,'responsaveis');await page.locator('#delete').click();await page.locator('#confirm-delete').click();await page.waitForFunction(()=>document.querySelector('#data-feedback').textContent.includes('apagados'));state=await page.evaluate(async()=>await (await import('/storage/store.mjs')).load());assert.equal(state.storyDraft,null);await page.locator('#nav-historias').click();assert.equal(await page.locator('#story-pages li').count(),0);
   assert.equal(network.filter(r=>r.method!=='GET').length,0);assert.deepEqual(failures,[]);
  }finally{await browser.close();}
 });
@@ -1591,7 +1607,7 @@ test('free phrase crosses into stories as a draft and persists only on save', as
     await page.locator('#story-cancel-edit').tap();
     assert.equal(await page.locator('#story-page-text').innerText(),'Eu vejo peixe e polvo.');
     await page.evaluate(()=>{window.print=()=>{};});
-    await page.locator('#story-print').tap();
+    await page.locator('#story-print').tap();await unlockAdult(page);
     await page.waitForFunction(()=>document.body.classList.contains('printing-book'));
     assert.equal(await page.locator('#story-book-print section').last().locator('p').textContent(),'Eu vejo peixe e polvo.');
     await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
@@ -1761,7 +1777,7 @@ test('offline story backup restores books into another profile without overwriti
     await page.getByRole('button',{name:'Subir página 2',exact:true}).click();
     await page.locator('#story-cover').selectOption('1');
     await saved(page);
-    await page.locator('#nav-responsaveis').click();
+    await go(page,'responsaveis');
     const download = page.waitForEvent('download');
     await page.locator('#export').click();
     const copy = await (await download).path();
@@ -1779,7 +1795,7 @@ test('offline story backup restores books into another profile without overwriti
     await dest.locator('#story-add-page').click();
     await saved(dest);
     const before = await readState(dest);
-    await dest.locator('#nav-responsaveis').click();
+    await go(dest,'responsaveis');
     await dest.getByText('Importar livros de uma cópia',{exact:true}).click();
     const file = dest.locator('#story-import-file');
     const confirm = dest.locator('#story-import-confirm');
@@ -1845,7 +1861,7 @@ test('download this book exports only the selected editable story and can be imp
     await page.locator('#nav-historias').click();
     await page.getByRole('button',{name:'Abrir Uma noite no mar',exact:true}).click();
     const downloadEvent = page.waitForEvent('download');
-    await page.getByRole('button',{name:'Baixar este livro',exact:true}).click();
+    await page.getByRole('button',{name:'Baixar este livro',exact:true}).click();await unlockAdult(page);
     const download = await downloadEvent;
     assert.equal(download.suggestedFilename(),'pequenas-girafas-uma-noite-no-mar.json');
     const copy = await download.path();
@@ -1860,7 +1876,7 @@ test('download this book exports only the selected editable story and can be imp
     await target.context.setOffline(true);
     await dest.reload();
     await dest.locator('#experience').waitFor({state:'visible'});
-    await dest.locator('#nav-responsaveis').click();
+    await go(dest,'responsaveis');
     await dest.getByText('Importar livros de uma cópia',{exact:true}).click();
     await dest.locator('#story-import-file').setInputFiles(copy);
     await dest.getByRole('button',{name:'Importar livros',exact:true}).click();
@@ -1888,7 +1904,7 @@ test('direct image changes work offline with personalization off and no learning
     await context.setOffline(true);
     await page.reload();
     await page.locator('#experience').waitFor({state:'visible'});
-    await page.locator('#nav-responsaveis').click();
+    await go(page,'responsaveis');
     await page.locator('#adapt').uncheck();
     await page.waitForFunction(async()=>(await (await import('/storage/store.mjs')).load()).settings.adapt===false);
     await page.locator('#nav-atividades').click();
@@ -1959,6 +1975,45 @@ test('all eleven Cotidiano recordings play offline without device voices',async(
    await page.click('#phrase-listen');
    await page.waitForFunction(()=>document.querySelector('#phrase-audio-status').textContent==='Leitura concluída.');
   }
+  assert.deepEqual(failures,[]);
+ }finally{await browser.close();}
+});
+
+test('parental gate blocks direct hash, wrong answers and accidental re-entry, online and offline',async()=>{
+ const {browser,context,page,network,failures}=await setup({viewport:{width:320,height:800}});
+ try{
+  await page.locator('#nav-responsaveis').click();
+  await page.locator('#parental-gate').waitFor({state:'visible'});
+  assert.equal(await page.locator('#responsaveis').isHidden(),true);
+  assert.equal(await page.locator('#parental-gate-answer').evaluate(node=>node===document.activeElement),true);
+  await page.locator('#parental-gate-answer').fill('0');
+  await page.locator('#parental-gate-answer').press('Enter');
+  assert.match(await page.locator('#parental-gate-feedback').textContent(),/Confira a soma/);
+  assert.equal(await page.locator('#responsaveis').isHidden(),true);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#parental-gate').isHidden(),true);
+  assert.equal(await page.locator('#nav-responsaveis').evaluate(node=>node===document.activeElement),true);
+  await go(page,'responsaveis');
+  await page.locator('#delete').click();
+  assert.equal(await page.locator('#delete-confirm').isVisible(),true);
+  await page.locator('#adult-lock').click();
+  assert.equal(await page.locator('#responsaveis').isHidden(),true);
+  await go(page,'responsaveis');
+  assert.equal(await page.locator('#delete-confirm').isHidden(),true);
+  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+  await context.setOffline(true);
+  await page.reload();await page.locator('#experience').waitFor({state:'visible'});
+  await page.locator('#parental-gate').waitFor({state:'visible'});
+  assert.equal(await page.locator('#responsaveis').isHidden(),true);
+  await page.locator('#parental-gate-cancel').click();
+  assert.equal(await page.locator('#responsaveis').isHidden(),true);
+  assert.notEqual(await page.evaluate(()=>location.hash),'#responsaveis');
+  await page.evaluate(()=>location.hash='#responsaveis');
+  await page.locator('#parental-gate').waitFor({state:'visible'});
+  assert.equal(await page.locator('#responsaveis').isHidden(),true);
+  await unlockAdult(page);
+  assert.equal(await page.locator('#responsaveis').isVisible(),true);
+  assert.ok(network.every(request=>request.method==='GET'&&new globalThis.URL(request.url).origin===URL));
   assert.deepEqual(failures,[]);
  }finally{await browser.close();}
 });

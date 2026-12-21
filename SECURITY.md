@@ -6,10 +6,10 @@ CSP restringe scripts, estilos e conexões à própria origem; frames, formulár
 
 Docker usa usuário sem privilégios e Compose read-only, tmpfs e no-new-privileges. Pacotes fixados. A revisão de vulnerabilidades e atualização de dependências deve ocorrer antes da produção. A V0.1 não implementa controle de tráfego global; sem providers e sem rotas caras de geração. Não é um gateway público endurecido para abuso.
 
-Dados locais não são criptografados; quem usa o perfil de navegador pode ler/exportar. Não tratar área de responsáveis como autenticação. Computador/dispositivo deve ser protegido pelo responsável. Cache genérico não guarda progresso. Registrar dados em backups locais não elimina a responsabilidade de protegê-los.
+Dados locais não são criptografados; quem usa o perfil de navegador pode ler/exportar. A área de responsáveis e as ações de exportar/imprimir livros usam um desafio aritmético local, sem armazenar respostas. É proteção contra uso infantil acidental, não autenticação, criptografia nem aferição de idade. A área volta a ficar bloqueada ao sair, recarregar ou voltar pelo histórico; prévias e confirmações pendentes são descartadas. Computador/dispositivo deve ser protegido pelo responsável. Cache genérico não guarda progresso. Registrar dados em backups locais não elimina a responsabilidade de protegê-los.
 
 ## Integração real futura
 
 GIRAF Python requer JWT secreto forte. Validar expiração obrigatória, issuer/audience, algoritmo permitido, emissão segura e rotação; manter token no servidor, nunca no frontend. Adotar limite global de custos e concorrência, timeouts, limite total de corpo/resposta, origem exata, logs sem payload, mensagens sanitizadas e revisão de retenção/licença dos provedores. Limite por IP do upstream não é teto de gastos. Somente conteúdo genérico validado, nunca histórico ou texto pessoal.
 
-Relate falhas de forma privada ao mantenedor no GitHub; não publique segredos ou dados pessoais em issues. Ainda não há canal de suporte público dedicado ou produção publicada.
+Relate falhas de forma privada a rafael10mayer@gmail.com; não publique segredos ou dados pessoais em issues. Consulte o [plano de resposta a incidentes e o ROPA](./docs/LGPD-ROPA.md).

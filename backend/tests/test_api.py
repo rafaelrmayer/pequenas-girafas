@@ -98,3 +98,24 @@ def test_privacy_policy_is_public_and_cached_with_parental_gate():
     assert 'href="/privacy.html"' in client.get('/').text
     assert client.get('/navigation/parental-gate.mjs').status_code == 200
     assert '"/navigation/parental-gate.mjs"' in client.get('/sw.js').text
+
+def test_installable_manifest_and_raster_icons():
+    import struct
+    manifest = client.get('/manifest.webmanifest').json()
+    assert manifest['id'] == manifest['start_url'] == '/'
+    assert manifest['lang'] == 'pt-BR' and manifest['description']
+    for size in (192, 512):
+        icon = next(icon for icon in manifest['icons'] if icon['sizes'] == f'{size}x{size}')
+        response = client.get(icon['src'])
+        assert response.status_code == 200 and response.headers['content-type'] == 'image/png'
+        assert response.content.startswith(b'\x89PNG\r\n\x1a\n')
+        assert struct.unpack('>II', response.content[16:24]) == (size,size)
+        assert f'"{icon["src"]}"' in client.get('/sw.js').text
+
+def test_production_label_preserves_pedagogical_qualification(monkeypatch):
+    from backend.app import main
+    monkeypatch.setattr(main, 'ENVIRONMENT', 'principal')
+    html = client.get('/').text
+    assert 'VERSÃO PRINCIPAL · 0.1.16' in html
+    assert 'Protótipo educacional experimental' not in html
+    assert 'Conteúdo e regras ainda aguardam validação pedagógica' in html

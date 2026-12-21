@@ -2023,3 +2023,51 @@ test('parental gate blocks direct hash, wrong answers and accidental re-entry, o
   assert.deepEqual(failures,[]);
  }finally{await browser.close();}
 });
+
+test('backup reads persisted updates and refuses erased data without a broadcast', async () => {
+  const {browser,page,failures}=await setup();
+  try {
+    await construct(page,'PEIXE');
+    await go(page,'responsaveis');
+    await page.evaluate(async()=>{const store=await import('/storage/store.mjs');await store.record({wordId:'lua',outcome:'completed'});});
+    const pending=page.waitForEvent('download');
+    await page.locator('#export').click();
+    const {readFile}=await import('node:fs/promises');
+    const backup=JSON.parse(await readFile(await (await pending).path(),'utf8'));
+    assert.ok(backup.events.some(event=>event.wordId==='lua'));
+    await page.evaluate(async()=>{await (await import('/storage/store.mjs')).erase();});
+    let downloads=0;page.on('download',()=>downloads++);
+    await page.locator('#export').click();
+    await page.waitForFunction(()=>document.querySelector('#data-feedback').textContent.includes('apagados em outra aba'));
+    assert.equal(downloads,0);
+    assert.deepEqual(failures,[]);
+  } finally {await browser.close();}
+});
+
+test('book printing is cancelled when deletion occurs during image preparation', async () => {
+  const {browser,page,failures}=await setup();
+  try {
+    await page.locator('#nav-historias').click();
+    await page.locator('#story-title').fill('Livro privado');
+    await page.locator('#story-add-page').click();
+    await page.locator('#story-save').click();
+    await page.waitForFunction(()=>document.querySelector('#story-status').textContent.includes('História salva'));
+    await page.evaluate(()=>{
+      window.printCalls=0;window.print=()=>window.printCalls++;
+      const decode=HTMLImageElement.prototype.decode;
+      let erasure;
+      HTMLImageElement.prototype.decode=async function(){
+        if(this.closest('#story-book-print')){
+          erasure??=(async()=>{await (await import('/storage/store.mjs')).erase();})();
+          await erasure;
+        }
+        return decode.call(this);
+      };
+    });
+    await page.locator('#story-print').click();await unlockAdult(page);
+    await page.waitForFunction(()=>document.querySelector('#data-feedback').textContent.includes('apagados em outra aba'));
+    assert.equal(await page.evaluate(()=>window.printCalls),0);
+    await page.waitForFunction(()=>!document.querySelector('#story-book-print'));
+    assert.deepEqual(failures,[]);
+  } finally {await browser.close();}
+});

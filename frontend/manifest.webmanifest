@@ -1,1 +1,31 @@
-{"name": "Pequenas Girafas", "short_name": "Girafas", "lang": "pt-BR", "start_url": "/", "scope": "/", "display": "standalone", "background_color": "#fbfaf6", "theme_color": "#f4e1a1", "icons": [{"src": "/assets/girafa.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]}
+{
+  "name": "Pequenas Girafas",
+  "short_name": "Girafas",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fbfaf6",
+  "theme_color": "#f4e1a1",
+  "icons": [
+    {
+      "src": "/assets/girafa.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/pwa-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/pwa-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "description": "Alfabetização acessível para explorar letras, palavras, frases e histórias, com imagens e áudio. Cada descoberta no seu tempo."
+}
